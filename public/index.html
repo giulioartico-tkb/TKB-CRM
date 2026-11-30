@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -485,6 +485,9 @@ nav.side .navset .ni{color:var(--muted)}
 .calset .chk span{display:flex;flex-direction:column;gap:2px}.calset .chk small{color:var(--muted);font-size:13px}
 .steps.wd{flex-wrap:nowrap}.steps.wd button{min-width:48px}@media (max-width:600px){.calset .row>.steps.wd{width:100%}.steps.wd button{min-width:0;flex:1;padding:4px 2px}}.steps.wd button.on{background:var(--brand);color:#fff;font-weight:600}
 .lrow.nl2{cursor:default}.lrow.nl2:hover{background:transparent}.lrow .pa{margin-left:auto;display:flex;align-items:center;gap:6px}.lrow .pa input{min-height:auto;width:18px;height:18px;accent-color:var(--brand)}
+
+/* niente zoom con doppio tocco o pizzico: si può solo scorrere */
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1230,6 +1233,9 @@ async function ripianifica(){const btn=$('#aAuto');if(btn){btn.disabled=true;btn
   let n=0;for(const r of refsIn){const tt=T.filter(t=>t.referente===r);const P=autoPiano(r,tt,I.filter(m=>m.referente===r));
     for(const t of tt){if(!(t.id in P))continue;const nb=P[t.id];if(JSON.stringify(nb)===JSON.stringify(blk(t)))continue;const o={...t,blocchi:nb};if(nb.length&&!o.pianoFine0)o.pianoFine0=nb[nb.length-1].d;if(await save('task',o))n++}}
   toast(n?`Pianificate ${n} task`:'Il piano era già aggiornato');if(btn){btn.disabled=false;btn.textContent='Ripianifica'}render()}
+// blocca lo zoom anche su Safari per iPhone/iPad, che ignora user-scalable=no
+['gesturestart','gesturechange','gestureend'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 let AG_LOCK=false;document.addEventListener('touchmove',ev=>{if(AG_LOCK)ev.preventDefault()},{passive:false});
 function wireAgenda(){
   if(!$('#ag'))return;
