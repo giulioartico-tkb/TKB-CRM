@@ -433,6 +433,44 @@ nav.side{border-radius:0 26px 26px 0;background:var(--glassBgStrong)}
 body::before{display:none}
 .card,.tk,.scroll,.tlist,.empty,.banner,.hero,.quick,.unsch,.sum,.prop,.rc,.ag,.cal,.login,.col,nav.side,.mtop,.tabbar,dialog,.toast,.btn.ghost,.steps{-webkit-backdrop-filter:none;backdrop-filter:none}
 }
+
+/* ---- navigazione semplificata ---- */
+nav.side a{justify-content:flex-start;gap:12px}
+nav.side a .ni{width:22px;height:22px;flex:none;color:var(--brand)}
+nav.side a.on .ni{color:inherit}
+nav.side a .nl{flex:1}
+nav.side .navset{margin-top:auto}
+nav.side .navset .ni{color:var(--muted)}
+.subnav{display:flex;width:max-content;max-width:100%;overflow-x:auto;margin:12px 0 4px;scrollbar-width:none}
+.subnav::-webkit-scrollbar{display:none}
+.subnav a{flex:none;text-decoration:none;border-radius:999px;min-height:32px;padding:6px 16px;font-size:14px;font-weight:500;color:var(--ink);display:inline-flex;align-items:center}
+.subnav a.on{background:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.16));font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 3px 10px rgba(0,0,0,.12)}
+.today{max-width:860px}
+.today h2{margin:26px 0 10px;font-size:20px}
+.summary{margin:4px 0 14px;color:var(--muted);font-size:15px}
+.summary a{color:inherit;text-decoration:none;font-weight:600}.summary a:hover{color:var(--brand)}
+.summary .red{color:var(--red);font-weight:600}
+.recrow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;cursor:pointer;padding:14px 18px;border-radius:20px;background:var(--brand);color:#fff;box-shadow:0 8px 24px rgba(23,175,102,.28),inset 0 1px 0 rgba(255,255,255,.35);margin:6px 0 10px;font:inherit}
+.recrow .ic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.22);flex:none}
+.recrow .tx{display:flex;flex-direction:column;gap:2px}.recrow b{font-size:17px}.recrow small{opacity:.9;font-size:13px}
+.recrow:active{transform:scale(.99)}
+.list{background:var(--glassBg,var(--bg));-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-radius:16px;overflow:hidden;box-shadow:0 0 0 .5px var(--line),0 4px 18px rgba(0,0,0,.05)}
+.lrow{display:flex;align-items:center;gap:12px;padding:11px 16px;cursor:pointer;min-height:52px}
+.lrow+.lrow{border-top:.5px solid var(--line)}
+.lrow:hover{background:var(--fill)}
+.lt{width:46px;flex:none;font-variant-numeric:tabular-nums;font-weight:600;font-size:14px;display:flex;flex-direction:column;line-height:1.2}
+.lt small{color:var(--muted);font-weight:400;font-size:12px}
+.lbar{width:4px;align-self:stretch;border-radius:2px;flex:none;background:var(--muted)}
+.lbar.inc{background:var(--blue)}.lbar.uAlta{background:#0a7a45}.lbar.uMedia{background:var(--brand)}.lbar.uBassa{background:#8e8e93}.lbar.late{background:var(--red)}
+.lb{display:flex;flex-direction:column;min-width:0}.lb b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb small{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.today .tlist{margin:0}
+@media (max-width:900px){.subnav{margin:12px 0 2px}.today h2{font-size:19px;margin-top:22px}.recrow{border-radius:18px}}
+@media (max-width:600px){
+.trow{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"c b d" "c b p";gap:2px 12px;padding:12px 8px}
+.trow>input{grid-area:c;align-self:start;margin-top:2px}.trow .tb{grid-area:b}.trow .td{grid-area:d;align-self:start;text-align:right;font-size:12.5px;padding-top:2px}
+.trow .tpost{grid-area:p;justify-self:end;align-self:end;min-height:30px!important;padding:2px 10px;font-size:12.5px}
+.trow .m .chip{padding:1px 8px;font-size:11.5px}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -443,28 +481,23 @@ body::before{display:none}
   <nav class="side" id="nav">
     <div class="brand"><img src="logo.png" alt="Tekne Bio" width="382" height="84"><small>CRM clienti e impianti</small></div>
     <button class="btn yl recbtn" type="button" id="navRec">Registra incontro</button>
-    <a href="#home" data-r="home">Panoramica</a>
-    <a href="#task" data-r="task">Task <span class="n" id="n-task"></span></a>
-    <a href="#piano" data-r="piano">Piano di lavoro</a>
-    <a href="#gantt" data-r="gantt">Pianificazione</a>
-    <a href="#calendario" data-r="calendario">Calendario</a>
-    <a href="#clienti" data-r="clienti">Condomini <span class="n" id="n-clienti"></span></a>
-    <a href="#amministratori" data-r="amministratori">Amministratori <span class="n" id="n-amm"></span></a>
-    <a href="#offerte" data-r="offerte">Offerte <span class="n" id="n-off"></span></a>
-    <a href="#crediti" data-r="crediti">Crediti</a>
-    <a href="#partner" data-r="partner">Partner e fornitori</a>
-    <a href="#impostazioni" data-r="impostazioni">Team e impostazioni</a>
+    <a href="#home" data-r="home"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3 2 11h3v9h6v-6h2v6h6v-9h3z"/></svg><span class="nl">Oggi</span></a>
+    <a href="#gantt" data-r="agenda"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3zm12 7H5v10h14zM7 11h4v3H7zm6 3h4v3h-4z"/></svg><span class="nl">Agenda</span></a>
+    <a href="#task" data-r="task"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 6h12v2H9zm0 5h12v2H9zm0 5h12v2H9zM3 5h3v3H3zm0 6h3v3H3zm0 5h3v3H3z"/></svg><span class="nl">Task</span><span class="n" id="n-task"></span></a>
+    <a href="#clienti" data-r="clienti"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v4h5a1 1 0 0 1 1 1v11h-6v-4h-4v4zm3-14v2h2V7zm4 0v2h2V7zm-4 4v2h2v-2zm4 0v2h2v-2zm5 2v2h2v-2zm0 4v2h2v-2z"/></svg><span class="nl">Clienti</span></a>
+    <a href="#andamento" data-r="andamento"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 20h16v2H2V4h2zm3-3V11h3v6zm5 0V7h3v10zm5 0v-4h3v4z"/></svg><span class="nl">Andamento</span></a>
+    <a href="#impostazioni" data-r="impostazioni" class="navset"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Zm8.6 2.3-1.8-.4a7 7 0 0 0-.7-1.6l1-1.6-1.6-1.6-1.6 1a7 7 0 0 0-1.6-.7L13.9 3h-2.2l-.4 1.9a7 7 0 0 0-1.6.7l-1.6-1-1.6 1.6 1 1.6a7 7 0 0 0-.7 1.6L5 11v2.2l1.9.4c.2.6.4 1.1.7 1.6l-1 1.6 1.6 1.6 1.6-1c.5.3 1 .5 1.6.7l.4 1.9h2.2l.4-1.9c.6-.2 1.1-.4 1.6-.7l1.6 1 1.6-1.6-1-1.6c.3-.5.5-1 .7-1.6l1.8-.4z"/></svg><span class="nl">Impostazioni</span></a>
     <div class="who"><span id="whoName">…</span><select id="refSel" aria-label="Vista per referente" hidden></select><button class="btn ghost sm" id="logout" type="button" style="margin-top:8px">Esci</button></div>
   </nav>
   <main id="main"><p class="muted">Caricamento dei dati…</p></main>
 </div>
 <button class="fab" id="fab" type="button" aria-label="Registra incontro"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15Zm6-3.5a1 1 0 1 1 2 0 8 8 0 0 1-7 7.94V21h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-1.56A8 8 0 0 1 4 11.5a1 1 0 1 1 2 0 6 6 0 0 0 12 0Z"/></svg></button>
 <nav class="tabbar" aria-label="Navigazione principale">
-  <a href="#home" data-t="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3 2 11h3v9h6v-6h2v6h6v-9h3z"/></svg><span>Home</span></a>
-  <a href="#task" data-t="task"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 6h12v2H9zm0 5h12v2H9zm0 5h12v2H9zM4.5 5.5 6 7l-1.5 1.5L3 7zM3 11h3v3H3zm0 5h3v3H3z"/></svg><span>Task</span></a>
+  <a href="#home" data-t="home"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3 2 11h3v9h6v-6h2v6h6v-9h3z"/></svg><span>Oggi</span></a>
+  <a href="#gantt" data-t="agenda"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3zm12 7H5v10h14zM7 11h4v3H7zm6 3h4v3h-4z"/></svg><span>Agenda</span></a>
   <button class="tmic" id="tMic" type="button" aria-label="Registra incontro"><span class="c"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15Zm6-3.5a1 1 0 1 1 2 0 8 8 0 0 1-7 7.94V21h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-1.56A8 8 0 0 1 4 11.5a1 1 0 1 1 2 0 6 6 0 0 0 12 0Z"/></svg></span><span>Registra</span></button>
-  <a href="#gantt" data-t="gantt"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3zm12 7H5v10h14zM7 11h4v3H7zm6 3h4v3h-4z"/></svg><span>Agenda</span></a>
-  <button id="tMenu" type="button" aria-label="Altre sezioni"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5h6v6H4zm10 0h6v6h-6zM4 15h6v6H4zm10 0h6v6h-6z"/></svg><span>Altro</span></button>
+  <a href="#task" data-t="task"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 6h12v2H9zm0 5h12v2H9zm0 5h12v2H9zM3 5h3v3H3zm0 6h3v3H3zm0 5h3v3H3z"/></svg><span>Task</span></a>
+  <a href="#clienti" data-t="clienti"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v4h5a1 1 0 0 1 1 1v11h-6v-4h-4v4zm3-14v2h2V7zm4 0v2h2V7zm-4 4v2h2v-2zm4 0v2h2v-2zm5 2v2h2v-2zm0 4v2h2v-2z"/></svg><span>Clienti</span></a>
 </nav>
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 <div class="toast" id="toast" role="status"></div>
@@ -529,9 +562,9 @@ function evento(c,testo,tipo='nota',data=today()){c.eventi=[...(c.eventi||[]),{d
 
 // ---------- dialog e form ----------
 const dlg=$('#dlg');
-function openDlg(html,onReady){$('#dlgBody').innerHTML=html;dlg.showModal();onReady&&onReady($('#dlgBody'))}
+function openDlg(html,onReady){$('#dlgBody').innerHTML=html;dlg._t=Date.now();if(!dlg.open)dlg.showModal();onReady&&onReady($('#dlgBody'))}
 function closeDlg(){dlg.close()}
-dlg.addEventListener('click',e=>{if(e.target===dlg)closeDlg()});
+dlg.addEventListener('click',e=>{if(e.target===dlg&&Date.now()-(dlg._t||0)>450)closeDlg()});
 function opts(list,sel,empty){return (empty!==undefined?`<option value="">${h(empty)}</option>`:'')+list.map(o=>{const [v,l]=Array.isArray(o)?o:[o,o];return `<option value="${h(v)}"${String(v)===String(sel??'')?' selected':''}>${h(l)}</option>`}).join('')}
 function field(f,v){
   const id='f_'+f.k, w=f.w?' class="w"':'';
@@ -984,38 +1017,54 @@ function taskTable(list){if(!list.length)return '<div class="empty">Nessuna atti
 // ---------- viste ----------
 const views={};
 views.home=()=>{
-  if(!S.ruolo)return `<div class="banner"><strong>Il tuo account (${h(S.email)}) non fa ancora parte del team.</strong><br>Chiedi al gestore del CRM di aggiungerti in Team e impostazioni.</div>`;
-  const T=V('task'),C=V('condomini'),td=today(),mon=monday(td),sun=addDays(mon,6);
-  const open=T.filter(t=>t.stato!=='Completata');
-  const late=open.filter(t=>t.scadenza&&t.scadenza<td),week=open.filter(t=>t.scadenza>=td&&t.scadenza<=sun);
+  if(!S.ruolo)return `<div class="banner"><strong>Il tuo account (${h(S.email)}) non fa ancora parte del team.</strong><br>Chiedi al gestore del CRM di aggiungerti nelle Impostazioni.</div>`;
+  const td=today(),sun=addDays(monday(td),6),T=V('task'),open=T.filter(t=>t.stato!=='Completata');
+  const late=sortBy(open.filter(t=>t.scadenza&&t.scadenza<td),t=>t.scadenza);
+  const due=sortBy(open.filter(t=>t.scadenza&&t.scadenza>=td&&t.scadenza<=sun),t=>t.scadenza);
+  const items=agItems([td]).sort((a,b)=>a.s-b.s);
+  const nextInc=sortBy(V('incontri').filter(m=>m.data>td&&m.stato!=='Annullato'),m=>m.data+(m.ora||'')).slice(0,4);
+  const noRes=V('incontri').filter(m=>m.stato==='Svolto'&&!m.resoconto&&m.data>=addDays(td,-14));
+  const scad=[];for(const c of V('condomini'))for(const i of (c.impianti||[]))if(i.scadenzaContratto&&i.scadenzaContratto>=td&&i.scadenzaContratto<=addDays(td,365))scad.push({c,i});
+  const offA=V('offerte').filter(o=>!['Accettata','Persa'].includes(o.stato)).length;
+  const hr=new Date().getHours(),saluto=hr<13?'Buongiorno':hr<18?'Buon pomeriggio':'Buonasera';
+  const lrow=(go,tm,cls,tit,sub)=>`<div class="lrow" ${go} tabindex="0"><span class="lt">${tm}</span><span class="lbar ${cls}"></span><span class="lb"><b>${h(tit)}</b>${sub?`<small>${h(sub)}</small>`:''}</span></div>`;
+  return `${importBanner()}<div class="today">
+  <div class="head"><div><h1>${saluto}${S.myName?', '+h(S.myName):''}</h1><p class="sub">${h(new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))}${S.ref&&S.ref!=='__nessuno__'?'':' · tutti i referenti'}</p></div></div>
+  <button class="recrow" type="button" id="hRec"><span class="ic">${MIC_SVG}</span><span class="tx"><b>Registra un incontro</b><small>Racconta a voce chi hai visto, cosa vi siete detti e cosa c'è da fare</small></span></button>
+  <p class="summary"><a href="#task">${open.length} task aperte</a>${late.length?` · <span class="red">${late.length} scadute</span>`:''} · <a href="#offerte">${offA} offerte aperte</a>${noRes.length?` · ${noRes.length} resoconti da scrivere`:''}</p>
+  <h2>In agenda oggi</h2>
+  ${items.length?`<div class="list">${items.map(i=>lrow(i.k==='inc'?`data-go="inc-${h(i.id)}"`:`data-task="${h(i.id)}"`,`${mh(i.s)}<small>${mh(i.e)}</small>`,i.cls,i.tit,i.sub)).join('')}</div>`:`<div class="empty">Niente in agenda oggi · <a href="#gantt">apri l'agenda</a></div>`}
+  ${late.length?`<h2>Scadute</h2><div class="tlist">${late.map(taskRow).join('')}</div>`:''}
+  <h2>In scadenza questa settimana</h2>${due.length?`<div class="tlist">${due.map(taskRow).join('')}</div>`:'<div class="empty">Nessuna scadenza fino a domenica.</div>'}
+  <h2>Prossimi appuntamenti</h2>${nextInc.length?`<div class="list">${nextInc.map(m=>lrow(`data-go="inc-${h(m.id)}"`,`${h(fd(m.data).slice(0,5))}<small>${h(m.ora||'')}</small>`,'inc',(m.tipo==='Incontro'?'':m.tipo+' · ')+(ammShort(m.amministratoreId)||m.partner||m.tipo),[m.luogo,!S.ref?m.referente:''].filter(Boolean).join(' · '))).join('')}</div>`:'<div class="empty">Nessun appuntamento in programma.</div>'}
+  ${noRes.length?`<h2>Resoconti da scrivere</h2><div class="list">${noRes.map(m=>lrow(`data-go="inc-${h(m.id)}"`,h(fd(m.data).slice(0,5)),'inc',ammShort(m.amministratoreId)||m.partner||m.tipo,'incontro svolto senza resoconto')).join('')}</div>`:''}
+  ${scad.length?`<h2>Contratti concorrenti in scadenza</h2><div class="list">${sortBy(scad,x=>x.i.scadenzaContratto).map(x=>lrow(`data-go="cond-${h(x.c.id)}"`,h(fd(x.i.scadenzaContratto)),'uMedia',x.c.nome,x.i.contrattoEsistente||x.i.tipo)).join('')}</div>`:''}
+  </div>`;
+};
+views.andamento=()=>{
+  const T=V('task'),C=V('condomini');
   const grid=(seg)=>{const tt=T.filter(t=>(t.segmento||'Acquisizione')===seg);const n=(st,tp)=>tt.filter(t=>t.stato===st&&t.tipologia===tp).length;
     return `<div class="card kpi"><div class="l">${seg==='Contrattualizzato'?'Condomini contrattualizzati':'Condomini in acquisizione'}</div><div class="v">${tt.filter(t=>t.stato!=='Completata').length}</div><div class="l">attività aperte</div>
     <table style="margin-top:10px"><thead><tr><th></th><th class="num">Da fare</th><th class="num">In corso</th><th class="num">Completate</th></tr></thead><tbody>${TIPI_T.map(tp=>`<tr><td>${tp}</td><td class="num">${n('Da fare',tp)}</td><td class="num">${n('In corso',tp)}</td><td class="num">${n('Completata',tp)}</td></tr>`).join('')}</tbody></table></div>`};
   const pc=PIPE.map(p=>[p,C.filter(c=>c.stato===p).length]);const tot=C.length||1;
-  const upcoming=sortBy(V('incontri').filter(m=>m.data>=td&&m.stato!=='Annullato'),m=>m.data+m.ora).slice(0,6);
-  const scad=[];for(const c of C)for(const i of (c.impianti||[]))if(i.scadenzaContratto&&i.scadenzaContratto>=td&&i.scadenzaContratto<=addDays(td,365))scad.push({c,i});
-  const noRes=V('incontri').filter(m=>m.stato==='Svolto'&&!m.resoconto&&m.data>=addDays(td,-14));
-  return `${importBanner()}<div class="hero"><div><h1>${S.ref?'Buongiorno, '+h(S.ref):'Panoramica'}</h1><p>Appena uscito da un incontro? Registralo a voce in pochi passi: chi, condomini, impianti e opportunità, task.</p></div><button class="mic" type="button" id="hRec">${MIC_SVG}<span>Registra incontro</span></button></div><p class="sub">${h(new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}${S.ref?'':' · tutti i referenti'}</p>
-  <div class="grid g4">
-    <div class="card kpi"><div class="l">Scadute</div><div class="v ${late.length?'red':''}">${late.length}</div><div class="l">attività oltre la scadenza</div></div>
-    <div class="card kpi"><div class="l">Questa settimana</div><div class="v">${week.length}</div><div class="l">attività in scadenza entro ${h(fd(sun))}</div></div>
-    <div class="card kpi"><div class="l">Senza scadenza</div><div class="v">${open.filter(t=>!t.scadenza).length}</div><div class="l">attività aperte da pianificare</div></div>
-    <div class="card kpi"><div class="l">Offerte aperte</div><div class="v">${V('offerte').filter(o=>!['Accettata','Persa'].includes(o.stato)).length}</div><div class="l">da preparare, inviate o in assemblea</div></div>
-  </div>
-  <h2>Andamento commerciale</h2>
+  return `<div class="head"><div><h1>Andamento</h1><p class="sub">Pipeline dei condomini, attività per segmento ed efficacia del lavoro</p></div></div>
+  <h2 style="margin-top:8px">Pipeline dei condomini</h2>
   <div class="pipe">${pc.filter(p=>p[1]).map(([p,n])=>`<div style="width:${n/tot*100}%;background:${PIPE_COL[p]};color:${PIPE_INK[p]}" title="${h(p)}: ${n}">${n/tot>.07?n:''}</div>`).join('')}</div>
   <div class="legend">${pc.map(([p,n])=>`<span><i style="background:${PIPE_COL[p]}"></i>${h(p)} ${n}</span>`).join('')}</div>
-  <div class="grid g2" style="margin-top:18px">${grid('Contrattualizzato')}${grid('Acquisizione')}</div>
-  <div class="grid g2" style="margin-top:6px">
-   <div><h2>Da fare subito</h2>${[...sortBy(late,t=>t.scadenza),...sortBy(week,t=>t.scadenza)].slice(0,8).map(taskCard).join('')||'<div class="empty">Niente in scadenza: bel lavoro.</div>'}<p><a href="#task">Tutte le task</a> · <a href="#piano">Piano di lavoro</a></p></div>
-   <div><h2>Prossimi appuntamenti</h2>${upcoming.map(m=>`<div class="tk" data-go="inc-${h(m.id)}" tabindex="0"><div class="t">${h(fdl(m.data))} ${h(m.ora)} · ${h(ammShort(m.amministratoreId)||m.partner||m.tipo)}</div><div class="m"><span>${h(m.tipo)}</span>${m.luogo?`<span>· ${h(m.luogo)}</span>`:''}<span>· ${h(m.referente)}</span></div></div>`).join('')||'<div class="empty">Nessun appuntamento in agenda.</div>'}
-   <p><button class="btn ghost sm" id="hNew">Nuovo appuntamento</button></p>
-   ${noRes.length?`<h2>Resoconti da scrivere</h2>${noRes.map(m=>`<div class="tk" data-go="inc-${h(m.id)}"><div class="t">${h(fdl(m.data))} · ${h(ammShort(m.amministratoreId)||m.partner)}</div><div class="m">incontro svolto senza resoconto</div></div>`).join('')}`:''}
-   ${scad.length?`<h2>Contratti concorrenti in scadenza</h2>${sortBy(scad,x=>x.i.scadenzaContratto).map(x=>`<div class="tk" data-go="cond-${h(x.c.id)}"><div class="t">${h(x.c.nome)}</div><div class="m">${h(x.i.contrattoEsistente||x.i.tipo)} · scade ${h(fd(x.i.scadenzaContratto))}</div></div>`).join('')}`:''}
-   </div></div>`;
+  <h2>Attività per segmento</h2><div class="grid g2">${grid('Contrattualizzato')}${grid('Acquisizione')}</div>
+  ${efficaciaHTML()}`;
 };
-views.home.after=()=>{const b=$('#hNew');if(b)b.onclick=()=>editIncontro();const r=$('#hRec');if(r)r.onclick=()=>recordDlg()};
+views.home.after=()=>{const r=$('#hRec');if(r)r.onclick=()=>recordDlg();wireTaskRows()};
 
+function taskRow(t){const td=today();const late=t.scadenza&&t.scadenza<td&&t.stato!=='Completata';return `<div class="trow ${t.stato==='Completata'?'done':''}" data-task="${h(t.id)}" tabindex="0">
+    <input type="checkbox" class="noopen tdone" data-id="${h(t.id)}" ${t.stato==='Completata'?'checked':''} aria-label="Segna come completata">
+    <div class="tb"><div class="t">${h(t.titolo)}</div><div class="m">${t.stato!=='Completata'?`<span class="u u${h(urgOf(t))}" title="Urgenza ${h(urgOf(t))}">${h(urgOf(t)[0])}</span><span>${h(oreOf(t))} h</span>`:''}${t.condominioId?`<span>${h(condName(t.condominioId))}</span>`:''}${t.amministratoreId?`<span>${h(ammShort(t.amministratoreId))}</span>`:''}<span>${h(t.tipologia)}</span>${t.stato==='In corso'?'<span class="chip Incorso">In corso</span>':''}${!S.ref?`<span>${h(t.referente)}</span>`:''}${t.origine==='Email'?'<span>da email</span>':''}</div></div>
+    <div class="td ${late?'red':''}">${t.scadenza?h(fdl(t.scadenza)):'<span class="muted">senza data</span>'}</div>
+    <button class="btn ghost sm noopen tpost" data-id="${h(t.id)}" title="Sposta di una settimana">+7 gg</button></div>`}
+function wireTaskRows(){
+  document.querySelectorAll('.tdone').forEach(cb=>cb.onchange=async()=>{const t=S.by[cb.dataset.id];if(!t)return;const o=JSON.parse(JSON.stringify(t));o.stato=cb.checked?'Completata':'Da fare';if(cb.checked)o.completata=today();else delete o.completata;await save('task',o,cb.checked?'Task completata':'Task riaperta')});
+  document.querySelectorAll('.tpost').forEach(b=>b.onclick=async()=>{const t=S.by[b.dataset.id];if(!t)return;const o=JSON.parse(JSON.stringify(t));const from=o.scadenza&&o.scadenza>today()?o.scadenza:today();o.scadenza=addDays(from,7);o.aggiornamenti=[...(o.aggiornamenti||[]),{data:today(),testo:'Rimandata al '+fd(o.scadenza),autore:S.myName||''}];await save('task',o,'Rimandata al '+fd(o.scadenza))});
+}
 views.task=()=>{
   const u=S.ui,td=today(),sun=addDays(monday(td),6);
   let T=V('task');
@@ -1032,11 +1081,7 @@ views.task=()=>{
   <div class="steps" style="margin-bottom:12px">${['','Scadute','Oggi','Questa settimana','Senza scadenza'].map(k=>`<button data-q="${h(k)}" class="${(u.tQuando||'')===k?'on':''}">${k||'Tutte'}${k?' '+cnt(k):''}</button>`).join('')}</div>
   <form class="quick" id="tQuick"><input id="qT" placeholder="Aggiungi al volo: es. Risentire Capurro per Amarena 3" aria-label="Nuova task"><input type="date" id="qD" value="${h(addDays(td,7))}" aria-label="Scadenza"><select id="qC" aria-label="Condominio">${opts(condOpts(),'','Condominio (facoltativo)')}</select><button class="btn" type="submit">Aggiungi</button></form>
   <div class="bar"><input class="grow" id="tQ" placeholder="Cerca task, condominio, amministratore" value="${h(u.tQ||'')}"><select id="tSt">${opts(['Aperte','Da fare','In corso','Completata','Tutte'],st)}</select><select id="tTip">${opts(TIPI_T,u.tTip||'','Tutte le tipologie')}</select></div>
-  ${T.length?`<div class="tlist">${T.slice(0,400).map(t=>{const late=t.scadenza&&t.scadenza<td&&t.stato!=='Completata';return `<div class="trow ${t.stato==='Completata'?'done':''}" data-task="${h(t.id)}" tabindex="0">
-    <input type="checkbox" class="noopen tdone" data-id="${h(t.id)}" ${t.stato==='Completata'?'checked':''} aria-label="Segna come completata">
-    <div class="tb"><div class="t">${h(t.titolo)}</div><div class="m">${t.stato!=='Completata'?`<span class="u u${h(urgOf(t))}" title="Urgenza ${h(urgOf(t))}">${h(urgOf(t)[0])}</span><span>${h(oreOf(t))} h</span>`:''}${t.condominioId?`<span>${h(condName(t.condominioId))}</span>`:''}${t.amministratoreId?`<span>${h(ammShort(t.amministratoreId))}</span>`:''}<span>${h(t.tipologia)}</span>${t.stato==='In corso'?'<span class="chip Incorso">In corso</span>':''}${!S.ref?`<span>${h(t.referente)}</span>`:''}${t.origine==='Email'?'<span>da email</span>':''}</div></div>
-    <div class="td ${late?'red':''}">${t.scadenza?h(fdl(t.scadenza)):'<span class="muted">senza data</span>'}</div>
-    <button class="btn ghost sm noopen tpost" data-id="${h(t.id)}" title="Sposta di una settimana">+7 gg</button></div>`}).join('')}</div>`:'<div class="empty">Nessuna task con questi filtri.</div>'}`;
+  ${T.length?`<div class="tlist">${T.slice(0,400).map(taskRow).join('')}</div>`:'<div class="empty">Nessuna task con questi filtri.</div>'}`;
 };
 views.task.after=()=>{const u=S.ui;
   $('#tNew').onclick=()=>editTask();$('#tEmail').onclick=emailDlg;
@@ -1045,8 +1090,7 @@ views.task.after=()=>{const u=S.ui;
   $('#tQuick').addEventListener('submit',async e=>{e.preventDefault();const tit=$('#qT').value.trim();if(!tit){$('#qT').focus();return}const cid=$('#qC').value,c=S.by[cid];
     const ref=(S.ref&&S.ref!=='__nessuno__'?S.ref:'')||c?.referente||S.myName||refs()[0]||'';
     await save('task',{id:nid('t'),titolo:tit,descrizione:'',tipologia:'Commerciale',stato:'Da fare',scadenza:$('#qD').value,referente:ref,condominioId:cid,amministratoreId:c?.amministratoreId||'',origine:'Manuale',creata:today(),segmento:c?.segmento||'Acquisizione',aggiornamenti:[]},'Task aggiunta')});
-  document.querySelectorAll('.tdone').forEach(cb=>cb.onchange=async()=>{const t=S.by[cb.dataset.id];if(!t)return;const o=JSON.parse(JSON.stringify(t));o.stato=cb.checked?'Completata':'Da fare';if(cb.checked)o.completata=today();else delete o.completata;await save('task',o,cb.checked?'Task completata':'Task riaperta')});
-  document.querySelectorAll('.tpost').forEach(b=>b.onclick=async()=>{const t=S.by[b.dataset.id];if(!t)return;const o=JSON.parse(JSON.stringify(t));const from=o.scadenza&&o.scadenza>today()?o.scadenza:today();o.scadenza=addDays(from,7);o.aggiornamenti=[...(o.aggiornamenti||[]),{data:today(),testo:'Rimandata al '+fd(o.scadenza),autore:S.myName||''}];await save('task',o,'Rimandata al '+fd(o.scadenza))});
+  wireTaskRows();
 };
 
 // ---------- urgenza, complessità e pianificazione (senza AI) ----------
@@ -1123,10 +1167,7 @@ views.gantt=()=>{
   const lbl=days.length===1?fdl(days[0]):`${fd(days[0])} – ${fd(days[days.length-1])}`;
   return `<div class="head"><div><h1>Pianificazione</h1><p class="sub">Settimana di lavoro: appuntamenti e blocchi di ore delle task${S.ref&&S.ref!=='__nessuno__'?' · '+h(S.ref):' · tutti i referenti'}</p></div>
   <div class="bar"><button class="btn ghost" id="aAuto" title="Colloca negli spazi liberi le task non fissate a mano">Ripianifica</button><button class="btn" id="aNew">Nuovo blocco</button></div></div>
-  <div class="grid g4"><div class="card kpi"><div class="l">Ore di task nel periodo</div><div class="v">${h(wkTask.toFixed(1).replace('.0',''))}</div><div class="l">su ${h(capW)} disponibili</div></div>
-  <div class="card kpi"><div class="l">Da collocare</div><div class="v ${senza.length?'':''}">${senza.length}</div><div class="l">task aperte senza orario</div></div>
-  <div class="card kpi"><div class="l">A rischio</div><div class="v ${risk?'red':''}">${risk}</div><div class="l">ultimo blocco dopo la scadenza</div></div>
-  <div class="card kpi"><div class="l">Appuntamenti</div><div class="v">${items.filter(i=>i.k==='inc').length}</div><div class="l">nel periodo</div></div></div>
+  <p class="summary">${h(wkTask.toFixed(1).replace('.0',''))} h di task su ${h(capW)} disponibili · ${senza.length} da collocare · <span class="${risk?'red':''}">${risk} a rischio</span> · ${items.filter(i=>i.k==='inc').length} appuntamenti</p>
   <div class="bar agbar"><button class="btn ghost sm" id="aPrev" aria-label="Precedente">‹</button><button class="btn ghost sm" id="aToday">Oggi</button><button class="btn ghost sm" id="aNext" aria-label="Successivo">›</button><strong>${h(lbl)}</strong><span class="grow"></span>${innerWidth<700?'':`<label class="note nowrap"><input type="checkbox" id="a7" ${u.ag7?'checked':''} style="min-height:auto"> sabato e domenica</label>`}</div>
   <div class="agwrap"><div class="ag" id="ag" style="--H:${H}px;--n:${days.length}">
     <div class="aghead"><div></div>${days.map(d=>`<div class="${d===td?'td':''}">${h(new Date(d+'T12:00:00').toLocaleDateString('it-IT',{weekday:'short'}))} <b>${+d.slice(8)}</b></div>`).join('')}</div>
@@ -1135,7 +1176,7 @@ views.gantt=()=>{
     ${sortBy(senza,t=>prioKey(t,td)).map(t=>`<div class="ui2" data-u="${h(t.id)}" title="Trascina nel calendario"><span class="u u${h(urgOf(t))}">${h(urgOf(t)[0])}</span><span class="t">${h(t.titolo)}</span><span class="note">${h(oreOf(t))} h${t.scadenza?' · entro '+h(fd(t.scadenza)):''}${t.condominioId?' · '+h(condName(t.condominioId)):''}</span></div>`).join('')||'<p class="note">Tutte le task aperte hanno un orario.</p>'}</aside></div>
   <div class="legend" style="margin:10px 0"><span><i class="lg uAlta"></i>urgenza alta</span><span><i class="lg uMedia"></i>media</span><span><i class="lg uBassa"></i>bassa</span><span><i class="lg late"></i>finisce dopo la scadenza</span><span><i class="lg inc"></i>appuntamento</span><span><i class="lg fx"></i>orario fissato a mano</span></div>
   <p class="note">${matchMedia('(pointer:coarse)').matches?'Tocca un blocco per aprirlo; tienilo premuto e trascinalo per spostarlo (dal bordo in basso per allungarlo). Tocca uno spazio vuoto per creare un blocco, scorri di lato per cambiare giorno.':'Trascina un blocco per spostarlo, tira il bordo in basso per allungarlo, cliccalo per aprire la task. Trascina su uno spazio vuoto per creare un blocco nuovo.'} "Ripianifica" ricolloca solo le task che non hai spostato a mano, rispettando appuntamenti, orario (${h(mh(O.ini))}–${h(mh(O.pa))}, ${h(mh(O.pb))}–${h(mh(O.fin))}) e ore giornaliere per le task.</p>
-  ${efficaciaHTML()}`;
+`;
 };
 views.gantt.after=()=>{
   const u=S.ui,H=ag.pxH,days=agDays(),step=days.length===1?1:7;
@@ -1505,34 +1546,37 @@ async function init(){
 }
 
 // ---------- routing e render ----------
+const GRP={home:'home',gantt:'agenda',calendario:'agenda',inc:'agenda',task:'task',piano:'task',clienti:'clienti',amministratori:'clienti',partner:'clienti',cond:'clienti',amm:'clienti',andamento:'andamento',offerte:'andamento',crediti:'andamento',impostazioni:'impostazioni'};
+const SUBN={agenda:['Agenda',[['gantt','Settimana'],['calendario','Mese']]],task:['Task',[['task','Elenco'],['piano','Per settimana']]],clienti:['Clienti',[['clienti','Condomini'],['amministratori','Amministratori'],['partner','Fornitori']]],andamento:['Andamento',[['andamento','Riepilogo'],['offerte','Offerte'],['crediti','Crediti']]]};
 function route(){const r=(location.hash||'#home').slice(1);const m=r.match(/^(cond|amm|inc)-([A-Za-z0-9]+)$/);return m?{v:m[1],id:m[2]}:{v:views[r]?r:'home'}}
 let lastRoute='';
 function render(){
   if(!S.session)return;
   const mm=$('#main');mm.onpointerdown=mm.onpointermove=mm.onpointerup=mm.onpointercancel=null;
   const r=route(),main=$('#main'),key=r.v+(r.id||'');
-  const navKey={cond:'clienti',amm:'amministratori',inc:'calendario'}[r.v]||r.v;
-  document.querySelectorAll('nav.side a').forEach(a=>a.classList.toggle('on',a.dataset.r===navKey));
-  document.querySelectorAll('.tabbar [data-t]').forEach(a=>a.classList.toggle('on',a.dataset.t===navKey));
-  const tm=$('#tMenu');if(tm)tm.classList.toggle('on',!['home','task','gantt'].includes(navKey));const mw=$('#mWho');if(mw)mw.textContent=(S.ref&&S.ref!=='__nessuno__'?S.ref:(S.vedeTutto?'Tutti i referenti':''))||$('#whoName').textContent;
+  const grp=GRP[r.v]||r.v;
+  document.querySelectorAll('nav.side a').forEach(a=>a.classList.toggle('on',a.dataset.r===grp));
+  document.querySelectorAll('.tabbar [data-t]').forEach(a=>a.classList.toggle('on',a.dataset.t===grp));const mw=$('#mWho');if(mw)mw.textContent=(S.ref&&S.ref!=='__nessuno__'?S.ref:(S.vedeTutto?'Tutti i referenti':''))||$('#whoName').textContent;
   const y=window.scrollY;
-  try{main.innerHTML=views[r.v](r.id);views[r.v].after&&views[r.v].after(r.id)}catch(e){main.innerHTML='<p class="red">Errore nel disegnare la pagina: '+h(e.message)+'</p>';console.error(e)}
+  try{main.innerHTML=views[r.v](r.id);const sn=SUBN[grp];const h1=main.querySelector('h1');
+    if(sn&&!r.id&&h1){h1.textContent=sn[0];const seg=document.createElement('nav');seg.className='steps subnav';seg.setAttribute('aria-label','Viste di '+sn[0]);seg.innerHTML=sn[1].map(([k,l])=>`<a href="#${k}" class="${k===r.v?'on':''}">${l}</a>`).join('');if(h1.closest('.head'))h1.parentElement.appendChild(seg);else h1.after(seg)}
+    views[r.v].after&&views[r.v].after(r.id)}catch(e){main.innerHTML='<p class="red">Errore nel disegnare la pagina: '+h(e.message)+'</p>';console.error(e)}
   if(key===lastRoute)window.scrollTo(0,y);else window.scrollTo(0,0);lastRoute=key;
   wireImport();
-  const open=V('task').filter(t=>t.stato!=='Completata');$('#n-task').textContent=open.length||'';$('#n-clienti').textContent=V('condomini').length||'';$('#n-amm').textContent='';$('#n-off').textContent=V('offerte').filter(o=>!['Accettata','Persa'].includes(o.stato)).length||'';
+  const open=V('task').filter(t=>t.stato!=='Completata');$('#n-task').textContent=open.length||'';
 }
 function rerenderKeep(sel){const el=$(sel);const pos=el?el.selectionStart:0;render();const n=$(sel);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}
 let rT;function schedule(){clearTimeout(rT);rT=setTimeout(()=>{if(dlg.open)return;const a=document.activeElement;if(a&&a.id&&/^(pQ|cQ|aQ|tQ|qT)$/.test(a.id))rerenderKeep('#'+a.id);else render()},60)}
 dlg.addEventListener('close',()=>{Voice.stop();dlg.classList.remove('wide');schedule()});
 $('#logout').onclick=()=>logout();
 const menuOff=()=>document.body.classList.remove('menu');
-$('#mMenu').onclick=$('#tMenu').onclick=()=>document.body.classList.add('menu');$('#scrim').onclick=menuOff;
+$('#mMenu').onclick=()=>document.body.classList.add('menu');$('#scrim').onclick=menuOff;
 $('#tMic').onclick=()=>recordDlg();$('#nav').addEventListener('click',e=>{if(e.target.closest('a,#navRec'))menuOff()});
 window.addEventListener('hashchange',menuOff);document.addEventListener('keydown',e=>{if(e.key==='Escape')menuOff()});
 $('#navRec').onclick=()=>recordDlg();$('#fab').onclick=()=>recordDlg();
 window.addEventListener('hashchange',render);
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;return}if(e.target.closest('.noopen'))return;const t=e.target.closest('[data-task]');if(t&&!e.target.closest('dialog'))editTask(S.by[t.dataset.task])});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'){const g=e.target.closest&&e.target.closest('.tk[data-go],.tk[data-task],.trow');if(g)g.click()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'){const g=e.target.closest&&e.target.closest('.tk[data-go],.tk[data-task],.trow,.lrow');if(g)g.click()}});
 
 $('#refSel').onchange=e=>{S.ref=e.target.value;try{localStorage.setItem('tkRef',S.ref)}catch(x){}render()};
 
