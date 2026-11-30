@@ -471,6 +471,20 @@ nav.side .navset .ni{color:var(--muted)}
 .trow .tpost{grid-area:p;justify-self:end;align-self:end;min-height:30px!important;padding:2px 10px;font-size:12.5px}
 .trow .m .chip{padding:1px 8px;font-size:11.5px}
 }
+
+/* giorni non lavorativi */
+.dcol.hol{background:repeating-linear-gradient(135deg,light-dark(rgba(255,59,48,.05),rgba(255,69,58,.08)) 0 8px,transparent 8px 16px)}
+.aghead .holn,.cal .holn{display:block;font-size:10.5px;font-weight:600;color:var(--red);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.aghead .holh{color:var(--red)}
+.cal .c.hol{background:light-dark(rgba(255,59,48,.06),rgba(255,69,58,.1))}.cal .c.rip{background:var(--fill)}
+.cal .c .holn{margin:1px 0 2px}
+.calset{display:flex;flex-direction:column;gap:14px}
+.calset .row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.calset .row.col{flex-direction:column;align-items:stretch;gap:8px}
+.calset .lab{font-weight:600;min-width:150px}
+.calset .chk{align-items:flex-start;cursor:pointer;flex-wrap:nowrap}.calset .chk input{width:22px;height:22px;min-height:auto;margin-top:1px;accent-color:var(--brand);flex:none}
+.calset .chk span{display:flex;flex-direction:column;gap:2px}.calset .chk small{color:var(--muted);font-size:13px}
+.steps.wd{flex-wrap:nowrap}.steps.wd button{min-width:48px}@media (max-width:600px){.calset .row>.steps.wd{width:100%}.steps.wd button{min-width:0;flex:1;padding:4px 2px}}.steps.wd button.on{background:var(--brand);color:#fff;font-weight:600}
+.lrow.nl2{cursor:default}.lrow.nl2:hover{background:transparent}.lrow .pa{margin-left:auto;display:flex;align-items:center;gap:6px}.lrow .pa input{min-height:auto;width:18px;height:18px;accent-color:var(--brand)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1031,7 +1045,7 @@ views.home=()=>{
   return `${importBanner()}<div class="today">
   <div class="head"><div><h1>${saluto}${S.myName?', '+h(S.myName):''}</h1><p class="sub">${h(new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))}${S.ref&&S.ref!=='__nessuno__'?'':' · tutti i referenti'}</p></div></div>
   <button class="recrow" type="button" id="hRec"><span class="ic">${MIC_SVG}</span><span class="tx"><b>Registra un incontro</b><small>Racconta a voce chi hai visto, cosa vi siete detti e cosa c'è da fare</small></span></button>
-  <p class="summary"><a href="#task">${open.length} task aperte</a>${late.length?` · <span class="red">${late.length} scadute</span>`:''} · <a href="#offerte">${offA} offerte aperte</a>${noRes.length?` · ${noRes.length} resoconti da scrivere`:''}</p>
+  <p class="summary">${(()=>{const di=dayInfo(td);return di.nome&&!di.work?`<b>Oggi: ${h(di.nome)}</b> · `:''})()}<a href="#task">${open.length} task aperte</a>${late.length?` · <span class="red">${late.length} scadute</span>`:''} · <a href="#offerte">${offA} offerte aperte</a>${noRes.length?` · ${noRes.length} resoconti da scrivere`:''}</p>
   <h2>In agenda oggi</h2>
   ${items.length?`<div class="list">${items.map(i=>lrow(i.k==='inc'?`data-go="inc-${h(i.id)}"`:`data-task="${h(i.id)}"`,`${mh(i.s)}<small>${mh(i.e)}</small>`,i.cls,i.tit,i.sub)).join('')}</div>`:`<div class="empty">Niente in agenda oggi · <a href="#gantt">apri l'agenda</a></div>`}
   ${late.length?`<h2>Scadute</h2><div class="tlist">${late.map(taskRow).join('')}</div>`:''}
@@ -1112,8 +1126,29 @@ const urgOf=t=>t.urgenza||guessUrg(t);
 const complOf=t=>t.complessita||guessCompl(t);
 const oreOf=t=>t.ore>0?+t.ore:COMPL_ORE[complOf(t)];
 function capOf(ref){const c=(S.cfg&&S.cfg.pianificazione)||{};return +((c.oreGiorno||{})[ref]||c.predefinite||4)}
-const isWork=d=>{const g=new Date(d+'T12:00:00').getDay();return g>0&&g<6};
-const nextWork=d=>{let x=addDays(d,1);while(!isWork(x))x=addDays(x,1);return x};
+// ---------- giorni lavorativi, festivi, ponti e chiusure ----------
+const FEST_NAZ=[['01-01','Capodanno'],['01-06','Epifania'],['04-25','Festa della Liberazione'],['05-01','Festa del lavoro'],['06-02','Festa della Repubblica'],['08-15','Ferragosto'],['11-01','Ognissanti'],['12-08','Immacolata'],['12-25','Natale'],['12-26','Santo Stefano']];
+const GG=['Dom','Lun','Mar','Mer','Gio','Ven','Sab'];
+function pasqua(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),k=(19*a+b-d-g+15)%30,i=Math.floor(c/4),q=c%4,l=(32+2*e+2*i-k-q)%7,m=Math.floor((a+11*k+22*l)/451),n=k+l-7*m+114;return `${y}-${pad(Math.floor(n/31))}-${pad(n%31+1)}`}
+const PATRONO_DEF={d:'06-24',nome:'San Giovanni Battista (patrono di Genova)'};
+function calCfg(c){c=c||(S.cfg&&S.cfg.pianificazione)||{};return {giorni:Array.isArray(c.giorni)&&c.giorni.length?c.giorni.map(Number):[1,2,3,4,5],festivi:c.festivi!==false,patrono:c.patrono===undefined?PATRONO_DEF:c.patrono,ponti:c.ponti!==false,pontiAperti:c.pontiAperti||[],chiusure:(c.chiusure||[]).filter(x=>x&&x.da)}}
+const FEST_Y={};
+function festiviAnno(y,C){const k=y+'|'+JSON.stringify(C.patrono);if(FEST_Y[k])return FEST_Y[k];const m={};for(const [md,n] of FEST_NAZ)m[y+'-'+md]=n;const p=pasqua(y);m[p]='Pasqua';m[addDays(p,1)]='Lunedì dell\'Angelo';if(C.patrono&&C.patrono.d&&!m[y+'-'+C.patrono.d])m[y+'-'+C.patrono.d]=C.patrono.nome||'Santo patrono';return FEST_Y[k]=m}
+function dayInfoC(d,C){const g=new Date(d+'T12:00:00').getDay();
+  const fest=x=>C.festivi?festiviAnno(+x.slice(0,4),C)[x]:null;
+  const chius=x=>C.chiusure.find(c=>x>=c.da&&x<=(c.a||c.da));
+  const off0=x=>!C.giorni.includes(new Date(x+'T12:00:00').getDay())||!!fest(x)||!!chius(x);
+  if(!C.giorni.includes(g)){const f=fest(d);return f?{work:false,tipo:'riposo',nome:f}:{work:false,tipo:'riposo'}}
+  const f=fest(d);if(f)return {work:false,tipo:'festivo',nome:f};
+  const c=chius(d);if(c)return {work:false,tipo:'chiusura',nome:c.nota||'Chiusura aziendale'};
+  if(C.ponti){const pr=addDays(d,-1),nx=addDays(d,1);if(off0(pr)&&off0(nx)&&(fest(pr)||fest(nx))){const nome='Ponte · '+(fest(pr)||fest(nx));return C.pontiAperti.includes(d)?{work:true,tipo:'ponte-aperto',nome}:{work:false,tipo:'ponte',nome}}}
+  return {work:true}}
+const DI={ref:undefined,m:{}};
+function dayInfo(d){const ref=(S.cfg&&S.cfg.pianificazione)||null;if(DI.ref!==ref){DI.ref=ref;DI.m={};DI.C=calCfg()}return DI.m[d]||(DI.m[d]=dayInfoC(d,DI.C))}
+const isWork=d=>dayInfo(d).work;
+const isRiposo=d=>dayInfo(d).tipo==='riposo';
+const nextWork=d=>{let x=addDays(d,1),g=0;while(!isWork(x)&&g++<400)x=addDays(x,1);return x};
+function nonLavorativi(da,a,C){C=C||calCfg();const out=[];for(let d=da;d<=a;d=addDays(d,1)){const r=dayInfoC(d,C);if(r.tipo&&r.tipo!=='riposo')out.push({d,...r})}return out}
 function workDaysBetween(a,b){let n=0,d=a;while(d<=b){if(isWork(d))n++;d=addDays(d,1)}return n}
 // ---------- agenda settimanale tipo Google Calendar: blocchi di lavoro delle task ----------
 const hm=s=>{const [a,b]=String(s||'0:0').split(':');return (+a)*60+(+b||0)};
@@ -1141,7 +1176,7 @@ function autoPiano(ref,tasks,incontri){
     res[t.id]=bl}
   return res}
 const ag={pxH:44,h0:7,h1:20};
-function agDays(){const u=S.ui;const n=innerWidth<700?1:(u.ag7?7:5);if(!u.agD)u.agD=n===1?(isWork(today())?today():nextWork(today())):monday(today());let s=u.agD;if(n!==1)s=monday(s);return Array.from({length:n},(_,i)=>addDays(s,i))}
+function agDays(){const u=S.ui,C=calCfg();const n=innerWidth<700?1:(u.ag7||C.giorni.includes(0)?7:C.giorni.includes(6)?6:5);if(!u.agD)u.agD=n===1?(isRiposo(today())&&!u.ag7?nextWork(today()):today()):monday(today());let s=u.agD;if(n!==1)s=monday(s);return Array.from({length:n},(_,i)=>addDays(s,i))}
 function agItems(days){const set=new Set(days),T=V('task'),I=V('incontri'),items=[];
   for(const m of I)if(m.ora&&set.has(m.data)&&m.stato!=='Annullato')items.push({k:'inc',id:m.id,d:m.data,s:hm(m.ora),e:hm(m.ora)+durInc(m),tit:(m.tipo==='Incontro'?'':m.tipo+' · ')+(ammShort(m.amministratoreId)||m.partner||m.tipo),sub:m.luogo||'',cls:'inc'+(m.stato==='Pianificato'?' pl':'')});
   for(const t of T)blk(t).forEach((b,i)=>{if(set.has(b.d))items.push({k:'task',id:t.id,bi:i,d:b.d,s:hm(b.s),e:hm(b.e),tit:t.titolo,sub:[condName(t.condominioId)||ammShort(t.amministratoreId),!S.ref?t.referente:''].filter(Boolean).join(' · '),cls:'u'+urgOf(t)+(t.stato==='Completata'?' done':'')+(t.scadenza&&fineBlocchi(t)>t.scadenza&&t.stato!=='Completata'?' late':'')+(t.fisso?' fx':'')})});
@@ -1158,19 +1193,20 @@ views.gantt=()=>{
   const refsIn=S.ref&&S.ref!=='__nessuno__'?[S.ref]:[...new Set(open.map(t=>t.referente).filter(Boolean))];
   const capW=days.filter(isWork).length*refsIn.reduce((s,r)=>s+capOf(r),0);
   const risk=open.filter(t=>t.scadenza&&fineBlocchi(t)>t.scadenza).length;
+  const sulFest=open.filter(t=>blk(t).some(b=>b.d>=td&&!isWork(b.d)));
   const items=agItems(days);const hours=[];for(let h=ag.h0;h<ag.h1;h++)hours.push(h);
   const nowM=new Date().getHours()*60+new Date().getMinutes();
   const cols=days.map(d=>{const L=layout(items.filter(i=>i.d===d));
     const off=[[ag.h0*60,O.ini],[O.pa,O.pb],[O.fin,ag.h1*60]].filter(x=>x[1]>x[0]).map(([a,z])=>`<div class="off" style="top:${(a-ag.h0*60)/60*H}px;height:${(z-a)/60*H}px"></div>`).join('');
-    return `<div class="dcol ${isWork(d)?'':'we'}" data-d="${d}">${isWork(d)?off:''}${d===td&&nowM>ag.h0*60&&nowM<ag.h1*60?`<div class="now" style="top:${(nowM-ag.h0*60)/60*H}px"></div>`:''}
+    const di=dayInfo(d);return `<div class="dcol ${di.work?'':'we'} ${di.tipo&&di.tipo!=='riposo'&&!di.work?'hol':''}" data-d="${d}">${di.work?off:''}${d===td&&nowM>ag.h0*60&&nowM<ag.h1*60?`<div class="now" style="top:${(nowM-ag.h0*60)/60*H}px"></div>`:''}
     ${L.map(i=>`<div class="blk ${i.k} ${h(i.cls)}" data-k="${i.k}" data-id="${h(i.id)}" data-bi="${i.bi??''}" style="top:${(i.s-ag.h0*60)/60*H}px;height:${Math.max(18,(i.e-i.s)/60*H-2)}px;left:calc(${i.lane/i.lanes*100}% + 2px);width:calc(${100/i.lanes}% - 4px)" title="${h(i.tit)} · ${mh(i.s)}–${mh(i.e)}"><div class="bt">${h(i.tit)}</div><div class="bs">${mh(i.s)}–${mh(i.e)}${i.sub?' · '+h(i.sub):''}</div><div class="rsz"></div></div>`).join('')}</div>`}).join('');
   const lbl=days.length===1?fdl(days[0]):`${fd(days[0])} – ${fd(days[days.length-1])}`;
   return `<div class="head"><div><h1>Pianificazione</h1><p class="sub">Settimana di lavoro: appuntamenti e blocchi di ore delle task${S.ref&&S.ref!=='__nessuno__'?' · '+h(S.ref):' · tutti i referenti'}</p></div>
   <div class="bar"><button class="btn ghost" id="aAuto" title="Colloca negli spazi liberi le task non fissate a mano">Ripianifica</button><button class="btn" id="aNew">Nuovo blocco</button></div></div>
-  <p class="summary">${h(wkTask.toFixed(1).replace('.0',''))} h di task su ${h(capW)} disponibili · ${senza.length} da collocare · <span class="${risk?'red':''}">${risk} a rischio</span> · ${items.filter(i=>i.k==='inc').length} appuntamenti</p>
+  <p class="summary">${h(wkTask.toFixed(1).replace('.0',''))} h di task su ${h(capW)} disponibili · ${senza.length} da collocare · <span class="${risk?'red':''}">${risk} a rischio</span> · ${items.filter(i=>i.k==='inc').length} appuntamenti${sulFest.length?` · <span class="red">${sulFest.length} task con ore in giorni non lavorativi</span>${sulFest.some(t=>!t.fisso)?'':' (spostate a mano)'}`:''}</p>
   <div class="bar agbar"><button class="btn ghost sm" id="aPrev" aria-label="Precedente">‹</button><button class="btn ghost sm" id="aToday">Oggi</button><button class="btn ghost sm" id="aNext" aria-label="Successivo">›</button><strong>${h(lbl)}</strong><span class="grow"></span>${innerWidth<700?'':`<label class="note nowrap"><input type="checkbox" id="a7" ${u.ag7?'checked':''} style="min-height:auto"> sabato e domenica</label>`}</div>
   <div class="agwrap"><div class="ag" id="ag" style="--H:${H}px;--n:${days.length}">
-    <div class="aghead"><div></div>${days.map(d=>`<div class="${d===td?'td':''}">${h(new Date(d+'T12:00:00').toLocaleDateString('it-IT',{weekday:'short'}))} <b>${+d.slice(8)}</b></div>`).join('')}</div>
+    <div class="aghead"><div></div>${days.map(d=>{const di=dayInfo(d);return `<div class="${d===td?'td':''} ${di.nome&&!di.work?'holh':''}">${h(new Date(d+'T12:00:00').toLocaleDateString('it-IT',{weekday:'short'}))} <b>${+d.slice(8)}</b>${di.nome?`<small class="holn" title="${h(di.nome)}">${h(di.work?di.nome+' (si lavora)':di.nome)}</small>`:''}</div>`}).join('')}</div>
     <div class="agbody" id="agb"><div class="hrs">${hours.map(x=>`<div>${pad(x)}:00</div>`).join('')}</div>${cols}</div></div>
   <aside class="unsch"><h3>Da collocare <span class="note">${senza.length}</span></h3><p class="note">Trascina una task nel calendario, oppure premi Ripianifica.</p>
     ${sortBy(senza,t=>prioKey(t,td)).map(t=>`<div class="ui2" data-u="${h(t.id)}" title="Trascina nel calendario"><span class="u u${h(urgOf(t))}">${h(urgOf(t)[0])}</span><span class="t">${h(t.titolo)}</span><span class="note">${h(oreOf(t))} h${t.scadenza?' · entro '+h(fd(t.scadenza)):''}${t.condominioId?' · '+h(condName(t.condominioId)):''}</span></div>`).join('')||'<p class="note">Tutte le task aperte hanno un orario.</p>'}</aside></div>
@@ -1180,8 +1216,8 @@ views.gantt=()=>{
 };
 views.gantt.after=()=>{
   const u=S.ui,H=ag.pxH,days=agDays(),step=days.length===1?1:7;
-  $('#aPrev').onclick=()=>{u.agD=addDays(days[0],-step);if(step===1)while(!isWork(u.agD)&&!u.ag7)u.agD=addDays(u.agD,-1);render()};
-  $('#aNext').onclick=()=>{u.agD=addDays(days[0],step);if(step===1)while(!isWork(u.agD)&&!u.ag7)u.agD=addDays(u.agD,1);render()};
+  $('#aPrev').onclick=()=>{u.agD=addDays(days[0],-step);let g=0;if(step===1)while(isRiposo(u.agD)&&!u.ag7&&g++<14)u.agD=addDays(u.agD,-1);render()};
+  $('#aNext').onclick=()=>{u.agD=addDays(days[0],step);let g=0;if(step===1)while(isRiposo(u.agD)&&!u.ag7&&g++<14)u.agD=addDays(u.agD,1);render()};
   $('#aToday').onclick=()=>{u.agD=null;render()};const a7=$('#a7');if(a7)a7.onchange=e=>{u.ag7=e.target.checked;render()};
   $('#aNew').onclick=()=>creaBlocco(days.find(d=>d>=today())||days[0],9*60,10*60);
   $('#aAuto').onclick=ripianifica;
@@ -1306,7 +1342,7 @@ views.calendario=()=>{
   let cells='';for(let i=0;i<42;i++){const d=addDays(start,i);const inM=+d.slice(5,7)-1===u.calM;
     const ii=sortBy(I.filter(m=>m.data===d),m=>m.ora||'');const tt=T.filter(t=>t.scadenza===d);
     if(i%7===0&&i>=28&&+d.slice(5,7)-1!==u.calM)break;
-    cells+=`<div class="c ${inM?'':'out'} ${d===td?'today':''}"><span class="dn">${+d.slice(8)}</span>${ii.map(m=>`<button class="ev ${m.stato==='Pianificato'?'pl':''}" data-go="inc-${h(m.id)}" title="${h(m.tipo)}">${h(m.ora?m.ora+' ':'')}${h(ammShort(m.amministratoreId)||m.partner||m.tipo)}</button>`).join('')}${PL[d]?`<button class="ev pln" data-pday="${d}" title="Lavoro pianificato">${PL[d].ore.toFixed(1).replace('.0','')} h di task</button>`:''}${tt.length?`<button class="ev tsk" data-day="${d}">${tt.length} scadenz${tt.length>1?'e':'a'}</button>`:''}</div>`}
+    const di=dayInfo(d);cells+=`<div class="c ${inM?'':'out'} ${d===td?'today':''} ${!di.work?(di.tipo==='riposo'?'rip':'hol'):''}"><span class="dn">${+d.slice(8)}</span>${di.nome?`<span class="holn">${h(di.nome)}</span>`:''}${ii.map(m=>`<button class="ev ${m.stato==='Pianificato'?'pl':''}" data-go="inc-${h(m.id)}" title="${h(m.tipo)}">${h(m.ora?m.ora+' ':'')}${h(ammShort(m.amministratoreId)||m.partner||m.tipo)}</button>`).join('')}${PL[d]?`<button class="ev pln" data-pday="${d}" title="Lavoro pianificato">${PL[d].ore.toFixed(1).replace('.0','')} h di task</button>`:''}${tt.length?`<button class="ev tsk" data-day="${d}">${tt.length} scadenz${tt.length>1?'e':'a'}</button>`:''}</div>`}
   const mon=monday(td),wk=sortBy(I.filter(m=>m.data>=mon&&m.data<=addDays(mon,13)),m=>m.data+m.ora);
   return `<div class="head"><div><h1>Calendario</h1><p class="sub">Appuntamenti, sopralluoghi e scadenze delle attività</p></div><div class="bar"><button class="btn" id="cNew">Nuovo appuntamento</button></div></div>
   <div class="bar"><button class="btn ghost sm" id="cPrev" aria-label="Mese precedente">‹</button><strong style="min-width:150px;text-align:center">${h(first.toLocaleDateString('it-IT',{month:'long',year:'numeric'}))}</strong><button class="btn ghost sm" id="cNext" aria-label="Mese successivo">›</button><button class="btn ghost sm" id="cToday">Oggi</button>
@@ -1475,6 +1511,35 @@ function setupWho(){
   else if(me){S.locked=true;S.ref=me.nome;sel.hidden=true;who.textContent=me.nome}
   else{S.locked=true;S.ref='__nessuno__';sel.hidden=true;who.textContent=S.email||'Non collegato'}
 }
+function calSetHTML(){const C=calCfg(),ed=S.vedeTutto,dis=ed?'':'disabled';S._calF=JSON.parse(JSON.stringify(C));
+  const pd=C.patrono&&C.patrono.d?C.patrono.d.split('-').reverse().join('/'):'';
+  return `<h2 id="giorni">Giorni lavorativi, festivi e ponti</h2><p class="note" style="margin-top:-4px">"Ripianifica" non mette ore di lavoro nei giorni non lavorativi; in Agenda e nel calendario del mese sono evidenziati con il loro nome.</p>
+  <div class="card calset">
+    <div class="row"><span class="lab">Giorni lavorativi</span><div class="steps wd" role="group" aria-label="Giorni lavorativi">${[1,2,3,4,5,6,0].map(g=>`<button type="button" data-wd="${g}" class="${C.giorni.includes(g)?'on':''}" aria-pressed="${C.giorni.includes(g)}" ${dis}>${GG[g]}</button>`).join('')}</div></div>
+    <label class="row chk"><input type="checkbox" id="cFest" ${C.festivi?'checked':''} ${dis}><span><b>Festività nazionali</b><small>Capodanno, Epifania, Pasqua e Pasquetta, 25 aprile, 1° maggio, 2 giugno, Ferragosto, Ognissanti, Immacolata, Natale, Santo Stefano</small></span></label>
+    <div class="row"><span class="lab">Santo patrono</span><div class="bar" style="margin:0"><input id="cPatD" placeholder="gg/mm" value="${h(pd)}" style="width:96px" aria-label="Giorno del patrono (gg/mm)" ${dis}><input id="cPatN" placeholder="Nome" value="${h(C.patrono&&C.patrono.nome||'')}" style="flex:1;min-width:200px" aria-label="Nome del patrono" ${dis}></div></div>
+    <label class="row chk"><input type="checkbox" id="cPonti" ${C.ponti?'checked':''} ${dis}><span><b>Ponti</b><small>Un giorno lavorativo stretto tra un festivo e un giorno di riposo (es. il lunedì prima di un martedì festivo) conta come non lavorativo. Qui sotto puoi segnare i singoli ponti in cui si lavora.</small></span></label>
+    <div class="row col"><span class="lab">Chiusure aziendali e ferie</span><div id="chBox"></div>${ed?'<button class="btn ghost sm" type="button" id="chAdd">Aggiungi chiusura</button>':''}</div>
+    ${ed?'<div class="acts" style="justify-content:flex-start"><button class="btn" type="button" id="calSave">Salva giorni lavorativi</button></div>':''}
+  </div>
+  <h3 style="margin-top:18px">Prossimi giorni non lavorativi</h3><div id="calPrev"></div>`}
+function calFormRead(){const F=S._calF;F.festivi=$('#cFest').checked;F.ponti=$('#cPonti').checked;
+  const pd=($('#cPatD').value||'').trim().match(/^(\d{1,2})[\/.-](\d{1,2})$/);F.patrono=pd?{d:pad(+pd[2])+'-'+pad(+pd[1]),nome:$('#cPatN').value.trim()||'Santo patrono'}:null;
+  F.chiusure=[...document.querySelectorAll('#chBox .chr')].map(r=>({da:r.querySelector('[data-f=da]').value,a:r.querySelector('[data-f=a]').value,nota:r.querySelector('[data-f=n]').value.trim()})).filter(x=>x.da).map(x=>({...x,a:x.a&&x.a>=x.da?x.a:x.da}));return F}
+function calChRows(){const F=S._calF,dis=S.vedeTutto?'':'disabled';$('#chBox').innerHTML=(F.chiusure.length?F.chiusure:[]).map((c,i)=>`<div class="chr bar" style="margin:0 0 8px"><label class="note">dal<input type="date" data-f="da" value="${h(c.da)}" ${dis}></label><label class="note">al<input type="date" data-f="a" value="${h(c.a||c.da)}" ${dis}></label><input data-f="n" placeholder="es. Ferie estive" value="${h(c.nota||'')}" style="flex:1;min-width:160px" aria-label="Descrizione" ${dis}>${S.vedeTutto?`<button class="btn ghost sm" type="button" data-chrm="${i}" aria-label="Elimina chiusura">Elimina</button>`:''}</div>`).join('')||'<p class="note" style="margin:0 0 8px">Nessuna chiusura inserita.</p>';
+  document.querySelectorAll('[data-chrm]').forEach(b=>b.onclick=()=>{calFormRead();F.chiusure.splice(+b.dataset.chrm,1);calChRows();calPrev()});
+  document.querySelectorAll('#chBox input').forEach(i=>i.onchange=()=>{calFormRead();calPrev()})}
+function calPrev(){const F=S._calF,td=today(),L=nonLavorativi(td,addDays(td,365),calCfg(F));const dis=S.vedeTutto?'':'disabled';
+  const lab={festivo:'Festivo',ponte:'Ponte',chiusura:'Chiusura','ponte-aperto':'Ponte'};
+  $('#calPrev').innerHTML=L.length?`<div class="list">${L.map(x=>`<div class="lrow nl2"><span class="lt">${h(fd(x.d).slice(0,5))}<small>${h(GG[new Date(x.d+'T12:00:00').getDay()])}</small></span><span class="lbar ${x.tipo==='festivo'?'inc':x.work?'uBassa':'uMedia'}"></span><span class="lb"><b>${h(x.nome)}</b><small>${h(lab[x.tipo])}${x.work?' · si lavora':''}</small></span>${x.tipo.startsWith('ponte')?`<label class="note nowrap pa"><input type="checkbox" data-pa="${x.d}" ${x.work?'checked':''} ${dis}> si lavora</label>`:''}</div>`).join('')}</div>`:'<div class="empty">Nessun giorno non lavorativo nei prossimi 12 mesi.</div>';
+  document.querySelectorAll('[data-pa]').forEach(c=>c.onchange=()=>{const d=c.dataset.pa;F.pontiAperti=F.pontiAperti.filter(x=>x!==d);if(c.checked)F.pontiAperti.push(d);calPrev()})}
+function wireCalSet(){if(!$('#calPrev'))return;const F=S._calF;calChRows();calPrev();
+  document.querySelectorAll('[data-wd]').forEach(b=>b.onclick=()=>{const g=+b.dataset.wd;const on=F.giorni.includes(g);if(on&&F.giorni.length===1)return toast('Serve almeno un giorno lavorativo');F.giorni=on?F.giorni.filter(x=>x!==g):[...F.giorni,g].sort();b.classList.toggle('on',!on);b.setAttribute('aria-pressed',!on);calPrev()});
+  ['#cFest','#cPonti','#cPatD','#cPatN'].forEach(s=>{const e=$(s);if(e)e.onchange=()=>{calFormRead();calPrev()}});
+  const ad=$('#chAdd');if(ad)ad.onclick=()=>{calFormRead();const d=addDays(today(),30);F.chiusure.push({da:d,a:d,nota:''});calChRows();const r=[...document.querySelectorAll('#chBox .chr')].pop();r&&r.querySelector('[data-f=da]').focus()};
+  const sv=$('#calSave');if(sv)sv.onclick=async()=>{calFormRead();const c=JSON.parse(JSON.stringify((S.cfg&&S.cfg.pianificazione)||{predefinite:4,oreGiorno:{}}));
+    c.giorni=F.giorni;c.festivi=F.festivi;c.patrono=F.patrono;c.ponti=F.ponti;c.pontiAperti=F.pontiAperti.filter(d=>d>=today());c.chiusure=F.chiusure;
+    if(await save('config',{...c,id:'pianificazione'},'Giorni lavorativi salvati')){const n=V('task').filter(t=>t.stato!=='Completata'&&!t.fisso&&blk(t).some(b=>b.d>=today()&&!isWork(b.d))).length;if(n)toast(`Salvato · ${n} task hanno ore in giorni ora non lavorativi: premi Ripianifica in Agenda`)}}}
 views.impostazioni=()=>{
   const g=S.gestore;
   return `<h1>Team e impostazioni</h1><p class="sub">Chi usa il CRM e cosa vede</p>${importBanner(true)}
@@ -1483,8 +1548,9 @@ views.impostazioni=()=>{
   ${g?`<form class="quick" id="addM" style="margin-top:10px"><input id="mN" placeholder="Nome (es. Bonalumi)" aria-label="Nome"><input id="mE" type="email" placeholder="email@tekne.it" aria-label="Email"><select id="mR" aria-label="Ruolo">${opts(['Referente','Responsabile','Gestore'],'Referente')}</select><button class="btn" type="submit">Aggiungi</button></form>
   <p class="note">I referenti già presenti nelle schede importate dall'Excel: ${h([...new Set(S.d.condomini.map(c=>c.referente).filter(Boolean))].join(', ')||'—')}. Usa lo stesso nome per collegarli.</p>`:''}
   <h2>La mia password</h2><form class="bar" id="pw"><input type="password" id="pw1" placeholder="Nuova password (min. 8 caratteri)" autocomplete="new-password"><button class="btn ghost" type="submit">Cambia password</button></form>
-  <h2>Orario di lavoro e ore per le task</h2><p class="note" style="margin-top:-4px">Ore al giorno (lun-ven) che ogni referente dedica alle task e orario di lavoro: "Ripianifica" colloca i blocchi solo in questi orari, attorno agli appuntamenti.</p>
+  <h2>Orario di lavoro e ore per le task</h2><p class="note" style="margin-top:-4px">Ore al giorno lavorativo che ogni referente dedica alle task e orario di lavoro: "Ripianifica" colloca i blocchi solo in questi orari, attorno agli appuntamenti.</p>
   <div class="bar" id="capBox">${[...new Set([...refs(),...S.d.task.map(t=>t.referente).filter(Boolean)])].map(r=>`<label class="note">${h(r)}<input type="number" min="0.5" max="12" step="0.5" data-cap="${h(r)}" value="${h(capOf(r))}" style="width:90px" ${S.vedeTutto?'':'disabled'}></label>`).join('')}</div><div class="bar">${(()=>{const O=orario();return [['oIni','Inizio',O.ini],['oPa','Pausa dalle',O.pa],['oPb','alle',O.pb],['oFin','Fine',O.fin]].map(([id,l,v])=>`<label class="note">${l}<input type="time" id="${id}" value="${mh(v)}" step="900" ${S.vedeTutto?'':'disabled'}></label>`).join('')})()}${S.vedeTutto?'<button class="btn ghost" id="capSave" type="button">Salva</button>':''}</div>
+  ${calSetHTML()}
   <h2>Dettatura</h2><p class="note">${SR?'Il riconoscimento vocale è disponibile in questo browser.':'Questo browser non offre il riconoscimento vocale: usa Chrome, Edge o Safari, oppure il microfono della tastiera del telefono.'} La voce viene trascritta dal browser stesso (in Chrome tramite i server di Google), senza costi.</p>
   <h2>Collegamenti</h2><div class="grid g2"><div class="card"><h3>Gmail</h3><p class="note">Prossimo passo: dalle email degli amministratori (riconosciuti dal dominio) nasceranno task e promemoria. Nel frattempo usa "Da un'email" nella sezione Task.</p></div>
   <div class="card"><h3>Google Calendar</h3><p class="note">Prossimo passo: gli appuntamenti creati qui finiranno nel calendario Google.</p></div></div>
@@ -1492,7 +1558,7 @@ views.impostazioni=()=>{
   <h2>Backup</h2><p class="note">Copia tutti i dati che vedi in formato JSON, da conservare.</p><button class="btn ghost" id="bk">Copia backup</button>`;
 };
 views.impostazioni.after=()=>{
-  wireImport();
+  wireImport();wireCalSet();
   const cs=$('#capSave');if(cs)cs.onclick=async()=>{const c=JSON.parse(JSON.stringify((S.cfg&&S.cfg.pianificazione)||{predefinite:4,oreGiorno:{}}));c.oreGiorno=c.oreGiorno||{};document.querySelectorAll('[data-cap]').forEach(i=>{const v=+i.value;if(v>0)c.oreGiorno[i.dataset.cap]=v});c.orario={inizio:$('#oIni').value||'09:00',pausaDa:$('#oPa').value||'13:00',pausaA:$('#oPb').value||'14:00',fine:$('#oFin').value||'18:00'};await save('config',{...c,id:'pianificazione'},'Ore disponibili salvate')};
   const upd=async(m,patch)=>{const {error}=await sb.from('membri').update(patch).eq('email',m.email);if(error)toast('Modifica non riuscita: '+error.message);else{toast('Team aggiornato');loadTeam().then(render)}};
   document.querySelectorAll('[data-role]').forEach(s=>s.onchange=()=>upd(S.team.membri[+s.dataset.role],{ruolo:s.value}));
