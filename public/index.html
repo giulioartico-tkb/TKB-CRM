@@ -19,7 +19,7 @@
 /* VOICE: strumento di lavoro quotidiano per una ESCo, sobrio e preciso, nessuna decorazione.
    IDEA: il registro di cantiere / scadenziario di un tecnico, colonne nette e stati leggibili.
    PICTURE: il grande pulsante "Registra incontro" e la storia del cliente sono il "disegno".
-   COLOUR and TYPE: estetica Apple (HIG): font di sistema San Francisco, colori di sistema iOS chiari/scuri, verde Tekne #17af66 come colore di accento.
+   COLOUR and TYPE: estetica Apple (HIG) con effetto vetro (Liquid Glass): font di sistema San Francisco, colori di sistema iOS chiari/scuri, verde Tekne #17af66 come colore di accento.
    LAYOUT: barra laterale a sinistra, contenuto fino a 1240px, sotto 900px navigazione orizzontale in alto. */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#18191a);--panel:light-dark(#f4f5f4,#222423);--ink:light-dark(#1c1d1d,#ececec);
@@ -371,6 +371,68 @@ dialog{margin:auto 0 0;width:100vw;max-width:100vw;height:calc(100dvh - env(safe
 }
 @keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
 @media(prefers-reduced-motion:reduce){dialog{animation:none}}
+/* ===== Effetto vetro (Liquid Glass): superfici traslucide e sfocate con bordi luminosi ===== */
+:root{
+--glassBg:light-dark(rgba(255,255,255,.58),rgba(38,38,42,.52));
+--glassBgStrong:light-dark(rgba(255,255,255,.74),rgba(30,30,34,.72));
+--glassBorder:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.10));
+--glassShadow:inset 0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.14)),inset 0 -1px 0 light-dark(rgba(255,255,255,.25),rgba(255,255,255,.03)),0 8px 28px light-dark(rgba(16,40,30,.08),rgba(0,0,0,.35));
+--blur:saturate(180%) blur(22px);
+--grouped:light-dark(#eef2f1,#050607);--bg:var(--glassBg)}
+body{background:var(--grouped)}
+body::before{content:"";position:fixed;inset:-15%;z-index:-1;pointer-events:none;background:
+ radial-gradient(42% 38% at 12% 8%,light-dark(rgba(23,175,102,.34),rgba(23,175,102,.30)),transparent 70%),
+ radial-gradient(38% 34% at 92% 14%,light-dark(rgba(0,122,255,.20),rgba(10,132,255,.24)),transparent 70%),
+ radial-gradient(46% 40% at 70% 92%,light-dark(rgba(52,199,89,.22),rgba(48,209,127,.16)),transparent 70%),
+ radial-gradient(36% 30% at 18% 86%,light-dark(rgba(139,139,139,.18),rgba(120,120,128,.14)),transparent 70%)}
+.app,main{background:transparent}
+.card,.tk,.scroll,.tlist,.empty,.banner,.hero,.quick,.unsch,.sum,.prop,.rc,.ag,.cal,.login,.col{background:var(--glassBg);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--glassBorder);box-shadow:var(--glassShadow)}
+.col .tk{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--glassBgStrong);box-shadow:inset 0 1px 0 var(--glassBorder),0 2px 6px rgba(0,0,0,.05)}
+.card.p{background:var(--glassBg)}
+.hero{border-radius:24px}.card,.scroll,.tlist,.ag,.cal,.unsch,.quick,.empty,.banner{border-radius:18px}.tk{border-radius:16px}.login{border-radius:26px}
+.banner{box-shadow:var(--glassShadow),inset 4px 0 0 var(--brand)}
+.rc{box-shadow:var(--glassShadow),inset 3px 0 0 var(--brand)}
+.tk:hover{background:var(--glassBgStrong);border:1px solid var(--glassBorder)}
+.aghead{background:light-dark(rgba(255,255,255,.35),rgba(255,255,255,.03))}
+.dcol .off,.dcol.we{background-color:light-dark(rgba(118,118,128,.07),rgba(255,255,255,.03))}.dcol .off{background:light-dark(rgba(118,118,128,.07),rgba(255,255,255,.03))}
+/* barra laterale di vetro */
+nav.side{background:var(--glassBg);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-right:1px solid var(--glassBorder);box-shadow:inset -1px 0 0 light-dark(rgba(255,255,255,.6),rgba(255,255,255,.04))}
+nav.side a.on{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0)),var(--brand);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 4px 14px rgba(23,175,102,.35)}
+/* pulsanti di vetro */
+.btn,.btn.yl{background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,0) 60%),var(--brand);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.08),0 6px 16px rgba(23,175,102,.30);border-radius:999px}
+.btn.ghost{background:var(--glassBgStrong);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);color:var(--brandDk);box-shadow:var(--glassShadow);border:1px solid var(--glassBorder)}
+.btn.ghost:hover{border:1px solid var(--glassBorder)}
+.btn.sm{border-radius:999px}
+input,select,textarea{background-color:light-dark(rgba(255,255,255,.6),rgba(118,118,128,.22));box-shadow:inset 0 0 0 1px light-dark(rgba(0,0,0,.04),rgba(255,255,255,.06))}
+.steps{background:light-dark(rgba(255,255,255,.45),rgba(118,118,128,.22));-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:inset 0 0 0 1px var(--glassBorder);border-radius:999px;padding:3px}
+.steps button{border-radius:999px}.steps button.on{background:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.16));box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 3px 10px rgba(0,0,0,.12)}
+.chip2{background:var(--glassBgStrong);box-shadow:inset 0 0 0 1px var(--glassBorder)}.chip2.on{background:linear-gradient(180deg,rgba(255,255,255,.25),rgba(255,255,255,0)),var(--brand);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+.ui2{background:var(--glassBgStrong)}
+.mic svg{background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.55),rgba(255,255,255,0) 45%),var(--brand);box-shadow:0 0 0 8px light-dark(rgba(255,255,255,.55),rgba(255,255,255,.08)),0 10px 26px rgba(23,175,102,.4)}
+.mic.rec svg{background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.5),rgba(255,255,255,0) 45%),var(--red)}
+/* fogli di vetro */
+dialog{background:var(--glassBgStrong);-webkit-backdrop-filter:saturate(180%) blur(34px);backdrop-filter:saturate(180%) blur(34px);border:1px solid var(--glassBorder);box-shadow:var(--glassShadow),0 30px 80px rgba(0,0,0,.25);border-radius:26px}
+dialog::backdrop{background:rgba(0,0,0,.18);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.dlg .acts{background:transparent;border-top:1px solid var(--sep)}
+.prop,.rc,.sum{background:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.05))}
+.toast{background:light-dark(rgba(28,28,30,.62),rgba(255,255,255,.22));color:#fff;-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);border:1px solid rgba(255,255,255,.18);border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+@media(max-width:900px){
+.mtop{background:var(--glassBg);border-bottom:1px solid var(--glassBorder);box-shadow:0 1px 0 light-dark(rgba(255,255,255,.6),rgba(255,255,255,.04))}
+.tabbar{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:4px 6px;border-radius:30px;background:var(--glassBg);border:1px solid var(--glassBorder);box-shadow:var(--glassShadow),0 12px 36px rgba(0,0,0,.18)}
+.tabbar a,.tabbar button{min-height:52px;border-radius:24px;padding:5px 0 4px}
+.tabbar .on{background:light-dark(rgba(23,175,102,.12),rgba(48,209,127,.16))}
+.tabbar .tmic{background:none!important}.tabbar .tmic .c{background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.55),rgba(255,255,255,0) 45%),var(--brand);border:1px solid rgba(255,255,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 22px rgba(23,175,102,.45)}
+main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+.toast{bottom:calc(96px + env(safe-area-inset-bottom))}
+nav.side{border-radius:0 26px 26px 0;background:var(--glassBgStrong)}
+}
+@media(max-width:600px){dialog{border-radius:28px 28px 0 0;border-bottom:0}}
+/* chi preferisce meno trasparenza (impostazione di accessibilità) */
+@media(prefers-reduced-transparency:reduce){
+:root{--glassBg:light-dark(#ffffff,#1c1c1e);--glassBgStrong:light-dark(#ffffff,#1c1c1e)}
+body::before{display:none}
+.card,.tk,.scroll,.tlist,.empty,.banner,.hero,.quick,.unsch,.sum,.prop,.rc,.ag,.cal,.login,.col,nav.side,.mtop,.tabbar,dialog,.toast,.btn.ghost,.steps{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
