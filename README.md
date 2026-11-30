@@ -88,7 +88,6 @@ Il pulsante verde **Registra incontro** (sul telefono il tondo in basso a destra
 Le date si capiscono così: oggi, domani, lunedì… domenica, fine settimana, settimana prossima, fine mese, tra 2 settimane, il 15 gennaio, 15/1, entro il 20.
 
 **Browser:** la dettatura funziona in Chrome, Edge e Safari. In Chrome la voce viene trascritta tramite i server di Google, senza costi.
-Su telefono puoi aggiungere l'app alla schermata Home ("Aggiungi a schermata Home") e usarla come un'app.
 
 ---
 
@@ -103,6 +102,13 @@ La sezione **Pianificazione** è una settimana a orari, come Google Calendar:
 - in rosso le task il cui ultimo blocco cade dopo la scadenza;
 - **Efficacia del lavoro**: task completate, percentuale entro la scadenza e entro il primo piano, ritardo medio, ore smaltite rispetto a quelle disponibili.
 Nel **Calendario** mensile ogni giorno mostra le ore di task in programma.
+
+## Sul telefono
+L'app è pensata anche per il telefono: barra in basso con Home, Task, **Registra** (il microfono al centro), Agenda e Altro (tutte le altre sezioni). Nell'agenda: tocca un blocco per aprirlo, **tienilo premuto e trascinalo** per spostarlo, tocca uno spazio vuoto per crearne uno, **scorri di lato** per cambiare giorno.
+
+Per averla come un'app, con l'icona Tekne Bio:
+- **iPhone (Safari)**: apri l'indirizzo → tasto Condividi → "Aggiungi alla schermata Home";
+- **Android (Chrome)**: apri l'indirizzo → menu ⋮ → "Installa app" o "Aggiungi a schermata Home".
 
 ## Da sapere sul piano gratuito
 - **Supabase** mette in pausa un progetto Free se resta inutilizzato per una settimana. Con un uso quotidiano non succede; se capita, i dati restano e lo riattivi dal pannello con *Resume project*.
