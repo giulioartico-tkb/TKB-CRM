@@ -1,0 +1,5 @@
+# Dati dei clienti: mai su GitHub
+*.json
+!package.json
+dati/
+.DS_Store
