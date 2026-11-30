@@ -92,6 +92,15 @@ Su telefono puoi aggiungere l'app alla schermata Home ("Aggiungi a schermata Hom
 
 ---
 
+## Urgenza, complessità e pianificazione
+Ogni task ha un'**urgenza** (Alta, Media, Bassa) e una **complessità** (Piccola ~1 h, Media ~3 h, Grande ~1 giorno) oppure le ore stimate. Il CRM le propone da solo leggendo il testo ("urgente", "guasto", "offerta RQ"…), e si possono cambiare nella task o durante la registrazione a voce.
+
+La sezione **Pianificazione** distribuisce le task aperte sui giorni lavorativi di ogni referente, in base alle ore disponibili al giorno (Team e impostazioni → Ore disponibili). Ordine: prima le task già scadute, poi per scadenza, anticipando di una settimana le urgenti e posticipando di una settimana quelle a bassa urgenza.
+- Il **diagramma di Gantt** mostra quando verrà fatta ogni task, la scadenza (rombo) e in rosso quelle che finirebbero in ritardo.
+- **Fissa il piano** salva le date pianificate, così in seguito si può confrontare il previsto con il fatto.
+- **Efficacia del lavoro**: task completate, percentuale entro la scadenza ed entro il piano, ritardo medio, ore smaltite rispetto a quelle disponibili, andamento per settimana.
+- Nel **Calendario** ogni giorno mostra le ore di task pianificate.
+
 ## Da sapere sul piano gratuito
 - **Supabase** mette in pausa un progetto Free se resta inutilizzato per una settimana. Con un uso quotidiano non succede; se capita, i dati restano e lo riattivi dal pannello con *Resume project*.
 - Il piano Free di Supabase **non fa backup scaricabili**. Una volta al mese premi **Copia backup** nell'app e salva il testo in un file.
