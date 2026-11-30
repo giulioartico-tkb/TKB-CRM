@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#18191a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -15,13 +15,11 @@
 <link rel="icon" href="favicon.png">
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: strumento di lavoro quotidiano per una ESCo, sobrio e preciso, nessuna decorazione.
    IDEA: il registro di cantiere / scadenziario di un tecnico, colonne nette e stati leggibili.
    PICTURE: il grande pulsante "Registra incontro" e la storia del cliente sono il "disegno".
-   COLOUR and TYPE: colori del marchio Tekne Bio: grigio #8b8b8b, verde #17af66 (verde scuro per testo e pulsanti); Hanken Grotesk.
+   COLOUR and TYPE: estetica Apple (HIG): font di sistema San Francisco, colori di sistema iOS chiari/scuri, verde Tekne #17af66 come colore di accento.
    LAYOUT: barra laterale a sinistra, contenuto fino a 1240px, sotto 900px navigazione orizzontale in alto. */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#18191a);--panel:light-dark(#f4f5f4,#222423);--ink:light-dark(#1c1d1d,#ececec);
@@ -233,6 +231,146 @@ input.big{width:100%;font-size:18px;min-height:48px}
 .mic.off svg{background:var(--grey)}
 @media(max-width:600px){.dots{gap:5px}.dots li{font-size:0;width:9px;height:9px;padding:0}.dots li.ok{background:var(--brand);opacity:.5}dialog{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border-radius:0;margin:0}.dlg{max-height:100dvh}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}.mic.rec svg{animation:none}}
+/* ===== Stile Apple / iOS (Human Interface Guidelines): font di sistema, colori di sistema, liste raggruppate, materiali traslucidi ===== */
+:root{
+--grouped:light-dark(#f2f2f7,#000000);--bg:light-dark(#ffffff,#1c1c1e);--bg3:light-dark(#ffffff,#2c2c2e);
+--panel:light-dark(#e9e9ee,#2c2c2e);--fill:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));--fill2:light-dark(rgba(118,118,128,.08),rgba(118,118,128,.18));
+--ink:light-dark(#000000,#ffffff);--muted:light-dark(#6e6e73,#98989f);--line:light-dark(#d1d1d6,#38383a);--sep:light-dark(rgba(60,60,67,.18),rgba(84,84,88,.6));
+--brand:#17af66;--brandDk:light-dark(#0a8a4f,#30d17f);--brandTint:light-dark(rgba(23,175,102,.12),rgba(48,209,127,.18));--accent:#17af66;--accentInk:#ffffff;
+--red:light-dark(#ff3b30,#ff453a);--blue:light-dark(#007aff,#0a84ff);--orange:light-dark(#ff9500,#ff9f0a);
+--glass:light-dark(rgba(249,249,249,.78),rgba(28,28,30,.72));--r:12px}
+body{background:var(--grouped);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font-family:inherit;letter-spacing:inherit}
+h1{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.01em;margin-bottom:2px}
+h2{font-size:22px;line-height:28px;font-weight:700;letter-spacing:.01em;margin:30px 0 10px}
+h3{font-size:17px;font-weight:600}
+.sub{font-size:15px;color:var(--muted)}.note{font-size:13px;color:var(--muted)}
+main{padding-top:28px}
+/* barra laterale tipo iPadOS */
+nav.side{background:light-dark(#f9f9fb,#1c1c1e);border-right:.5px solid var(--sep);padding:20px 10px}
+nav.side a{border-radius:10px;font-weight:500;font-size:16px;padding:8px 12px;min-height:40px}
+nav.side a:hover{background:var(--fill2)}
+nav.side a.on{background:var(--brand);color:#fff;box-shadow:none}nav.side a.on .n{color:rgba(255,255,255,.85)}
+.who{border-top:.5px solid var(--sep)}
+/* pulsanti */
+.btn{border:0;background:var(--brand);color:#fff;border-radius:12px;font-weight:600;font-size:16px;padding:9px 16px;min-height:44px;transition:opacity .15s,transform .1s}
+.btn:hover{opacity:.9}.btn:active{transform:scale(.98);opacity:.8}
+.btn.ghost{background:var(--fill);color:var(--brandDk);border:0}.btn.ghost:hover{border:0;opacity:.85}
+.btn.yl{background:var(--brand);color:#fff}.btn.sm{border-radius:9px;font-size:14px;min-height:34px;padding:5px 12px}
+.lnk{color:var(--brandDk);text-decoration:none}
+a{color:var(--brandDk);text-decoration:none}nav.side a,.tabbar a,.tk a{color:inherit}
+/* campi */
+input,select,textarea{border:0;background:var(--fill);border-radius:10px;min-height:44px;padding:10px 12px;font-size:17px;color:var(--ink)}
+select{-webkit-appearance:none;appearance:none;padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238e8e93' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:0}
+input[type=checkbox]{accent-color:var(--brand);width:22px;height:22px;min-height:22px;padding:0}
+.form label{font-size:13px;color:var(--muted);gap:6px}
+/* schede e liste raggruppate */
+.card{border:0;border-radius:var(--r);background:var(--bg);padding:16px}
+.card.p{background:var(--bg)}
+.kpi .v{font-size:30px;font-weight:700;letter-spacing:-.02em}.kpi .l{font-size:13px}
+.scroll{background:var(--bg);border-radius:var(--r);padding:0 6px}
+table{font-size:15px}th{border-bottom:.5px solid var(--sep);font-weight:600;font-size:13px;color:var(--muted);padding:10px 8px}
+td{border-bottom:.5px solid var(--sep);padding:11px 8px}tbody tr:last-child td{border-bottom:0}
+tr.click:hover td{background:var(--fill2)}
+.tk{background:var(--bg);border:0;border-radius:var(--r);padding:12px 14px;margin-bottom:8px;box-shadow:none}
+.tk:hover{border:0;background:light-dark(#fafafa,#232325)}
+.tk .t{font-size:16px}.tk .m{font-size:13px}
+.tlist{background:var(--bg);border-radius:var(--r);border-top:0;padding:0 4px}
+.trow{border-bottom:.5px solid var(--sep);padding:12px 10px}.trow:last-child{border-bottom:0}.trow:hover{background:transparent}
+.trow .t{font-size:16px;font-weight:500}
+.col{background:var(--panel);border-radius:16px}.col .tk{box-shadow:0 1px 1px rgba(0,0,0,.04)}
+.empty{border:0;background:var(--bg);border-radius:var(--r);color:var(--muted)}
+.banner{border:0;border-radius:var(--r);background:var(--bg);border-left:0;box-shadow:inset 4px 0 0 var(--brand)}
+.hero{background:var(--bg);border-radius:20px;padding:22px}
+.quick{background:var(--bg);border-radius:var(--r)}
+.unsch{border:0;background:var(--bg);border-radius:var(--r)}
+.ui2{border:0;background:var(--fill2);border-radius:10px}.ui2:hover{border:0;background:var(--fill)}
+dl.kv dt{color:var(--muted)}
+/* pillole e controllo segmentato */
+.chip{border:0;background:var(--fill);color:var(--ink);font-weight:600;font-size:12px;padding:3px 9px}
+.chip.Dafare{background:var(--fill);color:var(--ink)}
+.chip.Incorso{background:var(--brandTint);color:var(--brandDk)}
+.chip.Completata{background:transparent;color:var(--muted)}
+.chip.Cliente,.chip.Accettata,.chip.Contrattualizzato{background:var(--brand);color:#fff}
+.chip.Perso,.chip.Persa,.chip.late{background:light-dark(rgba(255,59,48,.12),rgba(255,69,58,.2));color:var(--red)}
+.chip.Pianificato{background:light-dark(rgba(0,122,255,.12),rgba(10,132,255,.2));color:var(--blue)}
+.steps{display:inline-flex;flex-wrap:wrap;gap:2px;background:var(--fill);padding:2px;border-radius:9px;max-width:100%}
+.steps button{border:0;background:transparent;border-radius:7px;min-height:32px;padding:4px 12px;font-size:13px;font-weight:500;color:var(--ink)}
+.steps button.on{background:var(--bg3);color:var(--ink);font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+.chip2{border:0;background:var(--fill);border-radius:999px;font-size:15px;min-height:40px}
+.chip2.on{background:var(--brand);color:#fff;border:0}.chip2.new{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.u{border-radius:6px}.u.uAlta{background:var(--brand);color:#fff}.u.uMedia{background:var(--brandTint);color:var(--brandDk)}.u.uBassa{background:var(--fill);color:var(--muted)}
+.pipe{border:0;border-radius:8px;height:30px}.pipe div{border-right:2px solid var(--grouped)}
+.prog{background:var(--fill);border-radius:99px}.prog div{border-radius:99px}
+.tl{border-left:2px solid var(--line)}.tl li::before{border-color:var(--brand);background:var(--bg)}.tl li.ev-stato::before{background:var(--brand)}
+.legend{font-size:13px;color:var(--muted)}
+/* fogli (finestre) */
+dialog{border:0;border-radius:14px;background:var(--grouped);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+.dlg h2{font-size:20px;margin:0 0 12px}
+.dlg .acts{background:var(--grouped);border-top:.5px solid var(--sep)}
+.prop{border:0;background:var(--bg);border-radius:var(--r)}
+.rc{border:0;background:var(--bg);border-radius:var(--r);box-shadow:inset 3px 0 0 var(--brand)}
+.dots li{background:var(--fill)}.dots li.on{background:var(--brand);color:#fff}
+.sum{background:var(--bg);border-radius:var(--r)}
+.toast{background:light-dark(rgba(30,30,32,.88),rgba(235,235,240,.92));color:light-dark(#fff,#000);border-radius:14px;padding:12px 18px;font-weight:500;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+/* calendario mese */
+.cal{border:0;background:var(--bg);border-radius:var(--r);overflow:hidden}
+.cal div.c,.cal div.h{border-color:var(--sep)}.cal .out{background:var(--fill2)}
+.cal .today .dn{background:var(--red);color:#fff;border-radius:99px;padding:1px 6px}
+.cal .ev{border-radius:5px;background:light-dark(rgba(0,122,255,.14),rgba(10,132,255,.25));color:var(--blue);font-weight:500;box-shadow:inset 2px 0 0 var(--blue)}
+.cal .ev.pl{background:transparent;border:0;box-shadow:inset 0 0 0 1px var(--blue)}
+.cal .ev.tsk{background:var(--fill2);border:0;color:var(--muted);box-shadow:none}
+.cal .ev.pln{background:var(--brandTint);color:var(--brandDk);box-shadow:inset 2px 0 0 var(--brand)}
+/* agenda tipo app Calendario */
+.ag{border:0;background:var(--bg);border-radius:var(--r)}
+.aghead{border-bottom:.5px solid var(--sep);text-transform:none}.aghead>div{font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+.aghead b{font-size:20px;font-weight:600;display:block;letter-spacing:0;text-transform:none}.aghead .td{color:var(--red)}.aghead .td b{background:var(--red);color:#fff;border-radius:99px;width:32px;height:32px;line-height:32px;margin:2px auto 0;padding:0}
+.dcol{border-left:.5px solid var(--sep);background-image:linear-gradient(var(--sep) .5px,transparent .5px)}
+.dcol .off{background:var(--fill2);opacity:1}.dcol.we{background-color:var(--fill2)}
+.hrs>div{font-size:11px}
+.blk{border-radius:6px;box-shadow:none;padding:3px 6px 3px 8px;border-left:3px solid transparent;font-size:12px}
+.blk.task.uAlta{background:light-dark(rgba(23,175,102,.30),rgba(48,209,127,.42));color:light-dark(#03401f,#eafff3);border-left-color:light-dark(#0a7a45,#30d17f)}
+.blk.task.uMedia{background:light-dark(rgba(23,175,102,.14),rgba(48,209,127,.22));color:light-dark(#075c35,#b8f5d3);border-left-color:var(--brand)}
+.blk.task.uBassa{background:light-dark(rgba(142,142,147,.16),rgba(142,142,147,.3));color:light-dark(#48484a,#d1d1d6);border-left-color:#8e8e93}
+.blk.task.late{outline:0;border-left-color:var(--red)}.blk.task.late .bs{color:var(--red);font-weight:600}
+.blk.task.fx{border-left-width:5px}.blk.task.done{opacity:.45}
+.blk.inc{background:light-dark(rgba(0,122,255,.13),rgba(10,132,255,.28));color:light-dark(#0040a8,#cfe4ff);border:0;border-left:3px solid var(--blue)}
+.blk.inc.pl{background:light-dark(rgba(0,122,255,.06),rgba(10,132,255,.14));box-shadow:inset 0 0 0 1px light-dark(rgba(0,122,255,.35),rgba(10,132,255,.5));border-left:3px solid var(--blue)}
+.blk.ghost{background:var(--brandTint);border:0;border-left:3px solid var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.blk.lift{box-shadow:0 12px 28px rgba(0,0,0,.25)}
+.now{border-top-color:var(--red)}.now::before{background:var(--red)}
+.lg.uAlta{background:rgba(23,175,102,.45);box-shadow:inset 3px 0 0 #0a7a45}.lg.uMedia{background:rgba(23,175,102,.18);box-shadow:inset 3px 0 0 var(--brand)}.lg.uBassa{background:rgba(142,142,147,.25);box-shadow:inset 3px 0 0 #8e8e93}
+.lg.late{outline:0;background:rgba(255,59,48,.18);box-shadow:inset 3px 0 0 var(--red)}.lg.inc{border:0;background:rgba(0,122,255,.18);box-shadow:inset 3px 0 0 var(--blue)}.lg.fx{border-left:5px solid var(--brand);background:rgba(23,175,102,.18)}
+.wkb{background:var(--fill2)}.wkv{background:var(--brand)}
+/* microfono */
+.mic{color:var(--ink)}.mic svg{background:var(--brand);box-shadow:0 0 0 8px var(--brandTint)}
+.mic.rec svg{background:var(--red)}
+/* accesso */
+.login{background:var(--bg);border-radius:20px;padding:28px 24px;max-width:400px}
+.login .btn{width:100%}
+@media(max-width:900px){
+.mtop{background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--sep)}
+.tabbar{background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep)}
+.tabbar a,.tabbar button{font-size:10px;font-weight:500;color:light-dark(#8e8e93,#8e8e93)}.tabbar .on{color:var(--brand);font-weight:600}
+.tabbar .tmic .c{background:var(--brand);border-color:transparent;box-shadow:0 6px 16px rgba(23,175,102,.4)}
+nav.side{background:var(--grouped);border-radius:0 16px 16px 0}
+main{padding-top:16px}
+h1{font-size:30px;line-height:36px}
+}
+@media(max-width:600px){
+h1{font-size:28px;line-height:34px}
+input,select,textarea{font-size:17px}
+dialog{margin:auto 0 0;width:100vw;max-width:100vw;height:calc(100dvh - env(safe-area-inset-top) - 14px);max-height:none;border-radius:14px 14px 0 0;animation:sheet .28s cubic-bezier(.2,.9,.3,1)}
+.dlg{max-height:100%;height:100%;padding-top:8px}
+.dlg::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.scroll{padding:0 10px}
+.stack tr{border-bottom:.5px solid var(--sep)}.stack tbody tr:last-child{border-bottom:0}
+.login{margin-top:4vh;padding:24px 18px}
+}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){dialog{animation:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
