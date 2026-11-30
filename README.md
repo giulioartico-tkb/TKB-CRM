@@ -1,0 +1,103 @@
+# CRM Tekne Bio
+
+CRM per condomini, amministratori, impianti, incontri e task, con registrazione degli incontri **a voce**.
+Gira a **costo zero**:
+
+| Pezzo | Servizio | Costo |
+|---|---|---|
+| Pagine dell'app | Cloudflare Pages (piano Free) | 0 € |
+| Database, accessi, aggiornamenti in tempo reale | Supabase (piano Free) | 0 € |
+| Dettatura | riconoscimento vocale del browser (Chrome, Edge, Safari) | 0 € |
+| Intelligenza artificiale | nessuna: nomi, date e servizi si riconoscono dentro l'app | 0 € |
+
+Struttura del progetto:
+
+```
+public/           l'app (si pubblica così com'è, niente da compilare)
+  index.html
+  config.js       ← qui vanno indirizzo e chiave pubblica di Supabase
+supabase/
+  schema.sql      ← tabelle e permessi, da eseguire una volta
+```
+
+---
+
+## Messa online, passo per passo (circa 20 minuti)
+
+### 1. Il repository GitHub
+Tieni il repository **privato**. Se non l'ha già fatto Claude, crea un repository (es. `tekne-crm`) e carica questi file.
+
+### 2. Il database su Supabase
+1. Vai su <https://supabase.com>, accedi e premi **New project**.
+   Nome `tekne-crm`, password del database (salvala), **Region: Central EU (Frankfurt)**. Piano **Free**.
+2. Apri **SQL Editor → New query**. Incolla tutto il contenuto di `supabase/schema.sql`.
+3. In fondo al file c'è già l'email del Gestore (giulio.artico@teknesco.it) con il nome `Artico`, quello che compare come referente sulle schede.
+4. Premi **Run**. Deve comparire "Success".
+
+### 3. Gli accessi
+1. **Authentication → Sign In / Providers → Email**: lascia attivo *Email*. Disattiva **Allow new users to sign up**, così entra solo chi crei tu.
+2. **Authentication → Users → Add user → Create new user**: inserisci la tua email e una password, spunta **Auto Confirm User**.
+3. **Project Settings → API** (o *Data API*): copia **Project URL** e la chiave **anon public**.
+4. Apri `public/config.js` e incolla i due valori al posto dei segnaposto. Salva e carica il file sul repository.
+
+> La chiave *anon public* è fatta per stare nel browser. I dati sono protetti dalle regole del database: ogni referente legge e modifica solo le proprie schede, e chi non è nel team non vede nulla.
+> **Non** usare mai la chiave *service_role* in questo file.
+
+### 4. La pubblicazione su Cloudflare Pages
+1. Vai su <https://dash.cloudflare.com> (account gratuito) → **Workers & Pages → Create → Pages → Connect to Git**.
+2. Scegli il repository `tekne-crm`.
+3. Impostazioni di build:
+   - Framework preset: **None**
+   - Build command: *(vuoto)*
+   - Build output directory: **public**
+4. **Save and Deploy**. Dopo un minuto l'app è online su `https://tekne-crm.pages.dev` (o simile).
+   Ogni modifica caricata su GitHub viene pubblicata da sola.
+
+### 5. Primo accesso e importazione dei dati
+1. Apri l'indirizzo dell'app ed entra con la tua email e password.
+2. Vai in **Team e impostazioni → Importa i dati** e carica il file JSON:
+   - **consigliato:** il backup della versione su Claude. Lì apri *Team e impostazioni → Copia backup*, incolla il testo nel riquadro "Oppure incolla il testo del backup" e premi **Importa**. Così porti anche le modifiche fatte nel frattempo;
+   - oppure il file iniziale ricavato dall'Excel (`tekne-crm-dati-iniziali.json`, consegnato a parte e **non** da mettere su GitHub).
+
+### 6. Aggiungere i colleghi
+1. Nell'app: **Team e impostazioni → Team** → nome (es. `Bonalumi`, uguale a quello sulle schede), email, ruolo.
+2. In Supabase: **Authentication → Users → Add user** con la stessa email, una password provvisoria e *Auto Confirm User*.
+3. Il collega entra e cambia la password da *Team e impostazioni → La mia password*.
+
+| Ruolo | Cosa vede e modifica |
+|---|---|
+| Referente | i propri condomini, incontri, task, offerte e crediti; anagrafica amministratori e partner condivisa |
+| Responsabile | tutto |
+| Gestore | tutto, e gestisce il team |
+
+---
+
+## Registrare un incontro a voce
+Il pulsante verde **Registra incontro** (sul telefono il tondo in basso a destra) apre una procedura in 6 passi:
+
+1. **Chi**: dici il nome ("Gaione") e tocchi lo studio giusto tra quelli proposti, oppure "Nuovo".
+2. **Condomini**: tocchi quelli dell'amministratore o li dici a voce ("Murcarolo 30 e Des Geneys"); quelli nuovi si aggiungono scrivendoli.
+3. **Cosa vi siete detti**, per ogni condominio. Racconti e l'app riconosce da sola:
+   - impianto, combustibile, potenza, manutentore, contratto in essere e scadenza ("centrale a metano da 350 kW con DOMA, contratto IREN che scade a giugno 2027");
+   - servizi da proporre: FC, SE, RQ, PdC… ("effe ci" diventa FC);
+   - la fase (sopralluogo, assemblea, firmato, non interessato).
+4. **Task**: una frase per ogni cosa da fare, con la scadenza se c'è ("fare offerta FC per Murcarolo entro venerdì", "mandare estratto conto entro fine mese"). Ogni pausa crea una task, con condominio e tipologia proposti.
+5. **Prossimo passo**: "ci rivediamo il 15 gennaio alle 10" va in agenda.
+6. **Riepilogo**: il resoconto è già scritto con quello che hai detto. Lo correggi se serve e premi **Salva tutto**.
+
+Le date si capiscono così: oggi, domani, lunedì… domenica, fine settimana, settimana prossima, fine mese, tra 2 settimane, il 15 gennaio, 15/1, entro il 20.
+
+**Browser:** la dettatura funziona in Chrome, Edge e Safari. In Chrome la voce viene trascritta tramite i server di Google, senza costi.
+Su telefono puoi aggiungere l'app alla schermata Home ("Aggiungi a schermata Home") e usarla come un'app.
+
+---
+
+## Da sapere sul piano gratuito
+- **Supabase** mette in pausa un progetto Free se resta inutilizzato per una settimana. Con un uso quotidiano non succede; se capita, i dati restano e lo riattivi dal pannello con *Resume project*.
+- Il piano Free di Supabase **non fa backup scaricabili**. Una volta al mese premi **Copia backup** nell'app e salva il testo in un file.
+- **Cloudflare Pages** Free: 500 pubblicazioni al mese, traffico illimitato.
+- I dati degli amministratori sono dati personali: il database sta in UE (Francoforte) e solo il team vi accede.
+
+## Prossimi passi possibili
+- Collegamento Gmail (email degli amministratori → task) e Google Calendar: gratuiti, richiedono un progetto su Google Cloud.
+- Dominio personalizzato (es. `crm.teknebio.it`) da Cloudflare Pages → Custom domains.
