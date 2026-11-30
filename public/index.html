@@ -798,7 +798,7 @@ views.task.after=()=>{const u=S.ui;
 const URG=['Alta','Media','Bassa'];
 const COMPL=['Piccola','Media','Grande'];
 const COMPL_ORE={Piccola:1,Media:3,Grande:8};
-const URG_SHIFT={Alta:-7,Media:0,Bassa:7};
+const URG_SHIFT={Alta:-2,Media:0,Bassa:3};
 const COMPL_LBL={Piccola:'Piccola (~1 h)',Media:'Media (~3 h)',Grande:'Grande (~1 giorno)'};
 function guessUrg(t){const x=((t.titolo||'')+' '+(t.descrizione||'')).toLowerCase();
   if(/urgent|subito|immediat|guast|sollecit|non funzion|bloccat|diffida|reclam|senza riscaldamento|al freddo/.test(x))return 'Alta';
@@ -853,7 +853,7 @@ views.gantt=()=>{
   <div class="legend" style="margin:14px 0 8px"><span><i class="lg uAlta"></i>urgenza alta</span><span><i class="lg uMedia"></i>media</span><span><i class="lg uBassa"></i>bassa</span><span><i class="lg late"></i>finisce dopo la scadenza</span><span><i class="lg dl"></i>scadenza</span><span><i class="lg ld"></i>carico del giorno</span></div>
   ${all.length?`<div class="gantt" style="--cw:${colW}px"><div class="grow2 ghead"><div class="glab"><span class="note">Task (clic per modificare urgenza, complessità, ore)</span></div><div class="gtrack" style="width:${N*colW}px"><div class="gws">${weeks.join('')}</div><div class="gds">${head.join('')}</div></div></div>
   <div class="gbody">${rows}${tline}</div></div>`:'<div class="empty">Nessuna task aperta da pianificare.</div>'}
-  <p class="note">Ordine: prima le task già scadute, poi per scadenza, anticipando di una settimana quelle urgenti e posticipando quelle a bassa urgenza; senza scadenza contano come "entro 3 settimane". Ore: Piccola 1 h, Media 3 h, Grande 8 h, oppure le ore scritte nella task. Le ore disponibili al giorno si impostano in Team e impostazioni.</p>
+  <p class="note">Ordine: prima le task già scadute, poi per scadenza; a parità di giorni l'urgenza alta passa avanti (come se scadesse 2 giorni prima) e quella bassa dopo (3 giorni dopo); senza scadenza contano come "entro 3 settimane". Ore: Piccola 1 h, Media 3 h, Grande 8 h, oppure le ore scritte nella task. Le ore disponibili al giorno si impostano in Team e impostazioni.</p>
   ${efficaciaHTML()}`;
 };
 views.gantt.after=()=>{const u=S.ui;$('#gW').onchange=e=>{u.gW=+e.target.value;render()};
