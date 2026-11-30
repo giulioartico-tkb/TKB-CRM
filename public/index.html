@@ -134,6 +134,27 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 .scroll{overflow-x:auto}
+.agwrap{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:12px;align-items:start}
+.ag{border:1px solid var(--line);border-radius:8px;overflow:hidden;user-select:none}
+.aghead{display:grid;grid-template-columns:52px repeat(var(--n),minmax(0,1fr));border-bottom:1px solid var(--line);font-size:13px;color:var(--muted);text-transform:capitalize}
+.aghead>div{padding:6px 4px;text-align:center}.aghead b{font-size:16px;color:var(--ink);margin-left:2px}.aghead .td b{background:var(--brand);color:var(--accentInk);border-radius:99px;padding:1px 7px}
+.agbody{display:grid;grid-template-columns:52px repeat(var(--n),minmax(0,1fr));height:min(66vh,560px);overflow-y:auto;position:relative}
+.hrs>div{height:var(--H);font-size:11px;color:var(--muted);text-align:right;padding-right:6px;transform:translateY(-7px)}
+.dcol{position:relative;height:calc(var(--H)*13);border-left:1px solid var(--line);background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% var(--H);touch-action:pan-y;cursor:cell}
+.dcol.we{background-color:var(--panel)}.dcol .off{position:absolute;left:0;right:0;background:var(--panel);opacity:.8;pointer-events:none}
+.now{position:absolute;left:0;right:0;border-top:2px solid var(--red);z-index:3;pointer-events:none}.now::before{content:"";position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:50%;background:var(--red)}
+.blk{position:absolute;border-radius:6px;padding:3px 6px;font-size:12px;line-height:1.25;overflow:hidden;cursor:grab;touch-action:none;z-index:2;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.blk .bt{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.blk .bs{opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+.blk.task.uAlta{background:var(--brandDk);color:var(--bg)}.blk.task.uMedia{background:var(--brand);color:var(--accentInk)}.blk.task.uBassa{background:#cfcfcf;color:#1c1d1d}
+.blk.task.late{outline:2px solid var(--red);outline-offset:-2px}.blk.task.done{opacity:.45;text-decoration:line-through}.blk.task.fx{border-left:4px solid var(--ink)}
+.blk.inc{background:var(--bg);color:var(--ink);border:1.5px solid var(--blue);border-left:5px solid var(--blue)}.blk.inc.pl{border-style:dashed;border-left-style:solid}
+.blk .rsz{position:absolute;left:0;right:0;bottom:0;height:7px;cursor:ns-resize}
+.blk.ghost{background:var(--brandTint);color:var(--brandDk);border:2px dashed var(--brand);box-shadow:none;pointer-events:none;z-index:4;font-weight:600}
+.unsch{border:1px solid var(--line);border-radius:8px;padding:10px;max-height:min(72vh,620px);overflow:auto}.unsch h3{display:flex;justify-content:space-between}
+.ui2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;padding:8px;border:1px solid var(--line);border-radius:6px;margin-bottom:6px;cursor:grab;touch-action:none;background:var(--bg)}.ui2:hover{border-color:var(--ink)}.ui2 .t{font-weight:600;font-size:13px}.ui2 .note{grid-column:2;font-size:12px}
+.lg.inc{border:1.5px solid var(--blue);border-left:4px solid var(--blue);background:transparent}.lg.fx{border-left:4px solid var(--ink);background:var(--brand)}
+.agbar strong{text-transform:capitalize}
+@media(max-width:900px){.agwrap{grid-template-columns:minmax(0,1fr)}.unsch{max-height:none}}
 .gantt{--lw:310px;overflow:auto;max-height:75vh;border:1px solid var(--line);border-radius:8px;position:relative}
 .gbody{position:relative;min-width:max-content}
 .grow2{display:flex;min-width:max-content;border-bottom:1px solid var(--line);cursor:pointer}.grow2:hover .glab{background:var(--panel)}
@@ -318,7 +339,7 @@ function editTask(t={}){
   const log=(t.aggiornamenti||[]).map(a=>`<li><span class="d">${h(fd(a.data)||'—')} ${h(a.autore||'')}</span><div class="x">${h(a.testo)}</div></li>`).join('');
   const extra=`<h3 style="margin-top:16px">Aggiornamenti</h3>${log?`<ul class="tl">${log}</ul>`:'<p class="note">Nessun aggiornamento.</p>'}
     <div class="bar"><input class="grow" id="newAgg" placeholder="Aggiungi un aggiornamento (es. risentito, sta valutando)"></div>
-    ${t.pianoFine?`<p class="note">Pianificata dal ${h(fd(t.pianoInizio))} al ${h(fd(t.pianoFine))} (piano fissato il ${h(fd(t.pianoData))})</p>`:''}${t.incontroId&&S.by[t.incontroId]?`<p class="note">Nata dall'incontro del ${h(fd(S.by[t.incontroId].data))} · origine: ${h(t.origine)}</p>`:t.origine?`<p class="note">Origine: ${h(t.origine)}</p>`:''}`;
+    ${blk(t).length?`<h3 style="margin-top:16px">In calendario</h3><p class="note">${blk(t).map(b=>h(fdl(b.d)+' '+b.s+'–'+b.e)).join(' · ')} (${h(oreBlocchi(t).toFixed(1).replace('.0',''))} h)</p><label class="ln"><input type="checkbox" id="tFx" ${t.fisso?'checked':''}> Orari fissati a mano (Ripianifica non li sposta)</label><label class="ln"><input type="checkbox" id="tUnb"> Togli dal calendario</label>`:''}${t.incontroId&&S.by[t.incontroId]?`<p class="note">Nata dall'incontro del ${h(fd(S.by[t.incontroId].data))} · origine: ${h(t.origine)}</p>`:t.origine?`<p class="note">Origine: ${h(t.origine)}</p>`:''}`;
   const fn=async(v,root)=>{
     if(!v.titolo){toast('Scrivi l\'attività');return false}
     const o={...t,...v};
@@ -328,6 +349,7 @@ function editTask(t={}){
     const na=root.querySelector('#newAgg').value.trim();
     if(na)o.aggiornamenti=[...(o.aggiornamenti||[]),{data:today(),testo:na,autore:S.myName||''}];
     if(o.stato==='Completata'&&t.stato!=='Completata')o.completata=today();
+    const fx=root.querySelector('#tFx');if(fx)o.fisso=fx.checked;const ub=root.querySelector('#tUnb');if(ub&&ub.checked){o.blocchi=[];o.fisso=false}
     return save('task',o,isNew?'Attività creata':'Attività salvata');
   };
   fn.del=()=>del('task',t.id);
@@ -606,7 +628,7 @@ function editIncontro(inc={}){
   if(isNew&&inc.data>=today())inc.stato='Pianificato';
   const F=[{k:'data',l:'Data',t:'date'},{k:'ora',l:'Ora',t:'time'},{k:'tipo',l:'Tipo',t:'select',o:TIPI_INC},{k:'stato',l:'Stato',t:'select',o:['Pianificato','Svolto','Annullato']},
     {k:'amministratoreId',l:'Amministratore',t:'select',o:ammOpts(),empty:'— nessuno —'},{k:'partner',l:'Oppure partner / altro',t:'text'},
-    {k:'referente',l:'Referente',t:'select',o:refs()},{k:'luogo',l:'Luogo'},{k:'partecipanti',l:'Partecipanti',w:1},{k:'temi',l:'Temi / ordine del giorno',t:'textarea',w:1,rows:3}];
+    {k:'referente',l:'Referente',t:'select',o:refs()},{k:'durata',l:'Durata (minuti)',t:'number'},{k:'luogo',l:'Luogo'},{k:'partecipanti',l:'Partecipanti',w:1},{k:'temi',l:'Temi / ordine del giorno',t:'textarea',w:1,rows:3}];
   const fn=async v=>{if(!v.data){toast('Indica la data');return false}const o={...inc,...v};if(isNew)o.id=nid('i');if(await save('incontri',o,isNew?'Appuntamento creato':'Salvato')){if(isNew)location.hash='inc-'+o.id}};
   fn.del=()=>{del('incontri',inc.id);location.hash='calendario'};
   formDlg(isNew?'Nuovo appuntamento':'Modifica incontro',F,inc,fn);
@@ -816,56 +838,153 @@ function capOf(ref){const c=(S.cfg&&S.cfg.pianificazione)||{};return +((c.oreGio
 const isWork=d=>{const g=new Date(d+'T12:00:00').getDay();return g>0&&g<6};
 const nextWork=d=>{let x=addDays(d,1);while(!isWork(x))x=addDays(x,1);return x};
 function workDaysBetween(a,b){let n=0,d=a;while(d<=b){if(isWork(d))n++;d=addDays(d,1)}return n}
-// distribuisce le task aperte sui giorni lavorativi in base alle ore disponibili
-function pianifica(list,ref){
-  const cap=Math.max(0.5,capOf(ref)),td=today();
-  const key=t=>{const base=t.scadenza||addDays(td,21);return addDays(base<td?td:base,URG_SHIFT[urgOf(t)])+(t.scadenza&&t.scadenza<td?'0':'1')+(t.stato==='In corso'?'0':'1')};
-  const open=list.filter(t=>t.stato!=='Completata').sort((a,b)=>{const ka=(a.scadenza&&a.scadenza<td?'0':'1')+key(a),kb=(b.scadenza&&b.scadenza<td?'0':'1')+key(b);return ka<kb?-1:ka>kb?1:(a.creata||'')<(b.creata||'')?-1:1});
-  let d=isWork(td)?td:nextWork(td),rem=cap;const out=[],carico={};
-  for(const t of open){let need=oreOf(t),start=null,end=null;
-    while(need>0.001){if(rem<=0.001){d=nextWork(d);rem=cap}const take=Math.min(need,rem);if(!start)start=d;need-=take;rem-=take;end=d;carico[d]=(carico[d]||0)+take}
-    out.push({t,start,end,ore:oreOf(t),late:!!(t.scadenza&&end>t.scadenza),ref})}
-  return {righe:out,carico,cap}}
-function pianoVista(){const T=V('task');const refsIn=S.ref&&S.ref!=='__nessuno__'?[S.ref]:[...new Set(T.filter(t=>t.stato!=='Completata').map(t=>t.referente||'—'))].sort();
-  return refsIn.map(r=>({ref:r,...pianifica(T.filter(t=>(t.referente||'—')===r),r)}))}
+// ---------- agenda settimanale tipo Google Calendar: blocchi di lavoro delle task ----------
+const hm=s=>{const [a,b]=String(s||'0:0').split(':');return (+a)*60+(+b||0)};
+const mh=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+function orario(){const o=((S.cfg&&S.cfg.pianificazione)||{}).orario||{};return {ini:hm(o.inizio||'09:00'),pa:hm(o.pausaDa||'13:00'),pb:hm(o.pausaA||'14:00'),fin:hm(o.fine||'18:00')}}
+const blk=t=>(t.blocchi||[]).filter(b=>b&&b.d&&b.s&&b.e);
+const oreBlocchi=t=>blk(t).reduce((s,b)=>s+(hm(b.e)-hm(b.s))/60,0);
+const fineBlocchi=t=>blk(t).reduce((m,b)=>b.d>m?b.d:m,'');
+const durInc=m=>+(m.durata||60);
+function prioKey(t,td){const base=t.scadenza||addDays(td,21);return (t.scadenza&&t.scadenza<td?'0':'1')+addDays(base<td?td:base,URG_SHIFT[urgOf(t)])+(t.stato==='In corso'?'0':'1')+(t.creata||'')}
+// colloca le task non fissate negli spazi liberi dell'orario di lavoro, entro le ore giornaliere per le task
+function autoPiano(ref,tasks,incontri){
+  const cap=Math.max(0.5,capOf(ref))*60,O=orario(),now=new Date(),td=today();
+  const busy={},used={};const addBusy=(d,s,e)=>{(busy[d]=busy[d]||[]).push([s,e])};
+  for(const m of incontri)if(m.ora&&m.stato!=='Annullato'&&m.data>=td)addBusy(m.data,hm(m.ora),hm(m.ora)+durInc(m));
+  for(const t of tasks)if(t.fisso&&t.stato!=='Completata')for(const b of blk(t))if(b.d>=td){addBusy(b.d,hm(b.s),hm(b.e));used[b.d]=(used[b.d]||0)+hm(b.e)-hm(b.s)}
+  const free=(d,from)=>{const segs=[[O.ini,O.pa],[O.pb,O.fin]];const B=(busy[d]||[]).slice().sort((a,b)=>a[0]-b[0]);const out=[];
+    for(let [a,z] of segs){a=Math.max(a,from);for(const [bs,be] of B){if(be<=a||bs>=z)continue;if(bs>a)out.push([a,bs]);a=Math.max(a,be)}if(z>a)out.push([a,z])}return out.filter(x=>x[1]-x[0]>=15)};
+  let d=td,from=Math.ceil((now.getHours()*60+now.getMinutes()+10)/15)*15;if(!isWork(d)||from>=O.fin){d=nextWork(d);from=0}
+  const res={};const L=tasks.filter(t=>t.stato!=='Completata'&&!t.fisso).sort((a,b)=>prioKey(a,td)<prioKey(b,td)?-1:1);
+  for(const t of L){let need=Math.round(oreOf(t)*60/15)*15||60;const bl=[];let guard=0;
+    while(need>0&&guard++<400){const left=cap-(used[d]||0);const fs=left>=15?free(d,from):[];
+      if(!fs.length){d=nextWork(d);from=0;continue}
+      const [a,z]=fs[0];const take=Math.min(need,z-a,left,240);const lb=bl[bl.length-1];if(lb&&lb.d===d&&hm(lb.e)===a)lb.e=mh(a+take);else bl.push({d,s:mh(a),e:mh(a+take)});addBusy(d,a,a+take);used[d]=(used[d]||0)+take;need-=take;from=a+take}
+    res[t.id]=bl}
+  return res}
+const ag={pxH:44,h0:7,h1:20};
+function agDays(){const u=S.ui;const n=innerWidth<700?1:(u.ag7?7:5);if(!u.agD)u.agD=n===1?(isWork(today())?today():nextWork(today())):monday(today());let s=u.agD;if(n!==1)s=monday(s);return Array.from({length:n},(_,i)=>addDays(s,i))}
+function agItems(days){const set=new Set(days),T=V('task'),I=V('incontri'),items=[];
+  for(const m of I)if(m.ora&&set.has(m.data)&&m.stato!=='Annullato')items.push({k:'inc',id:m.id,d:m.data,s:hm(m.ora),e:hm(m.ora)+durInc(m),tit:(m.tipo==='Incontro'?'':m.tipo+' · ')+(ammShort(m.amministratoreId)||m.partner||m.tipo),sub:m.luogo||'',cls:'inc'+(m.stato==='Pianificato'?' pl':'')});
+  for(const t of T)blk(t).forEach((b,i)=>{if(set.has(b.d))items.push({k:'task',id:t.id,bi:i,d:b.d,s:hm(b.s),e:hm(b.e),tit:t.titolo,sub:[condName(t.condominioId)||ammShort(t.amministratoreId),!S.ref?t.referente:''].filter(Boolean).join(' · '),cls:'u'+urgOf(t)+(t.stato==='Completata'?' done':'')+(t.scadenza&&fineBlocchi(t)>t.scadenza&&t.stato!=='Completata'?' late':'')+(t.fisso?' fx':'')})});
+  return items}
+function layout(list){list.sort((a,b)=>a.s-b.s||b.e-a.e);let cl=[],end=-1;const out=[];
+  const flush=()=>{const lanes=[];for(const it of cl){let l=lanes.findIndex(e=>e<=it.s);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=it.e;it.lane=l}for(const it of cl)it.lanes=lanes.length;out.push(...cl);cl=[]};
+  for(const it of list){if(it.s>=end&&cl.length)flush();cl.push(it);end=Math.max(end,it.e)}if(cl.length)flush();return out}
 
 views.gantt=()=>{
-  const u=S.ui;u.gW=u.gW||6;const td=today(),start=monday(td),N=u.gW*7,colW=26;
-  const P=pianoVista();const idx=d=>Math.round((new Date(d+'T12:00:00')-new Date(start+'T12:00:00'))/864e5);
-  const head=[];for(let i=0;i<N;i++){const d=addDays(start,i);head.push(`<div class="gd ${isWork(d)?'':'we'} ${d===td?'td':''}" title="${h(fdl(d))}">${+d.slice(8)}</div>`)}
-  const weeks=[];for(let w=0;w<u.gW;w++){const d=addDays(start,w*7);weeks.push(`<div class="gw" style="width:${7*colW}px">${h(new Date(d+'T12:00:00').toLocaleDateString('it-IT',{day:'numeric',month:'short'}))}</div>`)}
-  const tline=`<div class="gtoday" style="left:calc(var(--lw) + ${idx(td)*colW+colW/2}px)"></div>`;
-  const all=P.flatMap(p=>p.righe);const risk=all.filter(r=>r.late).length,overdue=all.filter(r=>r.t.scadenza&&r.t.scadenza<td).length;
-  const fine=all.reduce((m,r)=>r.end>m?r.end:m,td);
-  const rows=P.map(p=>{
-    const lim=addDays(start,N-1);
-    const grp=P.length>1||!S.ref?`<div class="grow2"><div class="glab"><strong>${h(p.ref)}</strong> <span class="note">${p.righe.length} task · ${h(p.cap)} h/giorno · libero dal ${h(fd(p.righe.length?nextWork(p.righe[p.righe.length-1].end):td))}</span></div><div class="gtrack" style="width:${N*colW}px">${Object.entries(p.carico).filter(([d])=>d>=start&&d<=lim).map(([d,o])=>`<div class="gload" style="left:${idx(d)*colW+2}px;width:${colW-4}px;height:${Math.min(100,o/p.cap*100)}%" title="${h(fdl(d))}: ${o.toFixed(1)} h"></div>`).join('')}</div></div>`:'';
-    return grp+p.righe.map(r=>{const t=r.t,a=Math.max(0,idx(r.start)),b=Math.min(N-1,idx(r.end));const vis=idx(r.start)<N;
-      const dl=t.scadenza&&idx(t.scadenza)>=0&&idx(t.scadenza)<N?`<div class="gdl ${r.late?'late':''}" style="left:${idx(t.scadenza)*colW+colW/2-6}px" title="Scadenza ${h(fd(t.scadenza))}"></div>`:'';
-      return `<div class="grow2" data-task="${h(t.id)}" tabindex="0"><div class="glab"><span class="u u${h(urgOf(t))}" title="Urgenza ${h(urgOf(t))}">${h(urgOf(t)[0])}</span><span class="gt">${h(t.titolo)}</span><span class="note">${h(r.ore)} h${t.condominioId?' · '+h(condName(t.condominioId)):''}${t.scadenza?` · <span class="${r.late||t.scadenza<td?'red':''}">entro ${h(fd(t.scadenza))}</span>`:''}</span></div>
-      <div class="gtrack" style="width:${N*colW}px">${vis?`<div class="gbar u${h(urgOf(t))} ${r.late?'late':''} ${t.stato==='In corso'?'run':''}" style="left:${a*colW+2}px;width:${(b-a+1)*colW-4}px" title="${h(fd(r.start))} → ${h(fd(r.end))}"></div>`:''}${dl}</div></div>`}).join('')}).join('');
-  return `<div class="head"><div><h1>Pianificazione</h1><p class="sub">Le task aperte distribuite sui giorni lavorativi in base a urgenza, scadenza e ore stimate${S.ref&&S.ref!=='__nessuno__'?' · '+h(S.ref):' · tutti i referenti'}</p></div>
-  <div class="bar"><select id="gW" aria-label="Periodo">${opts([[4,'4 settimane'],[6,'6 settimane'],[8,'8 settimane'],[12,'12 settimane']],u.gW)}</select><button class="btn ghost" id="gFix" title="Salva le date pianificate per confrontarle poi con quelle reali">Fissa il piano</button></div></div>
-  <div class="grid g4"><div class="card kpi"><div class="l">Task in piano</div><div class="v">${all.length}</div><div class="l">${h(all.reduce((s,r)=>s+r.ore,0).toFixed(0))} ore stimate</div></div>
-  <div class="card kpi"><div class="l">A rischio</div><div class="v ${risk?'red':''}">${risk}</div><div class="l">finirebbero dopo la scadenza</div></div>
-  <div class="card kpi"><div class="l">Già scadute</div><div class="v ${overdue?'red':''}">${overdue}</div><div class="l">messe in testa al piano</div></div>
-  <div class="card kpi"><div class="l">Tutto smaltito entro</div><div class="v" style="font-size:24px">${h(fd(fine))}</div><div class="l">con le ore disponibili attuali</div></div></div>
-  <div class="legend" style="margin:14px 0 8px"><span><i class="lg uAlta"></i>urgenza alta</span><span><i class="lg uMedia"></i>media</span><span><i class="lg uBassa"></i>bassa</span><span><i class="lg late"></i>finisce dopo la scadenza</span><span><i class="lg dl"></i>scadenza</span><span><i class="lg ld"></i>carico del giorno</span></div>
-  ${all.length?`<div class="gantt" style="--cw:${colW}px"><div class="grow2 ghead"><div class="glab"><span class="note">Task (clic per modificare urgenza, complessità, ore)</span></div><div class="gtrack" style="width:${N*colW}px"><div class="gws">${weeks.join('')}</div><div class="gds">${head.join('')}</div></div></div>
-  <div class="gbody">${rows}${tline}</div></div>`:'<div class="empty">Nessuna task aperta da pianificare.</div>'}
-  <p class="note">Ordine: prima le task già scadute, poi per scadenza; a parità di giorni l'urgenza alta passa avanti (come se scadesse 2 giorni prima) e quella bassa dopo (3 giorni dopo); senza scadenza contano come "entro 3 settimane". Ore: Piccola 1 h, Media 3 h, Grande 8 h, oppure le ore scritte nella task. Le ore disponibili al giorno si impostano in Team e impostazioni.</p>
+  const u=S.ui,td=today(),days=agDays(),O=orario(),H=ag.pxH;
+  const T=V('task'),open=T.filter(t=>t.stato!=='Completata');
+  const senza=open.filter(t=>!blk(t).some(b=>b.d>=td));
+  const wkTask=days.reduce((s,d)=>s+T.reduce((x,t)=>x+blk(t).filter(b=>b.d===d).reduce((y,b)=>y+(hm(b.e)-hm(b.s))/60,0),0),0);
+  const refsIn=S.ref&&S.ref!=='__nessuno__'?[S.ref]:[...new Set(open.map(t=>t.referente).filter(Boolean))];
+  const capW=days.filter(isWork).length*refsIn.reduce((s,r)=>s+capOf(r),0);
+  const risk=open.filter(t=>t.scadenza&&fineBlocchi(t)>t.scadenza).length;
+  const items=agItems(days);const hours=[];for(let h=ag.h0;h<ag.h1;h++)hours.push(h);
+  const nowM=new Date().getHours()*60+new Date().getMinutes();
+  const cols=days.map(d=>{const L=layout(items.filter(i=>i.d===d));
+    const off=[[ag.h0*60,O.ini],[O.pa,O.pb],[O.fin,ag.h1*60]].filter(x=>x[1]>x[0]).map(([a,z])=>`<div class="off" style="top:${(a-ag.h0*60)/60*H}px;height:${(z-a)/60*H}px"></div>`).join('');
+    return `<div class="dcol ${isWork(d)?'':'we'}" data-d="${d}">${isWork(d)?off:''}${d===td&&nowM>ag.h0*60&&nowM<ag.h1*60?`<div class="now" style="top:${(nowM-ag.h0*60)/60*H}px"></div>`:''}
+    ${L.map(i=>`<div class="blk ${i.k} ${h(i.cls)}" data-k="${i.k}" data-id="${h(i.id)}" data-bi="${i.bi??''}" style="top:${(i.s-ag.h0*60)/60*H}px;height:${Math.max(18,(i.e-i.s)/60*H-2)}px;left:calc(${i.lane/i.lanes*100}% + 2px);width:calc(${100/i.lanes}% - 4px)" title="${h(i.tit)} · ${mh(i.s)}–${mh(i.e)}"><div class="bt">${h(i.tit)}</div><div class="bs">${mh(i.s)}–${mh(i.e)}${i.sub?' · '+h(i.sub):''}</div><div class="rsz"></div></div>`).join('')}</div>`}).join('');
+  const lbl=days.length===1?fdl(days[0]):`${fd(days[0])} – ${fd(days[days.length-1])}`;
+  return `<div class="head"><div><h1>Pianificazione</h1><p class="sub">Settimana di lavoro: appuntamenti e blocchi di ore delle task${S.ref&&S.ref!=='__nessuno__'?' · '+h(S.ref):' · tutti i referenti'}</p></div>
+  <div class="bar"><button class="btn ghost" id="aAuto" title="Colloca negli spazi liberi le task non fissate a mano">Ripianifica</button><button class="btn" id="aNew">Nuovo blocco</button></div></div>
+  <div class="grid g4"><div class="card kpi"><div class="l">Ore di task nel periodo</div><div class="v">${h(wkTask.toFixed(1).replace('.0',''))}</div><div class="l">su ${h(capW)} disponibili</div></div>
+  <div class="card kpi"><div class="l">Da collocare</div><div class="v ${senza.length?'':''}">${senza.length}</div><div class="l">task aperte senza orario</div></div>
+  <div class="card kpi"><div class="l">A rischio</div><div class="v ${risk?'red':''}">${risk}</div><div class="l">ultimo blocco dopo la scadenza</div></div>
+  <div class="card kpi"><div class="l">Appuntamenti</div><div class="v">${items.filter(i=>i.k==='inc').length}</div><div class="l">nel periodo</div></div></div>
+  <div class="bar agbar"><button class="btn ghost sm" id="aPrev" aria-label="Precedente">‹</button><button class="btn ghost sm" id="aToday">Oggi</button><button class="btn ghost sm" id="aNext" aria-label="Successivo">›</button><strong>${h(lbl)}</strong><span class="grow"></span>${innerWidth<700?'':`<label class="note nowrap"><input type="checkbox" id="a7" ${u.ag7?'checked':''} style="min-height:auto"> sabato e domenica</label>`}</div>
+  <div class="agwrap"><div class="ag" id="ag" style="--H:${H}px;--n:${days.length}">
+    <div class="aghead"><div></div>${days.map(d=>`<div class="${d===td?'td':''}">${h(new Date(d+'T12:00:00').toLocaleDateString('it-IT',{weekday:'short'}))} <b>${+d.slice(8)}</b></div>`).join('')}</div>
+    <div class="agbody" id="agb"><div class="hrs">${hours.map(x=>`<div>${pad(x)}:00</div>`).join('')}</div>${cols}</div></div>
+  <aside class="unsch"><h3>Da collocare <span class="note">${senza.length}</span></h3><p class="note">Trascina una task nel calendario, oppure premi Ripianifica.</p>
+    ${sortBy(senza,t=>prioKey(t,td)).map(t=>`<div class="ui2" data-u="${h(t.id)}" title="Trascina nel calendario"><span class="u u${h(urgOf(t))}">${h(urgOf(t)[0])}</span><span class="t">${h(t.titolo)}</span><span class="note">${h(oreOf(t))} h${t.scadenza?' · entro '+h(fd(t.scadenza)):''}${t.condominioId?' · '+h(condName(t.condominioId)):''}</span></div>`).join('')||'<p class="note">Tutte le task aperte hanno un orario.</p>'}</aside></div>
+  <div class="legend" style="margin:10px 0"><span><i class="lg uAlta"></i>urgenza alta</span><span><i class="lg uMedia"></i>media</span><span><i class="lg uBassa"></i>bassa</span><span><i class="lg late"></i>finisce dopo la scadenza</span><span><i class="lg inc"></i>appuntamento</span><span><i class="lg fx"></i>orario fissato a mano</span></div>
+  <p class="note">Trascina un blocco per spostarlo, tira il bordo in basso per allungarlo, cliccalo per aprire la task. Trascina su uno spazio vuoto per creare un blocco nuovo. "Ripianifica" ricolloca solo le task che non hai spostato a mano, rispettando appuntamenti, orario (${h(mh(O.ini))}–${h(mh(O.pa))}, ${h(mh(O.pb))}–${h(mh(O.fin))}) e ore giornaliere per le task.</p>
   ${efficaciaHTML()}`;
 };
-views.gantt.after=()=>{const u=S.ui;$('#gW').onchange=e=>{u.gW=+e.target.value;render()};
-  $('#gFix').onclick=async()=>{const b=$('#gFix');b.disabled=true;b.textContent='Salvo…';let n=0;const oggi=today();
-    for(const p of pianoVista())for(const r of p.righe){const t=r.t;if(t.pianoFine===r.end&&t.pianoInizio===r.start)continue;if(await save('task',{...t,pianoInizio:r.start,pianoFine:r.end,pianoData:oggi}))n++}
-    toast(n?`Piano fissato: ${n} task aggiornate`:'Il piano era già fissato');b.disabled=false;b.textContent='Fissa il piano'}};
+views.gantt.after=()=>{
+  const u=S.ui,H=ag.pxH,days=agDays(),step=days.length===1?1:7;
+  $('#aPrev').onclick=()=>{u.agD=addDays(days[0],-step);if(step===1)while(!isWork(u.agD)&&!u.ag7)u.agD=addDays(u.agD,-1);render()};
+  $('#aNext').onclick=()=>{u.agD=addDays(days[0],step);if(step===1)while(!isWork(u.agD)&&!u.ag7)u.agD=addDays(u.agD,1);render()};
+  $('#aToday').onclick=()=>{u.agD=null;render()};const a7=$('#a7');if(a7)a7.onchange=e=>{u.ag7=e.target.checked;render()};
+  $('#aNew').onclick=()=>creaBlocco(days.find(d=>d>=today())||days[0],9*60,10*60);
+  $('#aAuto').onclick=ripianifica;
+  const b=$('#agb');if(b&&!u.agScrolled){b.scrollTop=(orario().ini-60-ag.h0*60)/60*H;u.agScrolled=1}else if(b&&u.agTop!=null)b.scrollTop=u.agTop;
+  if(b)b.onscroll=()=>{u.agTop=b.scrollTop};
+  wireAgenda();
+};
+async function ripianifica(){const btn=$('#aAuto');if(btn){btn.disabled=true;btn.textContent='Pianifico…'}
+  const T=V('task'),I=V('incontri');const refsIn=S.ref&&S.ref!=='__nessuno__'?[S.ref]:[...new Set(T.filter(t=>t.stato!=='Completata').map(t=>t.referente).filter(Boolean))];
+  let n=0;for(const r of refsIn){const tt=T.filter(t=>t.referente===r);const P=autoPiano(r,tt,I.filter(m=>m.referente===r));
+    for(const t of tt){if(!(t.id in P))continue;const nb=P[t.id];if(JSON.stringify(nb)===JSON.stringify(blk(t)))continue;const o={...t,blocchi:nb};if(nb.length&&!o.pianoFine0)o.pianoFine0=nb[nb.length-1].d;if(await save('task',o))n++}}
+  toast(n?`Pianificate ${n} task`:'Il piano era già aggiornato');if(btn){btn.disabled=false;btn.textContent='Ripianifica'}render()}
+function wireAgenda(){
+  if(!$('#ag'))return;
+  const PX=44/60;let D=null;
+  const colAt=(x,y)=>{for(const c of document.querySelectorAll('#ag .dcol')){const r=c.getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top-2000&&y<=r.bottom+2000)return c}return null};
+  const minAt=(c,y)=>{const r=c.getBoundingClientRect();const m=7*60+(y-r.top)/PX;return Math.max(7*60,Math.min(20*60,Math.round(m/15)*15))};
+  const ghost=document.createElement('div');ghost.className='blk ghost';
+  const showGhost=(c,s,e,txt)=>{if(!c)return ghost.remove();c.appendChild(ghost);ghost.style.cssText=`top:${(s-420)*PX}px;height:${Math.max(16,(e-s)*PX-2)}px;left:2px;width:calc(100% - 4px)`;ghost.textContent=txt||`${mh(s)}–${mh(e)}`};
+  const down=e=>{if(e.button>0)return;const b=e.target.closest('.blk:not(.ghost)'),c=e.target.closest('.dcol'),u2=e.target.closest('[data-u]');
+    if(b){const it={k:b.dataset.k,id:b.dataset.id,bi:b.dataset.bi};const x=S.by[it.id];if(!x)return;
+      const s=it.k==='inc'?hm(x.ora):hm(blk(x)[+it.bi].s),en=it.k==='inc'?s+durInc(x):hm(blk(x)[+it.bi].e),d=it.k==='inc'?x.data:blk(x)[+it.bi].d;
+      D={mode:e.target.closest('.rsz')?'resize':'move',it,el:b,x0:e.clientX,y0:e.clientY,s,e:en,d,moved:false}}
+    else if(u2){const t=S.by[u2.dataset.u];D={mode:'place',t,el:u2,x0:e.clientX,y0:e.clientY,dur:Math.min(120,Math.max(30,Math.round(oreOf(t)*60/15)*15)),moved:false}}
+    else if(c){const m=minAt(c,e.clientY);D={mode:'create',c,a:m,b:m+15,x0:e.clientX,y0:e.clientY,moved:false}}
+    if(D){try{e.target.setPointerCapture(e.pointerId)}catch(x){}if(D.mode!=='create')e.preventDefault()}};
+  const move=e=>{if(!D)return;const dx=e.clientX-D.x0,dy=e.clientY-D.y0;if(!D.moved&&Math.hypot(dx,dy)<6)return;D.moved=true;
+    if(D.mode==='move'){const c=colAt(e.clientX,e.clientY);const dm=Math.round(dy/PX/15)*15;let s=D.s+dm;s=Math.max(420,Math.min(1200-(D.e-D.s),s));D.ns=s;D.ne=s+(D.e-D.s);D.nd=c?c.dataset.d:D.d;D.el.style.opacity=.35;showGhost(c,D.ns,D.ne)}
+    else if(D.mode==='resize'){const c=D.el.closest('.dcol');const ne=Math.max(D.s+15,Math.min(1200,D.e+Math.round(dy/PX/15)*15));D.ns=D.s;D.ne=ne;D.nd=D.d;showGhost(c,D.s,ne)}
+    else if(D.mode==='create'){const m=minAt(D.c,e.clientY);D.ca=Math.min(D.a,m);D.cb=Math.max(D.a+15,m);showGhost(D.c,D.ca,D.cb)}
+    else if(D.mode==='place'){const c=colAt(e.clientX,e.clientY);const ag2=$('#agb').getBoundingClientRect();const inside=c&&e.clientY>ag2.top&&e.clientY<ag2.bottom;
+      if(inside){const s=Math.min(1200-D.dur,minAt(c,e.clientY));D.c=c;D.ns=s;showGhost(c,s,s+D.dur,D.t.titolo)}else{D.c=null;ghost.remove()}}};
+  const up=async e=>{if(!D)return;const d0=D;D=null;ghost.remove();if(d0.el)d0.el.style.opacity='';
+    if(!d0.moved){if(d0.mode==='move'||d0.mode==='resize'){if(d0.it.k==='inc')location.hash='inc-'+d0.it.id;else editTask(S.by[d0.it.id])}
+      else if(d0.mode==='place')editTask(d0.t);else if(d0.mode==='create'){const s=d0.a;creaBlocco(d0.c.dataset.d,s,s+60)}return}
+    if(d0.mode==='create')return creaBlocco(d0.c.dataset.d,d0.ca,d0.cb);
+    if(d0.mode==='place'){if(!d0.c)return;const t=JSON.parse(JSON.stringify(d0.t));t.blocchi=[...blk(t),{d:d0.c.dataset.d,s:mh(d0.ns),e:mh(d0.ns+d0.dur)}];t.fisso=true;if(!t.pianoFine0)t.pianoFine0=d0.c.dataset.d;return save('task',t,'Task messa in calendario')}
+    const x=JSON.parse(JSON.stringify(S.by[d0.it.id]));
+    if(d0.it.k==='inc'){x.data=d0.nd;x.ora=mh(d0.ns);x.durata=d0.ne-d0.ns;return save('incontri',x,'Appuntamento spostato')}
+    x.blocchi=blk(x);x.blocchi[+d0.it.bi]={d:d0.nd,s:mh(d0.ns),e:mh(d0.ne)};x.blocchi.sort((a,b)=>(a.d+a.s)<(b.d+b.s)?-1:1);x.fisso=true;
+    if(d0.mode==='resize'){const tot=oreBlocchi(x);if(tot>oreOf(S.by[d0.it.id]))x.ore=Math.round(tot*4)/4}
+    return save('task',x,d0.mode==='resize'?'Durata aggiornata':'Blocco spostato')};
+  const root=document.querySelector('#main');root.onpointerdown=down;root.onpointermove=move;root.onpointerup=up;root.onpointercancel=()=>{if(D&&D.el)D.el.style.opacity='';D=null;ghost.remove()};
+}
+function creaBlocco(d,s,e){
+  const open=sortBy(V('task').filter(t=>t.stato!=='Completata'),t=>prioKey(t,today()));
+  openDlg(`<h2>Nuovo blocco · ${h(fdl(d))} ${h(mh(s))}–${h(mh(e))}</h2>
+  <div class="steps" id="cbK"><button type="button" data-k="t" class="on">Lavoro su una task</button><button type="button" data-k="n">Nuova task</button><button type="button" data-k="i">Appuntamento</button></div>
+  <form class="form" id="cbF" style="margin-top:12px">
+   <label>Giorno<input type="date" id="cbD" value="${h(d)}"></label><label>Dalle – alle<span class="bar" style="margin:0"><input type="time" id="cbS" value="${h(mh(s))}" step="900"><input type="time" id="cbE" value="${h(mh(e))}" step="900"></span></label>
+   <label class="w kt">Task<select id="cbT">${opts(open.map(t=>[t.id,t.titolo+(t.condominioId?' · '+condName(t.condominioId):'')+(t.scadenza?' · entro '+fd(t.scadenza):'')]))}</select></label>
+   <label class="w kn" hidden>Titolo<input id="cbN" placeholder="Es. Preparare offerta FC per Murcarolo 30"></label>
+   <label class="kn" hidden>Condominio<select id="cbC">${opts(condOpts(),'','— nessuno —')}</select></label><label class="kn" hidden>Urgenza<select id="cbU">${opts(URG,'Media')}</select></label>
+   <label class="kn" hidden>Scadenza<input type="date" id="cbSc" value="${h(addDays(d,7))}"></label><label class="kn" hidden>Tipologia<select id="cbP">${opts(TIPI_T,'Commerciale')}</select></label>
+   <label class="ki" hidden>Amministratore<select id="cbA">${opts(ammOpts(),'','— nessuno —')}</select></label><label class="ki" hidden>Tipo<select id="cbI">${opts(TIPI_INC,'Incontro')}</select></label>
+   <label class="w ki" hidden>Luogo / note<input id="cbL"></label></form>
+  <div class="acts"><button class="btn ghost" id="cx" type="button">Annulla</button><button class="btn" id="ok" type="button">Inserisci</button></div>`,R=>{
+    let k='t';const q=x=>R.querySelector(x);
+    R.querySelectorAll('#cbK button').forEach(b=>b.onclick=()=>{k=b.dataset.k;R.querySelectorAll('#cbK button').forEach(x=>x.classList.toggle('on',x===b));for(const z of ['t','n','i'])R.querySelectorAll('.k'+z).forEach(el=>el.hidden=z!==k)});
+    if(!open.length)q('#cbK [data-k=n]').click();
+    q('#cx').onclick=closeDlg;q('#cbF').addEventListener('submit',ev=>ev.preventDefault());
+    q('#ok').onclick=async()=>{const dd=q('#cbD').value,ss=q('#cbS').value,ee=q('#cbE').value;if(!dd||!ss||!ee||hm(ee)<=hm(ss)){toast('Controlla giorno e orari');return}
+      const b={d:dd,s:ss,e:ee};let ok=false;
+      if(k==='t'){const t=JSON.parse(JSON.stringify(S.by[q('#cbT').value]||{}));if(!t.id){toast('Scegli la task');return}t.blocchi=[...blk(t),b].sort((x,y)=>(x.d+x.s)<(y.d+y.s)?-1:1);t.fisso=true;if(!t.pianoFine0)t.pianoFine0=dd;ok=await save('task',t,'Blocco aggiunto')}
+      if(k==='n'){const tit=q('#cbN').value.trim();if(!tit){toast('Scrivi il titolo');return}const c=S.by[q('#cbC').value];
+        const t={id:nid('t'),titolo:tit,descrizione:'',tipologia:q('#cbP').value,stato:'Da fare',scadenza:q('#cbSc').value,referente:c?.referente&&S.vedeTutto?c.referente:myRef(),condominioId:c?.id||'',amministratoreId:c?.amministratoreId||'',origine:'Manuale',creata:today(),segmento:c?.segmento||'Acquisizione',aggiornamenti:[],urgenza:q('#cbU').value,ore:(hm(ee)-hm(ss))/60,blocchi:[b],fisso:true,pianoFine0:dd};
+        t.complessita=t.ore<=1?'Piccola':t.ore<=4?'Media':'Grande';ok=await save('task',t,'Task creata')}
+      if(k==='i'){const m={id:nid('i'),data:dd,ora:ss,durata:hm(ee)-hm(ss),tipo:q('#cbI').value,stato:dd>=today()?'Pianificato':'Svolto',amministratoreId:q('#cbA').value,partner:'',referente:myRef(),luogo:q('#cbL').value.trim(),partecipanti:'',temi:'',punti:[],resoconto:''};ok=await save('incontri',m,'Appuntamento inserito')}
+      if(ok)closeDlg()};
+  });
+}
 
 function efficaciaHTML(){
   const td=today(),da=addDays(monday(td),-7*7);const T=V('task');
   const C=T.filter(t=>t.stato==='Completata'&&t.completata&&t.completata>=da);
   const conSc=C.filter(t=>t.scadenza),inSc=conSc.filter(t=>t.completata<=t.scadenza);
-  const conPi=C.filter(t=>t.pianoFine),inPi=conPi.filter(t=>t.completata<=t.pianoFine);
+  const conPi=C.filter(t=>t.pianoFine0||t.pianoFine),inPi=conPi.filter(t=>t.completata<=(t.pianoFine0||t.pianoFine));
   const rit=conSc.filter(t=>t.completata>t.scadenza).map(t=>workDaysBetween(addDays(t.scadenza,1),t.completata));
   const refsIn=S.ref&&S.ref!=='__nessuno__'?[S.ref]:[...new Set(T.map(t=>t.referente).filter(Boolean))];
   const capSett=refsIn.reduce((s,r)=>s+capOf(r)*5,0)||20;
@@ -876,7 +995,7 @@ function efficaciaHTML(){
   ${C.length?'':'<p class="note">Le misure partono da qui in avanti: le task importate dall\'Excel non hanno la data di completamento. Ogni task che spunti come completata entra nel conteggio.</p>'}
   <div class="grid g4"><div class="card kpi"><div class="l">Completate</div><div class="v">${C.length}</div><div class="l">${h(oreTot.toFixed(0))} ore di lavoro stimate</div></div>
   <div class="card kpi"><div class="l">Entro la scadenza</div><div class="v">${pct(inSc.length,conSc.length)}</div><div class="l">${inSc.length} su ${conSc.length} con scadenza${rit.length?` · ritardo medio ${h((rit.reduce((a,b)=>a+b,0)/rit.length).toFixed(1))} gg lav.`:''}</div></div>
-  <div class="card kpi"><div class="l">Entro il piano</div><div class="v">${pct(inPi.length,conPi.length)}</div><div class="l">${conPi.length?`${inPi.length} su ${conPi.length} pianificate`:'usa "Fissa il piano" per misurarlo'}</div></div>
+  <div class="card kpi"><div class="l">Entro il piano</div><div class="v">${pct(inPi.length,conPi.length)}</div><div class="l">${conPi.length?`${inPi.length} su ${conPi.length} pianificate`:'si misura sulle task messe in calendario'}</div></div>
   <div class="card kpi"><div class="l">Carico smaltito</div><div class="v">${pct(oreTot,capTot)}</div><div class="l">ore completate su ore disponibili (${h(capSett)} h/sett.)</div></div></div>
   <div class="wk" style="margin-top:14px">${sett.map(s=>`<div class="wkc" title="Settimana dal ${h(fd(s.a))}: ${s.n} task, ${s.ore.toFixed(1)} h"><div class="wkb"><div class="wkcap" style="bottom:${capSett/maxO*100}%"></div><div class="wkv" style="height:${s.ore/maxO*100}%"></div></div><div class="note">${h(fd(s.a).slice(0,5))}</div><div class="wkn">${s.n}</div></div>`).join('')}</div>
   <p class="note">Barre: ore di lavoro completate per settimana (dalle stime delle task); linea: ore disponibili. Numero sotto: task completate.</p>`;
@@ -899,7 +1018,7 @@ views.calendario=()=>{
   const u=S.ui,now=new Date();if(u.calY==null){u.calY=now.getFullYear();u.calM=now.getMonth()}
   const first=new Date(u.calY,u.calM,1),start=monday(iso(first)),td=today();
   const I=V('incontri').filter(m=>m.stato!=='Annullato'),T=V('task').filter(t=>t.scadenza&&t.stato!=='Completata');
-  const PL={};for(const p of pianoVista()){for(const [d,o] of Object.entries(p.carico))(PL[d]=PL[d]||{ore:0,t:[]}).ore+=o;for(const r of p.righe){let d=r.start;while(d<=r.end){if(isWork(d))(PL[d]=PL[d]||{ore:0,t:[]}).t.push(r.t);d=addDays(d,1)}}}
+  const PL={};for(const t of V('task'))if(t.stato!=='Completata')for(const b of blk(t)){const x=(PL[b.d]=PL[b.d]||{ore:0,t:[]});x.ore+=(hm(b.e)-hm(b.s))/60;if(!x.t.includes(t))x.t.push(t)}
   S._PL=PL;
   let cells='';for(let i=0;i<42;i++){const d=addDays(start,i);const inM=+d.slice(5,7)-1===u.calM;
     const ii=sortBy(I.filter(m=>m.data===d),m=>m.ora||'');const tt=T.filter(t=>t.scadenza===d);
@@ -914,7 +1033,7 @@ views.calendario=()=>{
   <p class="note">La sincronizzazione con Google Calendar arriverà con il collegamento all'account Google.</p>`;
 };
 views.calendario.after=()=>{const u=S.ui;$('#cNew').onclick=()=>editIncontro();
-  document.querySelectorAll('[data-pday]').forEach(b=>b.onclick=()=>{const d=b.dataset.pday,x=S._PL[d];openDlg(`<h2>Lavoro pianificato · ${h(fdl(d))}</h2><p class="note">${h(x.ore.toFixed(1))} ore di task secondo la pianificazione.</p>${[...new Set(x.t)].map(taskCard).join('')}<div class="acts"><a class="btn ghost" href="#gantt" id="toG">Apri la pianificazione</a><button class="btn ghost" id="cx">Chiudi</button></div>`,r=>{r.querySelector('#cx').onclick=closeDlg;r.querySelector('#toG').onclick=()=>closeDlg();r.querySelectorAll('[data-task]').forEach(el=>el.onclick=()=>{closeDlg();editTask(S.by[el.dataset.task])})})});
+  document.querySelectorAll('[data-pday]').forEach(b=>b.onclick=()=>{const d=b.dataset.pday,x=S._PL[d];openDlg(`<h2>Lavoro pianificato · ${h(fdl(d))}</h2><p class="note">${h(x.ore.toFixed(1))} ore di task in calendario.</p>${[...new Set(x.t)].map(taskCard).join('')}<div class="acts"><a class="btn ghost" href="#gantt" id="toG">Apri la settimana</a><button class="btn ghost" id="cx">Chiudi</button></div>`,r=>{r.querySelector('#cx').onclick=closeDlg;r.querySelector('#toG').onclick=()=>closeDlg();r.querySelectorAll('[data-task]').forEach(el=>el.onclick=()=>{closeDlg();editTask(S.by[el.dataset.task])})})});
   $('#cPrev').onclick=()=>{u.calM--;if(u.calM<0){u.calM=11;u.calY--}render()};$('#cNext').onclick=()=>{u.calM++;if(u.calM>11){u.calM=0;u.calY++}render()};$('#cToday').onclick=()=>{u.calY=null;render()};
   document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const d=b.dataset.day;const L=V('task').filter(t=>t.scadenza===d&&t.stato!=='Completata');openDlg(`<h2>Scadenze del ${h(fdl(d))}</h2>${L.map(taskCard).join('')}<div class="acts"><button class="btn ghost" id="cx">Chiudi</button></div>`,r=>{r.querySelector('#cx').onclick=closeDlg;r.querySelectorAll('[data-task]').forEach(x=>x.onclick=()=>{closeDlg();editTask(S.by[x.dataset.task])})})})};
 
@@ -1081,8 +1200,8 @@ views.impostazioni=()=>{
   ${g?`<form class="quick" id="addM" style="margin-top:10px"><input id="mN" placeholder="Nome (es. Bonalumi)" aria-label="Nome"><input id="mE" type="email" placeholder="email@tekne.it" aria-label="Email"><select id="mR" aria-label="Ruolo">${opts(['Referente','Responsabile','Gestore'],'Referente')}</select><button class="btn" type="submit">Aggiungi</button></form>
   <p class="note">I referenti già presenti nelle schede importate dall'Excel: ${h([...new Set(S.d.condomini.map(c=>c.referente).filter(Boolean))].join(', ')||'—')}. Usa lo stesso nome per collegarli.</p>`:''}
   <h2>La mia password</h2><form class="bar" id="pw"><input type="password" id="pw1" placeholder="Nuova password (min. 8 caratteri)" autocomplete="new-password"><button class="btn ghost" type="submit">Cambia password</button></form>
-  <h2>Ore disponibili per le task</h2><p class="note" style="margin-top:-4px">Ore al giorno (lun-ven) che ogni referente dedica alle task, al netto di incontri e sopralluoghi. Servono alla pianificazione.</p>
-  <div class="bar" id="capBox">${[...new Set([...refs(),...S.d.task.map(t=>t.referente).filter(Boolean)])].map(r=>`<label class="note">${h(r)}<input type="number" min="0.5" max="12" step="0.5" data-cap="${h(r)}" value="${h(capOf(r))}" style="width:90px" ${S.vedeTutto?'':'disabled'}></label>`).join('')}${S.vedeTutto?'<button class="btn ghost" id="capSave" type="button">Salva</button>':''}</div>
+  <h2>Orario di lavoro e ore per le task</h2><p class="note" style="margin-top:-4px">Ore al giorno (lun-ven) che ogni referente dedica alle task e orario di lavoro: "Ripianifica" colloca i blocchi solo in questi orari, attorno agli appuntamenti.</p>
+  <div class="bar" id="capBox">${[...new Set([...refs(),...S.d.task.map(t=>t.referente).filter(Boolean)])].map(r=>`<label class="note">${h(r)}<input type="number" min="0.5" max="12" step="0.5" data-cap="${h(r)}" value="${h(capOf(r))}" style="width:90px" ${S.vedeTutto?'':'disabled'}></label>`).join('')}</div><div class="bar">${(()=>{const O=orario();return [['oIni','Inizio',O.ini],['oPa','Pausa dalle',O.pa],['oPb','alle',O.pb],['oFin','Fine',O.fin]].map(([id,l,v])=>`<label class="note">${l}<input type="time" id="${id}" value="${mh(v)}" step="900" ${S.vedeTutto?'':'disabled'}></label>`).join('')})()}${S.vedeTutto?'<button class="btn ghost" id="capSave" type="button">Salva</button>':''}</div>
   <h2>Dettatura</h2><p class="note">${SR?'Il riconoscimento vocale è disponibile in questo browser.':'Questo browser non offre il riconoscimento vocale: usa Chrome, Edge o Safari, oppure il microfono della tastiera del telefono.'} La voce viene trascritta dal browser stesso (in Chrome tramite i server di Google), senza costi.</p>
   <h2>Collegamenti</h2><div class="grid g2"><div class="card"><h3>Gmail</h3><p class="note">Prossimo passo: dalle email degli amministratori (riconosciuti dal dominio) nasceranno task e promemoria. Nel frattempo usa "Da un'email" nella sezione Task.</p></div>
   <div class="card"><h3>Google Calendar</h3><p class="note">Prossimo passo: gli appuntamenti creati qui finiranno nel calendario Google.</p></div></div>
@@ -1091,7 +1210,7 @@ views.impostazioni=()=>{
 };
 views.impostazioni.after=()=>{
   wireImport();
-  const cs=$('#capSave');if(cs)cs.onclick=async()=>{const c=JSON.parse(JSON.stringify((S.cfg&&S.cfg.pianificazione)||{predefinite:4,oreGiorno:{}}));c.oreGiorno=c.oreGiorno||{};document.querySelectorAll('[data-cap]').forEach(i=>{const v=+i.value;if(v>0)c.oreGiorno[i.dataset.cap]=v});await save('config',{...c,id:'pianificazione'},'Ore disponibili salvate')};
+  const cs=$('#capSave');if(cs)cs.onclick=async()=>{const c=JSON.parse(JSON.stringify((S.cfg&&S.cfg.pianificazione)||{predefinite:4,oreGiorno:{}}));c.oreGiorno=c.oreGiorno||{};document.querySelectorAll('[data-cap]').forEach(i=>{const v=+i.value;if(v>0)c.oreGiorno[i.dataset.cap]=v});c.orario={inizio:$('#oIni').value||'09:00',pausaDa:$('#oPa').value||'13:00',pausaA:$('#oPb').value||'14:00',fine:$('#oFin').value||'18:00'};await save('config',{...c,id:'pianificazione'},'Ore disponibili salvate')};
   const upd=async(m,patch)=>{const {error}=await sb.from('membri').update(patch).eq('email',m.email);if(error)toast('Modifica non riuscita: '+error.message);else{toast('Team aggiornato');loadTeam().then(render)}};
   document.querySelectorAll('[data-role]').forEach(s=>s.onchange=()=>upd(S.team.membri[+s.dataset.role],{ruolo:s.value}));
   document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{const m=S.team.membri[+b.dataset.rm];if(!b.dataset.c){b.dataset.c=1;b.textContent='Conferma';return}
@@ -1148,6 +1267,7 @@ function route(){const r=(location.hash||'#home').slice(1);const m=r.match(/^(co
 let lastRoute='';
 function render(){
   if(!S.session)return;
+  const mm=$('#main');mm.onpointerdown=mm.onpointermove=mm.onpointerup=mm.onpointercancel=null;
   const r=route(),main=$('#main'),key=r.v+(r.id||'');
   const navKey={cond:'clienti',amm:'amministratori',inc:'calendario'}[r.v]||r.v;
   document.querySelectorAll('nav.side a').forEach(a=>a.classList.toggle('on',a.dataset.r===navKey));

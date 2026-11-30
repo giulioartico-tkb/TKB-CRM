@@ -95,11 +95,14 @@ Su telefono puoi aggiungere l'app alla schermata Home ("Aggiungi a schermata Hom
 ## Urgenza, complessità e pianificazione
 Ogni task ha un'**urgenza** (Alta, Media, Bassa) e una **complessità** (Piccola ~1 h, Media ~3 h, Grande ~1 giorno) oppure le ore stimate. Il CRM le propone da solo leggendo il testo ("urgente", "guasto", "offerta RQ"…), e si possono cambiare nella task o durante la registrazione a voce.
 
-La sezione **Pianificazione** distribuisce le task aperte sui giorni lavorativi di ogni referente, in base alle ore disponibili al giorno (Team e impostazioni → Ore disponibili). Ordine: prima le task già scadute, poi per scadenza; l'urgenza alta conta come se la scadenza fosse 2 giorni prima, quella bassa 3 giorni dopo.
-- Il **diagramma di Gantt** mostra quando verrà fatta ogni task, la scadenza (rombo) e in rosso quelle che finirebbero in ritardo.
-- **Fissa il piano** salva le date pianificate, così in seguito si può confrontare il previsto con il fatto.
-- **Efficacia del lavoro**: task completate, percentuale entro la scadenza ed entro il piano, ritardo medio, ore smaltite rispetto a quelle disponibili, andamento per settimana.
-- Nel **Calendario** ogni giorno mostra le ore di task pianificate.
+La sezione **Pianificazione** è una settimana a orari, come Google Calendar:
+- ogni task occupa uno o più **blocchi di ore** nei giorni in cui verrà fatta; gli appuntamenti compaiono con il bordo blu;
+- **trascina** un blocco per spostarlo, **tira il bordo in basso** per allungarlo, **cliccalo** per aprire la task;
+- **trascina su uno spazio vuoto** (o premi "Nuovo blocco") per creare un blocco: lavoro su una task esistente, nuova task o appuntamento;
+- le task senza orario sono nella colonna **Da collocare**: trascinale nel calendario oppure premi **Ripianifica**, che le colloca da solo negli spazi liberi dell'orario di lavoro, attorno agli appuntamenti e nel limite di ore giornaliere per le task (Team e impostazioni). Prima le task scadute, poi per scadenza; l'urgenza alta conta come se la scadenza fosse 2 giorni prima, quella bassa 3 giorni dopo. Le task spostate a mano restano dove le hai messe;
+- in rosso le task il cui ultimo blocco cade dopo la scadenza;
+- **Efficacia del lavoro**: task completate, percentuale entro la scadenza e entro il primo piano, ritardo medio, ore smaltite rispetto a quelle disponibili.
+Nel **Calendario** mensile ogni giorno mostra le ore di task in programma.
 
 ## Da sapere sul piano gratuito
 - **Supabase** mette in pausa un progetto Free se resta inutilizzato per una settimana. Con un uso quotidiano non succede; se capita, i dati restano e lo riattivi dal pannello con *Resume project*.
