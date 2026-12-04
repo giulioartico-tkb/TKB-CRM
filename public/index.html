@@ -1276,12 +1276,16 @@ const MAP_COL={Cliente:'#17af66','In assemblea':'#30b0c7',Offerta:'#ff9f0a',Sopr
 const isConc=p=>/concorrent|esco/i.test(p.tipo||'');
 function geoKey(o){const a=(o.indirizzo||'').trim();return a?a.toLowerCase()+'|'+((o.citta||'').trim()||CITTA_DEF).toLowerCase():''}
 function geoOf(o){return o&&o.geo&&!o.geo.none&&o.geo.lat!=null?o.geo:null}
-function needsGeo(o){const k=geoKey(o);return !!k&&(!o.geo||o.geo.q!==k)}
+const GEO_V=2;
+function needsGeo(o){const k=geoKey(o);return !!k&&(!o.geo||o.geo.q!==k||(o.geo.none&&o.geo.v!==GEO_V))}
 async function geocode(addr,citta,strict){
   addr=(addr||'').trim();citta=(citta||'').trim()||CITTA_DEF;if(!addr)return null;
   const m=addr.match(/^(.*?)[\s,]+(\d+)\s*[a-z]?\b/i),name=m?m[1].replace(/^(via|v\.|corso|c\.so|piazza|p\.zza|salita|vico|largo|viale)\s+/i,'').trim():addr,num=m?m[2]:'';
   const pre=(addr.match(/^(via|corso|piazza|salita|vico|largo|viale|passo|strada|scalinata|mura)\b/i)||[])[0];
   const tries=[{street:(num?num+' ':'')+(pre?pre+' ':'')+name,city:citta},{q:`${addr}, ${citta}`}];
+  if(!pre&&num)for(const px of ['via','piazza','corso'])tries.push({street:`${num} ${px} ${name}`,city:citta});
+  tries.push({street:(pre?pre+' ':'')+name,city:citta,limit:'10'});
+  if(!pre)tries.push({street:'via '+name,city:citta,limit:'10'});
   if(!strict)tries.push({q:addr});
   for(const p of tries){const u=new URLSearchParams({format:'jsonv2',limit:'5',countrycodes:'it',addressdetails:'1','accept-language':'it',...p});
     let r=[];try{const x=await fetch('https://nominatim.openstreetmap.org/search?'+u);if(x.ok)r=await x.json()}catch(e){}
@@ -1289,7 +1293,7 @@ async function geocode(addr,citta,strict){
     const inC=r.filter(x=>{const a=x.address||{};return [a.city,a.town,a.village,a.municipality].some(v=>v&&v.toLowerCase()===citta.toLowerCase())});
     const best=inC[0]||(p.q===addr?r[0]:null);
     if(best){const a=best.address||{};return {lat:+(+best.lat).toFixed(6),lng:+(+best.lon).toFixed(6),label:[a.road,a.house_number].filter(Boolean).join(' ')+(a.suburb||a.city_district?' · '+(a.suburb||a.city_district):'')+(a.city&&a.city.toLowerCase()!==CITTA_DEF.toLowerCase()?' · '+a.city:''),prec:a.house_number?'civico':a.road?'via':'zona',src:'auto'}}}
-  return {none:true}}
+  return {none:true,v:GEO_V}}
 const GEOQ=[];let geoBusy=false;
 function queueGeo(coll,id){if(!GEOQ.some(x=>x[1]===id))GEOQ.push([coll,id]);if(!geoBusy)runGeo()}
 async function runGeo(){geoBusy=true;S._geo=S._geo||{done:0,tot:0};S._geo.tot=Math.max(S._geo.tot,S._geo.done+GEOQ.length);
