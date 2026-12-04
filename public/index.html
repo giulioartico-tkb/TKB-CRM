@@ -527,6 +527,32 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
 .nr .lb{flex:1}
 body.placing .leaflet-container{cursor:crosshair}
 @media (max-width:900px){.mapwrap{grid-template-columns:1fr}.mapslot{height:52vh;min-height:320px;border-radius:16px}.mapchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:10px -16px 0;padding:0 16px 4px}.mapchips::-webkit-scrollbar{display:none}.mchip{flex:none}}
+
+/* registrazione con AI */
+.aisec{margin:16px 0 0;padding-top:14px;border-top:.5px solid var(--line)}
+.aisec h3{margin:0 0 8px;font-size:16px}
+.aisec label.note,.aicond label.note{display:flex;flex-direction:column;gap:4px;align-items:stretch}
+.aisec .f3{margin-bottom:8px}
+.aicond{background:var(--fill);border-radius:14px;padding:12px;margin-bottom:10px}
+.aich{display:flex;gap:8px;align-items:center;margin-bottom:8px}.aich select{flex:1;font-weight:600}
+.aicond details{margin-top:6px}.aicond summary{cursor:pointer;color:var(--brand);font-size:14px;font-weight:500;padding:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chip.tog{border:0;cursor:pointer;min-height:32px;padding:4px 12px;font:inherit;font-size:13px;font-weight:600;border-radius:999px;background:var(--glassBg,var(--bg));color:var(--muted);box-shadow:0 0 0 .5px var(--line)}
+.chip.tog.on{background:var(--brand);color:#fff;box-shadow:none}
+.aitasks{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.aitask{display:flex;gap:10px;align-items:flex-start;background:var(--fill);border-radius:12px;padding:10px}
+.aitask>input[type=checkbox]{width:22px;height:22px;min-height:auto;margin-top:8px;accent-color:var(--brand);flex:none}
+.aitask.off .aitb{opacity:.45}
+.aitb{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}.aitb .tt{font-weight:600}
+.aitm{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
+.aitm select,.aitm input{font-size:14px;min-height:36px;padding:4px 8px}
+.banner.warn{background:light-dark(#fff4e5,rgba(255,159,10,.15));border:0;border-radius:12px;padding:10px 14px;margin:8px 0}.banner.warn ul{margin:4px 0 0;padding-left:18px}
+.aiwait{display:flex;align-items:center;gap:8px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.5);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.aiuse{text-align:right;font-size:12px;margin-top:6px}
+.aitxt{margin-top:12px}.aitxt summary{cursor:pointer;color:var(--muted);font-size:14px}
+@media (max-width:600px){.aitm{grid-template-columns:1fr 1fr}.aisec .f3 label[style*="span 2"]{grid-column:1/-1!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -762,7 +788,7 @@ function tipoTask(t){return GEST.test(t)?'Gestione':'Commerciale'}
 function spezzaTask(t){return sigle(t).split(/(?:[.;\n]+|\s+(?:e poi|poi|inoltre|e anche|e infine|infine)\s+)/i).map(s=>s.trim()).filter(s=>s.length>3)}
 
 // ---------- registra incontro: procedura guidata a voce ----------
-function recordDlg(inc){
+function wizardDlg(inc){
   const W={step:0,data:inc?.data||today(),tipo:inc?.tipo||'Incontro',referente:inc?.referente||myRef(),luogo:inc?.luogo||'',ammId:inc?.amministratoreId||'',ammNuovo:'',
     conds:(inc?.punti||[]).map(p=>({id:p.condominioId,nome:condName(p.condominioId),note:'',servizi:[],imp:null,fase:''})),ci:0,tasks:[],next:null,note:'',temi:inc?.temi||''};
   if(inc)W.inc=inc;
@@ -919,6 +945,151 @@ function recordDlg(inc){
       toast(`Salvato: ${punti.length} condomini, ${nT} task`);closeDlg();location.hash='inc-'+m.id}
     catch(e){btn.disabled=false;btn.textContent='Salva tutto';toast('Salvataggio non riuscito')}}
 }
+
+// ---------- registrazione incontro con AI: racconto unico → scheda modificabile → salvataggio ----------
+const SERV=['FC','SE','RQ','PdC','C+M+III','L'];
+const AI_DRAFT='tkb-ai-bozza';
+const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lsSet=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
+function aiModello(){return (S.cfg&&S.cfg.ai&&S.cfg.ai.modello)||'veloce'}
+function aiCtx(){return {amministratori:V('amministratori').map(a=>({id:a.id,nome:ammName(a.id)})),condomini:V('condomini').map(c=>({id:c.id,nome:c.nome,indirizzo:c.indirizzo&&c.indirizzo!==c.nome?c.indirizzo:'',amm:c.amministratoreId||'',fase:c.stato})),partner:V('partner').map(p=>({nome:p.nome,tipo:p.tipo}))}}
+async function aiCall(body){
+  if(!sb||!sb.functions)throw {codice:'offline',messaggio:'Database non configurato'};
+  const {data,error}=await sb.functions.invoke('incontro-ai',{body});
+  if(error){let j=null;try{j=error.context&&await error.context.json()}catch(e){}
+    const st=error.context&&error.context.status;
+    throw {codice:j&&j.errore||(st===404?'non_installata':'rete'),messaggio:j&&j.messaggio||(st===404?'La funzione AI non è ancora installata in Supabase.':error.message||'Collegamento non riuscito')}}
+  return data}
+const isoOk=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')&&!isNaN(new Date(s+'T12:00:00'));
+function addWork(d,n){let x=d;for(let i=0;i<n;i++)x=nextWork(x);return x}
+function aiNorm(s,inc,testo){
+  const R={testo,data:isoOk(s.data)?s.data:(inc?.data||today()),ora:/^\d{1,2}:\d{2}$/.test(s.ora||'')?s.ora.padStart(5,'0'):(inc?.ora||''),tipo:TIPI_INC.includes(s.tipo)?s.tipo:(inc?.tipo||'Incontro'),
+    luogo:s.luogo||inc?.luogo||'',referente:inc?.referente||myRef(),partner:s.partner||'',
+    interlocutori:(s.interlocutori||[]).map(p=>[p.nome,p.ruolo].filter(Boolean).join(' – ')).filter(Boolean).join(', '),
+    temi:(s.temi||[]).map(x=>'• '+x).join('\n'),resoconto:s.resoconto||'',dubbi:(s.dubbi||[]).filter(Boolean),conds:[],tasks:[],next:null};
+  const a=s.amministratore;R.ammId=a&&a.id&&S.by[a.id]&&S.d.amministratori.includes(S.by[a.id])?a.id:'';
+  if(!R.ammId&&a&&a.nome){const m=matchAmm(a.nome,1)[0];if(m)R.ammId=m.id}
+  if(!R.ammId&&inc?.amministratoreId)R.ammId=inc.amministratoreId;
+  R.ammNuovo=!R.ammId&&a&&a.nome?a.nome:'';
+  const pool=V('condomini');
+  for(const c of (s.condomini||[])){let id=c.id&&S.by[c.id]&&S.d.condomini.includes(S.by[c.id])?c.id:'';
+    if(!id&&c.nome){const own=pool.filter(x=>R.ammId&&x.amministratoreId===R.ammId);const m=matchCond(c.nome,own)[0]||matchCond(c.nome,pool)[0];if(m)id=m.id}
+    if(id&&R.conds.some(x=>x.id===id))continue;
+    const im=c.impianto&&Object.values(c.impianto).some(v=>v)?{tipo:c.impianto.tipo||'',combustibile:c.impianto.combustibile||'',potenza:c.impianto.potenza||null,manutentore:c.impianto.manutentore||'',contrattoEsistente:c.impianto.contrattoEsistente||'',scadenzaContratto:isoOk(c.impianto.scadenzaContratto)?c.impianto.scadenzaContratto:'',note:c.impianto.note||''}:null;
+    R.conds.push({id,nome:id?condName(id):(c.nome||''),indirizzo:c.indirizzo||'',citta:c.citta||'',note:c.note||'',fase:PIPE.includes(c.fase)?c.fase:'',servizi:(c.servizi||[]).filter(x=>SERV.includes(x)),imp:im,aiNome:c.nome||'',aiId:c.id||''})}
+  for(const p of (inc?.punti||[]))if(!R.conds.some(x=>x.id===p.condominioId))R.conds.push({id:p.condominioId,nome:condName(p.condominioId),indirizzo:'',citta:'',note:'',fase:'',servizi:[],imp:null});
+  const condRef=v=>{if(!v)return '';if(S.by[v]&&S.d.condomini.includes(S.by[v]))return v;const i=R.conds.findIndex(c=>c.aiId===v||nrm(c.aiNome)===nrm(v)||nrm(c.nome)===nrm(v));if(i>=0)return R.conds[i].id||'n'+i;const m=matchCond(v,pool)[0];return m?m.id:''};
+  for(const k of (s.task||[])){if(!k.titolo)continue;const t={on:true,titolo:k.titolo,descrizione:k.descrizione||'',cond:condRef(k.condominio),scadenza:isoOk(k.scadenza)&&k.scadenza>=R.data?k.scadenza:addWork(today(),k.urgenza==='Alta'?2:7),urgenza:['Alta','Media','Bassa'].includes(k.urgenza)?k.urgenza:'Media',complessita:['Piccola','Media','Grande'].includes(k.complessita)?k.complessita:'Piccola',tipologia:k.tipologia==='Gestione'?'Gestione':'Commerciale'};
+    if(!t.cond&&R.conds.length===1)t.cond=R.conds[0].id||'n0';R.tasks.push(t)}
+  const n=s.prossimo_appuntamento;if(n&&isoOk(n.data))R.next={on:true,data:n.data,ora:/^\d{1,2}:\d{2}$/.test(n.ora||'')?n.ora.padStart(5,'0'):'',nota:n.nota||''};
+  return R}
+function aiRecordDlg(inc){
+  let R=null,phase='racconta',busy=false,usage=null;
+  const draftKey=AI_DRAFT+(inc?'-'+inc.id:'');
+  const B=()=>$('#aiw');
+  function paint(){Voice.stop();const el=B();if(!el)return;if(phase==='racconta')paintRacconta(el);else paintScheda(el)}
+  function paintRacconta(el){const txt=R?R.testo:lsGet(draftKey);
+    el.innerHTML=`<h2>Registra incontro</h2>
+    ${inc?`<p class="note" style="margin-top:-6px">${h(inc.tipo)} del ${h(fd(inc.data))}${inc.amministratoreId?' con '+h(ammName(inc.amministratoreId)):''}</p>`:''}
+    <p class="note">Racconta tutto in una volta, come lo diresti a un collega: chi hai incontrato e dove, di quali condomini avete parlato, impianti e contratti, opportunità, cosa c'è da fare e per quando, quando vi rivedete.</p>
+    <div class="micwrap">${micBtn('aMic','Tocca e racconta')}</div>
+    <textarea id="aTxt" rows="10" placeholder="Es. Oggi in studio da Capurro con la signora Rossi. Firenze 17: centrale a metano da 350 kW, manutentore DOMA, contratto IREN che scade a giugno; interessati a FC e riqualifica, vanno in assemblea a febbraio. Devo mandare l'offerta FC entro venerdì e sentire DOMA per il libretto. Ci rivediamo il 15 gennaio alle 10.">${h(txt)}</textarea>
+    <p class="note" style="margin:6px 0 0">Puoi anche scrivere o usare il microfono della tastiera. Il testo viene elaborato da Claude (Anthropic) e puoi correggere tutto prima di salvare.</p>
+    <div class="acts"><button class="btn ghost l" type="button" id="aWiz">Passo passo, senza AI</button><button class="btn ghost" type="button" id="aX">Annulla</button><button class="btn" type="button" id="aGo">Elabora</button></div>`;
+    const ta=el.querySelector('#aTxt');ta.oninput=()=>lsSet(draftKey,ta.value);
+    micToField(el,'aMic','#aTxt');
+    el.querySelector('#aX').onclick=closeDlg;
+    el.querySelector('#aWiz').onclick=()=>{closeDlg();setTimeout(()=>wizardDlg(inc),50)};
+    el.querySelector('#aGo').onclick=elabora}
+  async function elabora(){if(busy)return;const el=B(),ta=el.querySelector('#aTxt'),testo=ta.value.trim();if(testo.length<15){toast('Racconta qualcosa di più');ta.focus();return}
+    Voice.stop();busy=true;const go=el.querySelector('#aGo');go.disabled=true;go.innerHTML='<span class="spin"></span> Elaboro…';
+    const msg=document.createElement('p');msg.className='note aiwait';msg.textContent='Claude sta leggendo il racconto e compilando la scheda (di solito 5–20 secondi)…';el.querySelector('.acts').before(msg);
+    try{const r=await aiCall({testo,oggi:today(),contesto:aiCtx(),modello:aiModello(),pianificato:inc?{data:inc.data,ora:inc.ora,tipo:inc.tipo,amministratore:ammName(inc.amministratoreId),condomini:(inc.punti||[]).map(p=>condName(p.condominioId))}:null});
+      if(!r||!r.scheda)throw {messaggio:'Risposta vuota'};
+      R=aiNorm(r.scheda,inc,testo);usage=r.uso||null;R.modello=r.modello;phase='scheda';busy=false;paint();B()&&B().closest('dialog').scrollTo(0,0)}
+    catch(e){busy=false;go.disabled=false;go.textContent='Elabora';msg.remove();
+      const box=document.createElement('div');box.className='banner warn aierr';
+      box.innerHTML=e.codice==='chiave_mancante'||e.codice==='non_installata'?`<b>La registrazione con AI non è ancora attiva.</b> ${h(e.messaggio)} Il racconto è salvato in bozza: puoi usare "Passo passo, senza AI" oppure riprovare quando è attiva (Impostazioni → Registrazione con AI).`:`<b>Elaborazione non riuscita.</b> ${h(e.messaggio||'Errore')}. Il racconto è salvato in bozza: riprova tra poco oppure usa "Passo passo, senza AI".`;
+      el.querySelectorAll('.aierr').forEach(x=>x.remove());el.querySelector('.acts').before(box)}}
+  // ---- scheda riepilogativa ----
+  const set=(path,v)=>{const k=path.split('.');let o=R;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=v};
+  function condSel(c,i){const pool=sortBy(V('condomini'),x=>x.nome);const own=R.ammId?pool.filter(x=>x.amministratoreId===R.ammId):[];const rest=pool.filter(x=>!own.includes(x));
+    return `<select data-cs="${i}" aria-label="Condominio"><option value="__new" ${c.id?'':'selected'}>➕ Nuovo condominio${!c.id&&c.nome?': '+h(c.nome):''}</option>${own.length?`<optgroup label="Di ${h(ammShort(R.ammId))}">${own.map(x=>`<option value="${h(x.id)}" ${x.id===c.id?'selected':''}>${h(x.nome)}</option>`).join('')}</optgroup>`:''}<optgroup label="${own.length?'Altri condomini':'Condomini'}">${rest.map(x=>`<option value="${h(x.id)}" ${x.id===c.id?'selected':''}>${h(x.nome)}</option>`).join('')}</optgroup></select>`}
+  function taskCondOpts(sel){const o=[['','— generale —'],...R.conds.map((c,i)=>[c.id||'n'+i,(c.nome||'Nuovo condominio')+(c.id?'':' (nuovo)')])];const extra=sel&&!o.some(x=>x[0]===sel)&&S.by[sel]?[[sel,condName(sel)]]:[];return [...o,...extra].map(([v,l])=>`<option value="${h(v)}" ${v===sel?'selected':''}>${h(l)}</option>`).join('')}
+  function paintScheda(el){const nT=R.tasks.filter(t=>t.on).length,nNuovi=R.conds.filter(c=>!c.id).length,nOpp=R.conds.reduce((s,c)=>s+c.servizi.length,0);
+    el.innerHTML=`<h2>Scheda dell'incontro</h2>
+    <div class="sum"><span><b>${R.conds.length}</b> condomini${nNuovi?' ('+nNuovi+' nuovi)':''}</span><span><b>${nT}</b> task</span><span><b>${nOpp}</b> opportunità</span>${R.next&&R.next.on?`<span>Prossimo: <b>${h(fd(R.next.data))}</b></span>`:''}</div>
+    ${R.dubbi.length?`<div class="banner warn"><b>Da verificare</b><ul>${R.dubbi.map(d=>`<li>${h(d)}</li>`).join('')}</ul></div>`:''}
+    <section class="aisec"><h3>Incontro</h3><div class="f3">
+      <label class="note">Data<input type="date" data-b="data" value="${h(R.data)}"></label><label class="note">Ora<input type="time" data-b="ora" value="${h(R.ora)}"></label>
+      <label class="note">Tipo<select data-b="tipo">${opts(TIPI_INC,R.tipo)}</select></label>
+      <label class="note">Referente<select data-b="referente">${opts(refs(),R.referente)}</select></label>
+      <label class="note" style="grid-column:span 2">Luogo<input data-b="luogo" value="${h(R.luogo)}"></label></div></section>
+    <section class="aisec"><h3>Con chi</h3><div class="f3">
+      <label class="note" style="grid-column:span 2">Amministratore<select id="aAmm"><option value="">— nessuno —</option>${R.ammNuovo?`<option value="__new" selected>➕ Nuovo: ${h(R.ammNuovo)}</option>`:''}${ammOpts().map(([v,l])=>`<option value="${h(v)}" ${v===R.ammId?'selected':''}>${h(l)}</option>`).join('')}</select></label>
+      <label class="note">Partner / manutentore<input data-b="partner" value="${h(R.partner)}" list="aPl"></label>
+      <label class="note" style="grid-column:1/-1">Persone incontrate<input data-b="interlocutori" value="${h(R.interlocutori)}" placeholder="Nome – ruolo"></label></div>
+      <datalist id="aPl">${V('partner').map(p=>`<option value="${h(p.nome)}">`).join('')}</datalist>
+      ${R.ammNuovo&&!R.ammId?`<label class="note">Nome del nuovo amministratore<input id="aAmmN" value="${h(R.ammNuovo)}"></label>`:''}</section>
+    <section class="aisec"><h3>Temi trattati</h3><textarea data-b="temi" rows="3">${h(R.temi)}</textarea></section>
+    <section class="aisec"><h3>Condomini</h3>${R.conds.map((c,i)=>`<div class="aicond">
+      <div class="aich">${condSel(c,i)}<button class="btn ghost sm" type="button" data-cdel="${i}" aria-label="Togli condominio">Togli</button></div>
+      ${c.id?'':`<div class="f3"><label class="note">Nome breve<input data-b="conds.${i}.nome" value="${h(c.nome)}" placeholder="es. Firenze 17"></label><label class="note">Indirizzo<input data-b="conds.${i}.indirizzo" value="${h(c.indirizzo)}" placeholder="es. Corso Firenze 17"></label><label class="note">Città<input data-b="conds.${i}.citta" value="${h(c.citta)}" placeholder="Genova"></label></div>`}
+      <label class="note">Cosa è stato detto<textarea data-b="conds.${i}.note" rows="3">${h(c.note)}</textarea></label>
+      <div class="f3"><label class="note">Fase${c.id?` (ora: ${h((S.by[c.id]||{}).stato||'')})`:''}<select data-b="conds.${i}.fase"><option value="">${c.id?'— invariata —':'Prospect'}</option>${opts(PIPE,c.fase)}</select></label>
+        <div class="note" style="grid-column:span 2">Opportunità (creano un'offerta da preparare)<div class="chips">${SERV.map(s=>`<button type="button" class="chip tog ${c.servizi.includes(s)?'on':''}" data-sv="${i}:${s}" aria-pressed="${c.servizi.includes(s)}">${s}</button>`).join('')}</div></div></div>
+      <details ${c.imp?'open':''}><summary>${c.imp?'Impianto: '+h([c.imp.tipo,c.imp.combustibile,c.imp.potenza?c.imp.potenza+' kW':''].filter(Boolean).join(', ')||'dati'):'Aggiungi dati impianto'}</summary>
+        <div class="f3">${[['tipo','Tipo'],['combustibile','Combustibile'],['potenza','Potenza (kW)'],['manutentore','Manutentore'],['contrattoEsistente','Contratto in essere'],['scadenzaContratto','Scadenza contratto']].map(([k,l])=>`<label class="note">${l}<input data-imp="${i}:${k}" ${k==='potenza'?'type="number"':k==='scadenzaContratto'?'type="date"':''} value="${h(c.imp&&c.imp[k]||'')}"></label>`).join('')}</div></details>
+    </div>`).join('')}<button class="btn ghost sm" type="button" id="aCAdd">Aggiungi condominio</button></section>
+    <section class="aisec"><h3>Task</h3>${R.tasks.length?`<div class="aitasks">${R.tasks.map((k,i)=>`<div class="aitask ${k.on?'':'off'}">
+      <input type="checkbox" data-b="tasks.${i}.on" ${k.on?'checked':''} aria-label="Crea questa task">
+      <div class="aitb"><input class="tt" data-b="tasks.${i}.titolo" value="${h(k.titolo)}" aria-label="Titolo">
+        <div class="aitm"><select data-b="tasks.${i}.cond" aria-label="Condominio">${taskCondOpts(k.cond)}</select><input type="date" data-b="tasks.${i}.scadenza" value="${h(k.scadenza)}" aria-label="Scadenza"><select data-b="tasks.${i}.urgenza" aria-label="Urgenza">${['Alta','Media','Bassa'].map(u=>`<option value="${u}" ${u===k.urgenza?'selected':''}>Urgenza ${u.toLowerCase()}</option>`).join('')}</select><select data-b="tasks.${i}.complessita" aria-label="Complessità">${['Piccola','Media','Grande'].map(u=>`<option value="${u}" ${u===k.complessita?'selected':''}>${u==='Piccola'?'Piccola · 1 h':u==='Media'?'Media · 3 h':'Grande · 8 h'}</option>`).join('')}</select><select data-b="tasks.${i}.tipologia" aria-label="Tipologia">${opts(['Commerciale','Gestione'],k.tipologia)}</select></div></div></div>`).join('')}</div>`:'<p class="note">Nessuna task emersa.</p>'}<button class="btn ghost sm" type="button" id="aTAdd">Aggiungi task</button></section>
+    <section class="aisec"><h3>Prossimo appuntamento</h3><label class="ln"><input type="checkbox" id="aNOn" ${R.next&&R.next.on?'checked':''}> Metti in agenda</label>
+      <div class="f3"><input type="date" id="aND" value="${h(R.next&&R.next.data||'')}" aria-label="Data"><input type="time" id="aNO" value="${h(R.next&&R.next.ora||'')}" aria-label="Ora"><input id="aNN" placeholder="Per cosa" value="${h(R.next&&R.next.nota||'')}" aria-label="Per cosa"></div></section>
+    <section class="aisec"><h3>Resoconto</h3><textarea data-b="resoconto" rows="9">${h(R.resoconto)}</textarea></section>
+    <details class="aitxt"><summary>Il tuo racconto</summary><p class="note" style="white-space:pre-wrap">${h(R.testo)}</p></details>
+    <div class="acts"><button class="btn ghost l" type="button" id="aBack">Modifica il racconto</button><button class="btn ghost" type="button" id="aX">Annulla</button><button class="btn" type="button" id="aSave">Salva tutto</button></div>
+    ${usage?`<p class="note aiuse">Elaborato con ${h(R.modello==='claude-sonnet-5-5'?'Claude Sonnet':'Claude Haiku')} · ${((usage.input_tokens||0)+(usage.cache_read_input_tokens||0)+(usage.cache_creation_input_tokens||0)).toLocaleString('it-IT')} token letti, ${(usage.output_tokens||0).toLocaleString('it-IT')} scritti</p>`:''}`;
+    el.querySelectorAll('[data-b]').forEach(f=>{const ev=f.type==='checkbox'?'change':'input';f.addEventListener(ev,()=>{set(f.dataset.b,f.type==='checkbox'?f.checked:f.value);if(f.type==='checkbox')f.closest('.aitask')&&f.closest('.aitask').classList.toggle('off',!f.checked)});if(f.tagName==='SELECT')f.addEventListener('change',()=>set(f.dataset.b,f.value))});
+    el.querySelectorAll('[data-imp]').forEach(f=>f.oninput=()=>{const [i,k]=f.dataset.imp.split(':');const c=R.conds[+i];c.imp=c.imp||{tipo:'',combustibile:'',potenza:null,manutentore:'',contrattoEsistente:'',scadenzaContratto:'',note:''};c.imp[k]=k==='potenza'?(+f.value||null):f.value});
+    el.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{const [i,s]=b.dataset.sv.split(':');const c=R.conds[+i];c.servizi=c.servizi.includes(s)?c.servizi.filter(x=>x!==s):[...c.servizi,s];b.classList.toggle('on');b.setAttribute('aria-pressed',c.servizi.includes(s))});
+    el.querySelectorAll('[data-cs]').forEach(s=>s.onchange=()=>{const i=+s.dataset.cs,c=R.conds[i],old=c.id||'n'+i;if(s.value==='__new'){c.id='';c.nome=c.aiNome||c.nome}else{c.id=s.value;c.nome=condName(s.value)}const nu=c.id||'n'+i;R.tasks.forEach(t=>{if(t.cond===old)t.cond=nu});paintScheda(el)});
+    el.querySelectorAll('[data-cdel]').forEach(b=>b.onclick=()=>{const i=+b.dataset.cdel,old=R.conds[i].id||'n'+i;R.conds.splice(i,1);R.tasks.forEach(t=>{if(t.cond===old)t.cond='';else if(/^n\d+$/.test(t.cond)&&+t.cond.slice(1)>i)t.cond='n'+(+t.cond.slice(1)-1)});paintScheda(el)});
+    el.querySelector('#aCAdd').onclick=()=>{R.conds.push({id:'',nome:'',indirizzo:'',citta:'',note:'',fase:'',servizi:[],imp:null});paintScheda(el)};
+    el.querySelector('#aTAdd').onclick=()=>{R.tasks.push({on:true,titolo:'',descrizione:'',cond:R.conds.length===1?(R.conds[0].id||'n0'):'',scadenza:addWork(today(),7),urgenza:'Media',complessita:'Piccola',tipologia:'Commerciale'});paintScheda(el);const all=el.querySelectorAll('.aitask .tt');all[all.length-1].focus()};
+    const am=el.querySelector('#aAmm');am.onchange=()=>{if(am.value==='__new'){R.ammId=''}else{R.ammId=am.value;if(am.value)R.ammNuovo=''}paintScheda(el)};
+    const an=el.querySelector('#aAmmN');if(an)an.oninput=()=>{R.ammNuovo=an.value};
+    const nOn=el.querySelector('#aNOn'),nD=el.querySelector('#aND'),nO=el.querySelector('#aNO'),nN=el.querySelector('#aNN');
+    const nx=()=>{R.next={on:nOn.checked,data:nD.value,ora:nO.value,nota:nN.value}};[nOn,nD,nO,nN].forEach(x=>x.addEventListener(x===nOn?'change':'input',()=>{if(x!==nOn&&nD.value)nOn.checked=true;nx()}));
+    el.querySelector('#aBack').onclick=()=>{phase='racconta';paint()};
+    el.querySelector('#aX').onclick=closeDlg;
+    el.querySelector('#aSave').onclick=()=>salvaAI(el.querySelector('#aSave'))}
+  async function salvaAI(btn){if(busy)return;
+    for(const [i,c] of R.conds.entries())if(!c.id&&!c.nome.trim()){toast('Dai un nome al nuovo condominio');return}
+    busy=true;btn.disabled=true;btn.textContent='Salvo…';
+    try{const ref=R.referente,data=R.data;let ammId=R.ammId;
+      if(!ammId&&R.ammNuovo.trim()){const a={id:nid('a'),ragioneSociale:R.ammNuovo.trim(),cognome:R.ammNuovo.trim(),nome:'',titolo:'',tipo:'Amministratore',telefoni:[],email:[],domini:[],referente:ref,note:'Creato da un incontro: completare i contatti',eventi:[{data,testo:'Primo incontro',tipo:'nota',autore:S.myName||''}]};if(!await save('amministratori',a))throw 0;ammId=a.id}
+      const ids={},punti=[];const chi=ammShort(ammId)||R.partner||R.tipo.toLowerCase();
+      for(const [i,c] of R.conds.entries()){let co;
+        if(!c.id){co={id:nid('c'),nome:c.nome.trim(),indirizzo:(c.indirizzo||c.nome).trim(),citta:c.citta.trim(),amministratoreId:ammId||'',referente:ref,segmento:'Acquisizione',stato:c.fase||'Prospect',unita:null,note:'',impianti:[],eventi:[],primoContatto:data};evento(co,'Primo contatto: '+chi,'stato',data)}
+        else{co=JSON.parse(JSON.stringify(S.by[c.id]));if(c.fase&&c.fase!==co.stato){evento(co,`Fase: ${co.stato} → ${c.fase}`,'stato',data);co.stato=c.fase}}
+        if(co.stato==='Cliente')co.segmento='Contrattualizzato';
+        if(c.note.trim())evento(co,`${R.tipo} con ${chi}: ${c.note.trim().slice(0,300)}`,'nota',data);
+        if(c.imp&&(c.imp.tipo||c.imp.combustibile||c.imp.potenza||c.imp.manutentore||c.imp.contrattoEsistente)){co.impianti=[...(co.impianti||[]),{...c.imp,tipo:c.imp.tipo||'Impianto',descrizione:''}];evento(co,'Impianto registrato: '+(c.imp.tipo||'impianto'),'nota',data)}
+        if(!await save('condomini',co))throw 0;ids['n'+i]=co.id;punti.push({condominioId:co.id,note:c.note.trim()});
+        for(const s of c.servizi)await save('offerte',{id:nid('o'),numero:'',condominioId:co.id,amministratoreId:co.amministratoreId,servizi:[s],stato:'Da preparare',dataInvio:'',dataAssemblea:'',importo:null,note:c.note.slice(0,200),referente:ref,creata:data})}
+      const base=inc?JSON.parse(JSON.stringify(S.by[inc.id]||inc)):{id:nid('i'),punti:[]};
+      const old=base.punti||[];for(const p of punti){const ex=old.find(x=>x.condominioId===p.condominioId);if(ex){if(p.note&&ex.note!==p.note)ex.note=ex.note?ex.note+'\n'+p.note:p.note}else old.push(p)}
+      const m={...base,data,ora:R.ora,tipo:R.tipo,stato:'Svolto',amministratoreId:ammId||'',partner:R.partner,referente:ref,luogo:R.luogo,partecipanti:R.interlocutori,temi:R.temi,punti:old,resoconto:R.resoconto,racconto:R.testo};
+      if(!await save('incontri',m))throw 0;
+      let nT=0;for(const t of R.tasks){if(!t.on||!t.titolo.trim())continue;const cid=/^n\d+$/.test(t.cond)?ids[t.cond]||'':t.cond;const c=S.by[cid];
+        if(await save('task',{id:nid('t'),titolo:t.titolo.trim(),descrizione:t.descrizione||'',tipologia:t.tipologia,stato:'Da fare',scadenza:t.scadenza||addWork(today(),7),urgenza:t.urgenza,complessita:t.complessita,referente:ref,condominioId:cid,amministratoreId:c?.amministratoreId||ammId||'',incontroId:m.id,origine:'Incontro',creata:today(),segmento:c?.segmento||'Acquisizione',aggiornamenti:[]}))nT++}
+      if(R.next&&R.next.on&&R.next.data)await save('incontri',{id:nid('i'),data:R.next.data,ora:R.next.ora,tipo:'Incontro',stato:'Pianificato',amministratoreId:ammId||'',partner:R.partner,referente:ref,luogo:R.luogo,partecipanti:'',temi:R.next.nota,punti:punti.map(p=>({condominioId:p.condominioId,note:''})),resoconto:''});
+      lsSet(draftKey,'');toast(`Salvato: ${punti.length} condomini, ${nT} task`);closeDlg();location.hash='inc-'+m.id}
+    catch(e){busy=false;btn.disabled=false;btn.textContent='Salva tutto';toast('Salvataggio non riuscito')}}
+  openDlg(`<div id="aiw"></div>`,root=>{root.closest('dialog').classList.add('wide');paint()});
+}
+function recordDlg(inc){return aiRecordDlg(inc)}
 const resocontoDlg=recordDlg;
 
 // ---------- task da un'email (senza AI) ----------
@@ -1669,6 +1840,14 @@ function setupWho(){
   else if(me){S.locked=true;S.ref=me.nome;sel.hidden=true;who.textContent=me.nome}
   else{S.locked=true;S.ref='__nessuno__';sel.hidden=true;who.textContent=S.email||'Non collegato'}
 }
+function aiSetHTML(){const m=aiModello(),ed=S.vedeTutto;
+  return `<h2 id="ai">Registrazione con AI</h2><p class="note" style="margin-top:-4px">"Registra incontro" manda il racconto a Claude (Anthropic) attraverso una funzione del vostro database Supabase: la chiave API resta lì, non nel telefono. Costo indicativo a incontro: circa 0,2 centesimi di dollaro con Haiku, 3–4 centesimi con Sonnet, scalati dal credito API Anthropic (separato dall'abbonamento a Claude).</p>
+  <div class="card calset"><div class="row"><span class="lab">Modello</span><div class="steps" role="group" aria-label="Modello AI">${[['veloce','Veloce (Haiku)'],['preciso','Più preciso (Sonnet)']].map(([k,l])=>`<button type="button" data-aim="${k}" class="${m===k?'on':''}" aria-pressed="${m===k}" ${ed?'':'disabled'}>${l}</button>`).join('')}</div></div>
+  <div class="row"><button class="btn ghost sm" id="aiTest" type="button">Verifica collegamento</button><span class="note" id="aiStato" role="status"></span></div></div>`}
+function wireAiSet(){document.querySelectorAll('[data-aim]').forEach(b=>b.onclick=()=>save('config',{...(S.cfg&&S.cfg.ai||{}),id:'ai',modello:b.dataset.aim},'Modello salvato'));
+  const bt=$('#aiTest');if(bt)bt.onclick=async()=>{const st=$('#aiStato');st.textContent='Verifico…';
+    try{await aiCall({testo:'',oggi:today(),contesto:{}});st.textContent='Collegamento attivo.'}
+    catch(e){st.innerHTML=e.codice==='testo_corto'?'<b style="color:var(--brand)">Attiva</b>: la funzione risponde e la chiave API è impostata.':e.codice==='chiave_mancante'?'<span class="red">Funzione installata, ma manca la chiave API</span> (segreto ANTHROPIC_API_KEY).':e.codice==='non_installata'?'<span class="red">Funzione non ancora installata in Supabase.</span>':e.codice==='non_nel_team'?'<span class="red">Il tuo account non è nel team.</span>':'<span class="red">'+h(e.messaggio||'Errore')+'</span>'}}}
 function calSetHTML(){const C=calCfg(),ed=S.vedeTutto,dis=ed?'':'disabled';S._calF=JSON.parse(JSON.stringify(C));
   const pd=C.patrono&&C.patrono.d?C.patrono.d.split('-').reverse().join('/'):'';
   return `<h2 id="giorni">Giorni lavorativi, festivi e ponti</h2><p class="note" style="margin-top:-4px">"Ripianifica" non mette ore di lavoro nei giorni non lavorativi; in Agenda e nel calendario del mese sono evidenziati con il loro nome.</p>
@@ -1709,6 +1888,7 @@ views.impostazioni=()=>{
   <h2>Orario di lavoro e ore per le task</h2><p class="note" style="margin-top:-4px">Ore al giorno lavorativo che ogni referente dedica alle task e orario di lavoro: "Ripianifica" colloca i blocchi solo in questi orari, attorno agli appuntamenti.</p>
   <div class="bar" id="capBox">${[...new Set([...refs(),...S.d.task.map(t=>t.referente).filter(Boolean)])].map(r=>`<label class="note">${h(r)}<input type="number" min="0.5" max="12" step="0.5" data-cap="${h(r)}" value="${h(capOf(r))}" style="width:90px" ${S.vedeTutto?'':'disabled'}></label>`).join('')}</div><div class="bar">${(()=>{const O=orario();return [['oIni','Inizio',O.ini],['oPa','Pausa dalle',O.pa],['oPb','alle',O.pb],['oFin','Fine',O.fin]].map(([id,l,v])=>`<label class="note">${l}<input type="time" id="${id}" value="${mh(v)}" step="900" ${S.vedeTutto?'':'disabled'}></label>`).join('')})()}${S.vedeTutto?'<button class="btn ghost" id="capSave" type="button">Salva</button>':''}</div>
   ${calSetHTML()}
+  ${aiSetHTML()}
   <h2>Dettatura</h2><p class="note">${SR?'Il riconoscimento vocale è disponibile in questo browser.':'Questo browser non offre il riconoscimento vocale: usa Chrome, Edge o Safari, oppure il microfono della tastiera del telefono.'} La voce viene trascritta dal browser stesso (in Chrome tramite i server di Google), senza costi.</p>
   <h2>Collegamenti</h2><div class="grid g2"><div class="card"><h3>Gmail</h3><p class="note">Prossimo passo: dalle email degli amministratori (riconosciuti dal dominio) nasceranno task e promemoria. Nel frattempo usa "Da un'email" nella sezione Task.</p></div>
   <div class="card"><h3>Google Calendar</h3><p class="note">Prossimo passo: gli appuntamenti creati qui finiranno nel calendario Google.</p></div></div>
@@ -1716,7 +1896,7 @@ views.impostazioni=()=>{
   <h2>Backup</h2><p class="note">Copia tutti i dati che vedi in formato JSON, da conservare.</p><button class="btn ghost" id="bk">Copia backup</button>`;
 };
 views.impostazioni.after=()=>{
-  wireImport();wireCalSet();
+  wireImport();wireCalSet();wireAiSet();
   const cs=$('#capSave');if(cs)cs.onclick=async()=>{const c=JSON.parse(JSON.stringify((S.cfg&&S.cfg.pianificazione)||{predefinite:4,oreGiorno:{}}));c.oreGiorno=c.oreGiorno||{};document.querySelectorAll('[data-cap]').forEach(i=>{const v=+i.value;if(v>0)c.oreGiorno[i.dataset.cap]=v});c.orario={inizio:$('#oIni').value||'09:00',pausaDa:$('#oPa').value||'13:00',pausaA:$('#oPb').value||'14:00',fine:$('#oFin').value||'18:00'};await save('config',{...c,id:'pianificazione'},'Ore disponibili salvate')};
   const upd=async(m,patch)=>{const {error}=await sb.from('membri').update(patch).eq('email',m.email);if(error)toast('Modifica non riuscita: '+error.message);else{toast('Team aggiornato');loadTeam().then(render)}};
   document.querySelectorAll('[data-role]').forEach(s=>s.onchange=()=>upd(S.team.membri[+s.dataset.role],{ruolo:s.value}));
