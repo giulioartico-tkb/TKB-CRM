@@ -133,7 +133,9 @@ Deno.serve(async (req) => {
 
     // chi chiama deve essere un membro del team
     const auth = req.headers.get("Authorization") || "";
-    const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } } });
+    let pub = req.headers.get("apikey") || Deno.env.get("SUPABASE_ANON_KEY") || "";
+    if (!pub) { try { pub = Object.values(JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") || "{}"))[0] as string || ""; } catch (_) { /* niente */ } }
+    const sb = createClient(Deno.env.get("SUPABASE_URL")!, pub, { global: { headers: { Authorization: auth } } });
     const { data: u } = await sb.auth.getUser();
     if (!u?.user) return json({ errore: "non_autenticato" }, 401);
     const { data: me } = await sb.from("membri").select("nome,ruolo").eq("email", u.user.email!.toLowerCase()).maybeSingle();
