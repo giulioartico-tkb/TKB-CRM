@@ -595,6 +595,18 @@ body.fullmap .leaflet-bottom.leaflet-left{margin-bottom:6px}
   body.fullmap .leaflet-control-zoom{display:none}
   body.fullmap .leaflet-bottom.leaflet-left{bottom:calc(270px + env(safe-area-inset-bottom))}
 }
+
+/* Google */
+.blk.gcal{background:repeating-linear-gradient(135deg,light-dark(#ececf0,#3a3a3e) 0 6px,light-dark(#f4f4f7,#323236) 6px 12px)!important;color:var(--muted)!important;border-left:3px solid #8e8e93!important;cursor:pointer;box-shadow:none}
+.lbar.gcal{background:#8e8e93}
+.glogo{width:22px;height:22px;flex:none}
+.gconn{display:flex;gap:14px;align-items:flex-start}.gconn .glogo{width:34px;height:34px;margin-top:4px}.gconn h3{margin:0 0 4px}
+.mlist{display:flex;flex-direction:column;gap:10px}
+.mrow{background:var(--glassBg,var(--bg));-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-radius:16px;padding:12px 14px;box-shadow:0 0 0 .5px var(--line),0 4px 14px rgba(0,0,0,.05)}
+.mh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mh b{font-size:15px}.mh .mt{margin-left:auto;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.mo{font-weight:600;margin:4px 0 2px}.ms{color:var(--muted);font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ma{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.chip.ok{background:light-dark(#e3f6ec,rgba(23,175,102,.2));color:var(--brandDk,#0b6b3c)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -643,7 +655,7 @@ const COMB = ['Metano','Gasolio','Elettrico','Vapore','Teleriscaldamento','Altro
 const TIPI_CRED = ['Scaduto','Conteggi comunicati','Pagamento','Piano di rientro','Promessa di pagamento'];
 const TIPI_PART = ['Manutentore','Tecnico / installatore','Progettista / termotecnico','Partner','ESCo concorrente','Concorrente','Fornitore'];
 const GLOSS = [['FC','Fornitura combustibile'],['SE','Servizio energia'],['RQ','Riqualificazione'],['CT','Centrale termica'],['PdC','Pompa di calore'],['C+M+III','Conduzione + manutenzione + terzo responsabile'],['L','Lavori: commesse con preventivo'],['SDP','ESCo di Genova (concorrente)'],['ACS','Acqua calda sanitaria']];
-const COLLS = ['partner','amministratori','condomini','incontri','task','offerte','crediti'];
+const COLLS = ['partner','amministratori','condomini','incontri','task','offerte','crediti','posta'];
 
 const S = {session:null,email:'',ruolo:'',vedeTutto:false,gestore:false,loaded:false,meta:null,
   d:{partner:[],amministratori:[],condomini:[],incontri:[],task:[],offerte:[],crediti:[]},
@@ -719,7 +731,7 @@ const condOpts=()=>sortBy(V('condomini'),c=>c.nome.toLowerCase()).map(c=>[c.id,c
 const ammOpts=()=>sortBy(S.d.amministratori,a=>(a.ragioneSociale||'').toLowerCase()).map(a=>[a.id,ammName(a.id)]);
 
 // ---------- editor task ----------
-function editTask(t={}){
+function editTask(t={},opt={}){
   const isNew=!t.id;
   t={titolo:'',descrizione:'',tipologia:'Commerciale',stato:'Da fare',scadenza:addDays(today(),7),referente:S.ref||S.myName||refs()[0]||'',condominioId:'',amministratoreId:'',origine:'Manuale',aggiornamenti:[],...clean(t)};
   const F=[{k:'titolo',l:'Attività',w:1},{k:'descrizione',l:'Dettagli',t:'textarea',w:1,rows:3},
@@ -742,7 +754,7 @@ function editTask(t={}){
     if(na)o.aggiornamenti=[...(o.aggiornamenti||[]),{data:today(),testo:na,autore:S.myName||''}];
     if(o.stato==='Completata'&&t.stato!=='Completata')o.completata=today();
     const fx=root.querySelector('#tFx');if(fx)o.fisso=fx.checked;const ub=root.querySelector('#tUnb');if(ub&&ub.checked){o.blocchi=[];o.fisso=false}
-    return save('task',o,isNew?'Attività creata':'Attività salvata');
+    const ok=await save('task',o,isNew?'Attività creata':'Attività salvata');if(ok&&opt.onSaved)opt.onSaved(o);return ok;
   };
   fn.del=()=>del('task',t.id);
   formDlg(isNew?'Nuova attività':'Attività',F,t,fn,extra);
@@ -1292,7 +1304,7 @@ views.home=()=>{
   const td=today(),sun=addDays(monday(td),6),T=V('task'),open=T.filter(t=>t.stato!=='Completata');
   const late=sortBy(open.filter(t=>t.scadenza&&t.scadenza<td),t=>t.scadenza);
   const due=sortBy(open.filter(t=>t.scadenza&&t.scadenza>=td&&t.scadenza<=sun),t=>t.scadenza);
-  const items=agItems([td]).sort((a,b)=>a.s-b.s);
+  gevEnsure(td,addDays(td,6));const items=agItems([td]).sort((a,b)=>a.s-b.s);
   const nextInc=sortBy(V('incontri').filter(m=>m.data>td&&m.stato!=='Annullato'),m=>m.data+(m.ora||'')).slice(0,4);
   const noRes=V('incontri').filter(m=>m.stato==='Svolto'&&!m.resoconto&&m.data>=addDays(td,-14));
   const scad=[];for(const c of V('condomini'))for(const i of (c.impianti||[]))if(i.scadenzaContratto&&i.scadenzaContratto>=td&&i.scadenzaContratto<=addDays(td,365))scad.push({c,i});
@@ -1304,7 +1316,8 @@ views.home=()=>{
   <button class="recrow" type="button" id="hRec"><span class="ic">${MIC_SVG}</span><span class="tx"><b>Registra un incontro</b><small>Racconta a voce chi hai visto, cosa vi siete detti e cosa c'è da fare</small></span></button>
   <p class="summary">${(()=>{const di=dayInfo(td);return di.nome&&!di.work?`<b>Oggi: ${h(di.nome)}</b> · `:''})()}<a href="#task">${open.length} task aperte</a>${late.length?` · <span class="red">${late.length} scadute</span>`:''} · <a href="#offerte">${offA} offerte aperte</a>${noRes.length?` · ${noRes.length} resoconti da scrivere`:''}</p>
   <h2>In agenda oggi</h2>
-  ${items.length?`<div class="list">${items.map(i=>lrow(i.k==='inc'?`data-go="inc-${h(i.id)}"`:`data-task="${h(i.id)}"`,`${mh(i.s)}<small>${mh(i.e)}</small>`,i.cls,i.tit,i.sub)).join('')}</div>`:`<div class="empty">Niente in agenda oggi · <a href="#gantt">apri l'agenda</a></div>`}
+  ${S._mail?(()=>{const n=S._mail.list.filter(m=>m.who&&!mailStato(m)).length;return n?`<p class="summary"><a href="#posta">${n} email da smistare</a> da amministratori e fornitori</p>`:''})():''}
+  ${items.length?`<div class="list">${items.map(i=>lrow(i.k==='inc'?`data-go="inc-${h(i.id)}"`:i.k==='gcal'?`data-href="${h(i.href)}"`:`data-task="${h(i.id)}"`,`${mh(i.s)}<small>${mh(i.e)}</small>`,i.cls,i.tit,i.sub)).join('')}</div>`:`<div class="empty">Niente in agenda oggi · <a href="#gantt">apri l'agenda</a></div>`}
   ${late.length?`<h2>Scadute</h2><div class="tlist">${late.map(taskRow).join('')}</div>`:''}
   <h2>In scadenza questa settimana</h2>${due.length?`<div class="tlist">${due.map(taskRow).join('')}</div>`:'<div class="empty">Nessuna scadenza fino a domenica.</div>'}
   <h2>Prossimi appuntamenti</h2>${nextInc.length?`<div class="list">${nextInc.map(m=>lrow(`data-go="inc-${h(m.id)}"`,`${h(fd(m.data).slice(0,5))}<small>${h(m.ora||'')}</small>`,'inc',(m.tipo==='Incontro'?'':m.tipo+' · ')+(ammShort(m.amministratoreId)||m.partner||m.tipo),[m.luogo,!S.ref?m.referente:''].filter(Boolean).join(' · '))).join('')}</div>`:'<div class="empty">Nessun appuntamento in programma.</div>'}
@@ -1435,6 +1448,150 @@ views.mappa.after=()=>{const M=mapUI();
   document.querySelectorAll('.mappanel [data-pv]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.pv.split(':');pianificaVisita(k,S.by[id],M.day)});
   document.querySelectorAll('.mappanel [data-place]').forEach(b=>b.onclick=()=>{const [c,id]=b.dataset.place.split(':');placeMode(c,id)});
 };
+
+// ---------- Google: posta (Gmail, sola lettura) e calendario ----------
+// Accesso con Google Identity Services: token temporaneo (1 ora) tenuto solo in questa scheda del browser.
+const G_SCOPES=['https://www.googleapis.com/auth/gmail.readonly','https://www.googleapis.com/auth/calendar.events'];
+const GO={tok:null,exp:0};
+const gId=()=>((window.TEKNE_CONFIG||{}).googleClientId||'');
+const gOn=()=>!!gId()&&lsGet('tkb-g-on')==='1';
+const gPref=k=>lsGet('tkb-g-'+k)!=='0';
+try{const x=JSON.parse(sessionStorage.getItem('tkb-g-tok')||'null');if(x&&x.exp>Date.now()){GO.tok=x.tok;GO.exp=x.exp}}catch(e){}
+const gValid=()=>!!GO.tok&&Date.now()<GO.exp-60000;
+let GISP=null;const gisReady=()=>!!(window.google&&google.accounts&&google.accounts.oauth2);
+function loadGIS(){if(gisReady())return Promise.resolve();if(GISP)return GISP;GISP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>res();s.onerror=()=>{GISP=null;rej(new Error('Google non raggiungibile'))};document.head.appendChild(s)});return GISP}
+async function gToken(interactive){
+  if(gValid())return GO.tok;
+  if(!gId())throw {code:'non_configurato',message:'Collegamento Google non ancora configurato'};
+  if(!interactive)throw {code:'serve_tocco',message:'Serve un tocco per ricollegare Google'};
+  if(!gisReady())await loadGIS();
+  return new Promise((res,rej)=>{const c=google.accounts.oauth2.initTokenClient({client_id:gId(),scope:G_SCOPES.join(' '),hint:S.email||'',
+    callback:r=>{if(r.error)return rej({code:r.error,message:r.error_description||'Accesso Google non riuscito'});
+      if(!google.accounts.oauth2.hasGrantedAllScopes(r,...G_SCOPES)){lsSet('tkb-g-on','');return rej({code:'permessi',message:'Per usare posta e calendario vanno concessi entrambi i permessi'})}
+      GO.tok=r.access_token;GO.exp=Date.now()+(+r.expires_in||3600)*1000;try{sessionStorage.setItem('tkb-g-tok',JSON.stringify({tok:GO.tok,exp:GO.exp}))}catch(e){}
+      lsSet('tkb-g-on','1');res(GO.tok);setTimeout(()=>{runCal();schedule()},50)},
+    error_callback:e=>rej({code:e&&e.type||'errore',message:e&&e.type==='popup_closed'?'Finestra di Google chiusa':e&&e.type==='popup_failed_to_open'?'Il browser ha bloccato la finestra di Google: riprova':'Accesso Google non riuscito'})});
+    c.requestAccessToken({prompt:lsGet('tkb-g-on')==='1'?'':'consent'})})}
+async function gJ(url,opt={},interactive=false){const tok=await gToken(interactive);
+  const r=await fetch(url,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+tok,...(opt.body?{'Content-Type':'application/json'}:{})}});
+  if(r.status===401){GO.tok=null;try{sessionStorage.removeItem('tkb-g-tok')}catch(e){}throw {code:'serve_tocco',message:'Accesso Google scaduto'}}
+  if(r.status===204)return {};const j=await r.json().catch(()=>({}));if(!r.ok)throw {code:'api',status:r.status,message:(j.error&&j.error.message)||('Errore Google '+r.status)};return j}
+function gScollega(){const tk=GO.tok;GO.tok=null;GO.exp=0;try{sessionStorage.removeItem('tkb-g-tok')}catch(e){}lsSet('tkb-g-on','');S._mail=null;S._gev=null;if(tk&&gisReady())try{google.accounts.oauth2.revoke(tk,()=>{})}catch(e){}toast('Google scollegato da questo dispositivo');render()}
+const gErr=e=>e&&e.message?e.message:'Collegamento Google non riuscito';
+
+// --- posta ---
+const MAIL_GENERICI=new Set('gmail.com googlemail.com libero.it hotmail.it hotmail.com outlook.it outlook.com live.it live.com yahoo.it yahoo.com alice.it tin.it virgilio.it tiscali.it fastwebnet.it email.it icloud.com me.com pec.it legalmail.it postecert.it arubapec.it pec.aruba.it teknesco.it tiscalinet.it inwind.it katamail.com'.split(' '));
+const dom=e=>(e.split('@')[1]||'').toLowerCase();
+function mailIdx(){const em={},dm={};const addE=(e,v)=>{e=String(e||'').trim().toLowerCase();if(!e.includes('@'))return;em[e]=em[e]||v;const d=dom(e);if(d&&!MAIL_GENERICI.has(d)&&!/pec|legalmail|cert/.test(d))dm[d]=dm[d]||v};
+  for(const a of S.d.amministratori){for(const x of (a.email||[]))addE(x.email||x,{k:'a',id:a.id});for(const d of (a.domini||[])){const dd=String(d).toLowerCase().replace(/^@/,'');if(dd&&!MAIL_GENERICI.has(dd))dm[dd]=dm[dd]||{k:'a',id:a.id}}}
+  for(const p of S.d.partner)addE(p.email,{k:'p',id:p.id});return {em,dm}}
+const decEnt=s=>{const x=document.createElement('textarea');x.innerHTML=s;return x.value};
+const oggettoTask=s=>String(s||'').replace(/^\s*((re|r|fw|fwd|i|inoltro|rif)\s*:\s*)+/i,'').trim()||'Email';
+async function mailLoad(interactive){
+  const q='newer_than:21d -in:sent -in:chats -in:drafts -category:promotions -category:social -category:forums';
+  const L=await gJ('https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=100&q='+encodeURIComponent(q),{},interactive);
+  const ids=(L.messages||[]).map(m=>m.id),raw=[];
+  for(let i=0;i<ids.length;i+=10)raw.push(...(await Promise.all(ids.slice(i,i+10).map(id=>gJ(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${id}?format=metadata&metadataHeaders=From&metadataHeaders=Subject`).catch(()=>null)))).filter(Boolean));
+  const I=mailIdx();
+  S._mail={t:Date.now(),list:raw.map(m=>{const H={};for(const x of (m.payload&&m.payload.headers)||[])H[x.name.toLowerCase()]=x.value;const fr=H.from||'';
+    const em=((fr.match(/<([^>]+)>/)||[])[1]||fr).trim().toLowerCase();const who=I.em[em]||I.dm[dom(em)]||null;
+    return {id:m.id,thread:m.threadId,em,nome:fr.replace(/<[^>]+>/,'').replace(/"/g,'').trim()||em,oggetto:H.subject||'(senza oggetto)',data:+m.internalDate,snippet:decEnt(m.snippet||''),who}}).sort((a,b)=>b.data-a.data)};
+  return S._mail}
+const mailStato=m=>S.by['m'+m.id];
+const gmailLink=m=>`https://mail.google.com/mail/u/${encodeURIComponent(S.email||0)}/#all/${m.thread||m.id}`;
+const mailWhoName=w=>!w?'':w.k==='a'?ammShort(w.id):(S.by[w.id]||{}).nome||'';
+function mailSegna(m,stato,extra={}){return save('posta',{id:'m'+m.id,gmailId:m.id,thread:m.thread,da:m.em,nome:m.nome,oggetto:m.oggetto,data:new Date(m.data).toISOString().slice(0,10),ammId:m.who&&m.who.k==='a'?m.who.id:'',partnerId:m.who&&m.who.k==='p'?m.who.id:'',stato,referente:S.myName||'',...extra})}
+function mailTask(m){const ammId=m.who&&m.who.k==='a'?m.who.id:'';const pool=V('condomini').filter(c=>ammId&&c.amministratoreId===ammId);const cond=matchCond(m.oggetto+' '+m.snippet,pool)[0]||matchCond(m.oggetto,V('condomini'))[0];
+  const base={titolo:oggettoTask(m.oggetto),descrizione:`Email di ${m.nome} <${m.em}> del ${fd(new Date(m.data).toISOString().slice(0,10))}:\n${m.snippet}\n\nApri in Gmail: ${gmailLink(m)}`,amministratoreId:ammId||(cond&&cond.amministratoreId)||'',condominioId:cond?cond.id:'',origine:'Email',scadenza:addWork(today(),3),complessita:'Piccola',referente:myRef()};
+  base.tipologia=tipoTask(base.titolo+' '+m.snippet);base.urgenza=guessUrg(base);
+  editTask(base,{onSaved:o=>mailSegna(m,'Task creata',{taskId:o.id})})}
+function mailPromemoria(m){const d0=addWork(today(),1);
+  const F=[{k:'titolo',l:'Promemoria',w:1},{k:'data',l:'Giorno',t:'date'},{k:'ora',l:'Ora',t:'time'},{k:'note',l:'Note',t:'textarea',w:1,rows:2}];
+  const v0={titolo:'Rispondere a '+(mailWhoName(m.who)||m.nome)+': '+oggettoTask(m.oggetto),data:d0,ora:'09:00',note:''};
+  formDlg('Promemoria dall\'email',F,v0,async v=>{if(!v.titolo||!v.data){toast('Indica cosa e quando');return false}
+    const ammId=m.who&&m.who.k==='a'?m.who.id:'';const tk={id:nid('t'),titolo:v.titolo,descrizione:[v.note,`Email di ${m.nome} <${m.em}>: ${m.oggetto}`,'Apri in Gmail: '+gmailLink(m)].filter(Boolean).join('\n'),tipologia:tipoTask(v.titolo),stato:'Da fare',scadenza:v.data,ora:v.ora||'',urgenza:'Media',complessita:'Piccola',referente:myRef(),condominioId:'',amministratoreId:ammId,origine:'Email',creata:today(),segmento:'Acquisizione',aggiornamenti:[]};
+    if(!await save('task',tk,'Promemoria creato'))return false;
+    if(gPref('cal')&&v.ora){try{const st=hm(v.ora);const ev=await gJ('https://www.googleapis.com/calendar/v3/calendars/primary/events',{method:'POST',body:JSON.stringify({summary:'⏰ '+v.titolo,description:tk.descrizione+'\n\nNel CRM: '+location.origin+'/#task',start:{dateTime:`${v.data}T${v.ora}:00`,timeZone:'Europe/Rome'},end:{dateTime:`${v.data}T${mh(Math.min(st+15,23*60+59))}:00`,timeZone:'Europe/Rome'},reminders:{useDefault:false,overrides:[{method:'popup',minutes:0}]},extendedProperties:{private:{tkbTask:tk.id}}})},true);
+      await save('task',{...tk,calEventId:ev.id});toast('Promemoria creato anche in Google Calendar')}catch(e){toast('Promemoria creato; Google Calendar: '+gErr(e))}}
+    await mailSegna(m,'Promemoria',{taskId:tk.id});return true},`<p class="note">Diventa una task con scadenza${gPref('cal')?' e, se indichi l\'ora, un avviso in Google Calendar':''}.</p>`)}
+views.posta=()=>{const u=S.ui;u.mailF=u.mailF||'nuove';
+  const head=`<div class="head"><div><h1>Posta</h1><p class="sub">Email degli ultimi 21 giorni da amministratori e fornitori del CRM: trasformale in task o promemoria</p></div>${S._mail?'<div class="bar"><button class="btn ghost" id="mRef" type="button">Aggiorna</button></div>':''}</div>`;
+  if(!gId())return head+`<div class="card"><h3>Collegamento con Google da completare</h3><p class="note">Manca la chiave dell'app Google del CRM (Impostazioni → Google).</p></div>`;
+  if(!S._mail)return head+`<div class="card gconn">${GLOGO}<div><h3>${gOn()?'Aggiorna la posta':'Collega la tua casella Gmail'}</h3><p class="note">Il CRM legge la posta solo per mostrarti qui le email di amministratori e fornitori: non invia, non cancella e non salva il contenuto delle email (solo oggetto e mittente di quelle che gestisci).</p><button class="btn" id="mConn" type="button">${gOn()?'Leggi la posta':'Collega Google'}</button><p class="note red" id="mErr"></p></div></div>`;
+  const L=S._mail.list,known=L.filter(m=>m.who),oth=L.filter(m=>!m.who);
+  const nuove=known.filter(m=>!mailStato(m)),gest=L.filter(m=>mailStato(m));
+  const show=u.mailF==='nuove'?nuove:u.mailF==='gestite'?gest:oth;
+  const age=Math.round((Date.now()-S._mail.t)/60000);
+  return head+`<div class="steps subnav" role="group" aria-label="Filtro posta" style="margin:4px 0 14px">${[['nuove','Da smistare',nuove.length],['gestite','Gestite',gest.length],['altri','Altri mittenti',oth.length]].map(([k,l,n])=>`<a href="#posta" data-mailf="${k}" class="${u.mailF===k?'on':''}">${l} ${n}</a>`).join('')}</div>
+  <p class="note">Letta ${age<1?'adesso':age+' minuti fa'} · ${L.length} email recenti, ${known.length} da contatti del CRM.</p>
+  ${show.length?`<div class="mlist">${show.map(m=>{const st=mailStato(m),dd=new Date(m.data),isT=dd.toDateString()===new Date().toDateString();return `<div class="mrow"><div class="mh"><b>${h(m.nome)}</b>${m.who?`<span class="chip">${h(mailWhoName(m.who))}</span>`:''}<span class="mt">${isT?dd.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):dd.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})}</span></div>
+    <div class="mo">${h(m.oggetto)}</div><div class="ms">${h(m.snippet)}</div>
+    <div class="ma">${st?`<span class="chip ${st.stato==='Ignorata'?'':'ok'}">${h(st.stato)}</span>${st.taskId&&S.by[st.taskId]?`<button class="btn ghost sm" data-mtask="${h(st.taskId)}" type="button">Apri task</button>`:''}`:`<button class="btn sm" data-mt="${h(m.id)}" type="button">Crea task</button><button class="btn ghost sm" data-mp="${h(m.id)}" type="button">Promemoria</button>`}<a class="btn ghost sm" href="${h(gmailLink(m))}" target="_blank" rel="noopener">Gmail</a>${st?(st.stato==='Ignorata'?`<button class="btn ghost sm" data-mr="${h(m.id)}" type="button">Ripristina</button>`:''):`<button class="btn ghost sm" data-mi="${h(m.id)}" type="button">Ignora</button>`}</div></div>`}).join('')}</div>`
+  :`<div class="empty">${u.mailF==='nuove'?'Nessuna email da smistare: tutto gestito.':u.mailF==='gestite'?'Nessuna email gestita negli ultimi 21 giorni.':'Nessuna email da altri mittenti.'}</div>`}
+  ${u.mailF==='altri'&&oth.length?`<p class="note">Sono email di mittenti che il CRM non riconosce. Se uno è un amministratore, aggiungi il suo indirizzo (o il dominio dello studio) nella sua scheda.</p>`:''}`};
+views.posta.after=()=>{const byId=id=>S._mail&&S._mail.list.find(x=>x.id===id);
+  const conn=$('#mConn');if(conn)conn.onclick=async()=>{conn.disabled=true;conn.textContent='Collego…';try{await mailLoad(true);render()}catch(e){conn.disabled=false;conn.textContent=gOn()?'Leggi la posta':'Collega Google';$('#mErr').textContent=gErr(e)}};
+  const rf=$('#mRef');if(rf)rf.onclick=async()=>{rf.disabled=true;rf.textContent='Aggiorno…';try{await mailLoad(true)}catch(e){toast(gErr(e))}render()};
+  document.querySelectorAll('[data-mailf]').forEach(a=>a.onclick=e=>{e.preventDefault();S.ui.mailF=a.dataset.mailf;render()});
+  document.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>mailTask(byId(b.dataset.mt)));
+  document.querySelectorAll('[data-mp]').forEach(b=>b.onclick=()=>mailPromemoria(byId(b.dataset.mp)));
+  document.querySelectorAll('[data-mi]').forEach(b=>b.onclick=()=>mailSegna(byId(b.dataset.mi),'Ignorata'));
+  document.querySelectorAll('[data-mr]').forEach(b=>b.onclick=()=>del('posta','m'+b.dataset.mr));
+  document.querySelectorAll('[data-mtask]').forEach(b=>b.onclick=()=>editTask(S.by[b.dataset.mtask]))};
+const GLOGO='<svg class="glogo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+
+// --- calendario: appuntamenti del CRM → Google Calendar ---
+const calHash=m=>JSON.stringify([m.data,m.ora,m.durata,m.tipo,m.stato,m.amministratoreId,m.partner,m.luogo,m.temi,(m.punti||[]).map(p=>p.condominioId)]);
+const calQ=()=>{try{return JSON.parse(lsGet('tkb-g-calq')||'[]')}catch(e){return []}},calQSet=q=>lsSet('tkb-g-calq',q.length?JSON.stringify(q):'');
+function calEnq(item){const q=calQ().filter(x=>x.id!==item.id);q.push(item);calQSet(q)}
+function calWants(m){return gOn()&&gPref('cal')&&m.referente===S.myName&&m.data>=addDays(today(),-1)}
+function calHook(coll,o,deleted){if(coll!=='incontri'||!gOn())return;
+  if(deleted){if(o&&o.gcalId){calEnq({id:o.id,gcalId:o.gcalId,del:true});runCal()}return}
+  if((calWants(o)||o.gcalId)&&calHash(o)!==o.gcalH){calEnq({id:o.id});runCal()}}
+function calBody(m){const conds=(m.punti||[]).map(p=>S.by[p.condominioId]).filter(Boolean);
+  const tit=[m.tipo,ammShort(m.amministratoreId)||m.partner,conds.map(c=>c.nome).join(', ')].filter(Boolean).join(' · ');
+  const loc=m.luogo&&!conds.some(c=>c.nome===m.luogo)?m.luogo:conds.map(c=>(c.indirizzo||c.nome)+', '+(c.citta||CITTA_DEF)).join(' / ');
+  const desc=[m.temi,m.partecipanti?'Partecipanti: '+m.partecipanti:'','Scheda nel CRM: '+location.origin+'/#inc-'+m.id].filter(Boolean).join('\n\n');
+  let start,end;if(m.ora){const s=hm(m.ora);start={dateTime:`${m.data}T${m.ora}:00`,timeZone:'Europe/Rome'};end={dateTime:`${m.data}T${mh(Math.min(s+durInc(m),23*60+59))}:00`,timeZone:'Europe/Rome'}}else{start={date:m.data};end={date:addDays(m.data,1)}}
+  return {summary:tit,location:loc,description:desc,start,end,extendedProperties:{private:{tkbId:m.id}}}}
+let calBusy=false;
+async function runCal(){if(calBusy||!gValid())return;calBusy=true;const base='https://www.googleapis.com/calendar/v3/calendars/primary/events';let n=0;
+  try{while(calQ().length){const it=calQ()[0];const m=S.by[it.id];
+    try{if(it.del||!m||m.stato==='Annullato'){const gid=it.gcalId||(m&&m.gcalId);if(gid){try{await gJ(base+'/'+encodeURIComponent(gid),{method:'DELETE'})}catch(e){if(!(e.status===404||e.status===410))throw e}}if(m&&m.gcalId)await save('incontri',{...m,gcalId:'',gcalH:calHash(m)})}
+      else{let ev=null;if(m.gcalId){try{ev=await gJ(base+'/'+encodeURIComponent(m.gcalId),{method:'PATCH',body:JSON.stringify(calBody(m))})}catch(e){if(!(e.status===404||e.status===410))throw e}}
+        if(!ev)ev=await gJ(base,{method:'POST',body:JSON.stringify(calBody(m))});await save('incontri',{...m,gcalId:ev.id,gcalH:calHash(m)})}
+      n++}catch(e){if(e.code==='serve_tocco')break;console.warn('Calendario',e)}
+    calQSet(calQ().filter(x=>x!==it&&x.id!==it.id))}}
+  finally{calBusy=false;if(n)schedule()}}
+function calTutti(){let n=0;for(const m of V('incontri'))if(calWants(m)&&m.stato!=='Annullato'&&!m.gcalId){calEnq({id:m.id});n++}return n}
+
+// --- calendario: impegni Google in Agenda e in Ripianifica ---
+async function gevLoad(from,to,interactive){
+  const u=`https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=2500&timeMin=${encodeURIComponent(new Date(from+'T00:00:00').toISOString())}&timeMax=${encodeURIComponent(new Date(addDays(to,1)+'T00:00:00').toISOString())}`;
+  const j=await gJ(u,{},interactive);const out=[];
+  for(const ev of (j.items||[])){if(ev.status==='cancelled'||ev.transparency==='transparent'||!ev.start||!ev.start.dateTime)continue;
+    if(ev.extendedProperties&&ev.extendedProperties.private&&(ev.extendedProperties.private.tkbId||ev.extendedProperties.private.tkbTask))continue;
+    const me=(ev.attendees||[]).find(a=>a.self);if(me&&me.responseStatus==='declined')continue;
+    const a=new Date(ev.start.dateTime),b=new Date(ev.end.dateTime||ev.start.dateTime);
+    for(let d=new Date(a.getFullYear(),a.getMonth(),a.getDate());d<b;d.setDate(d.getDate()+1)){const ds=iso(d);const s=ds===iso(a)?a.getHours()*60+a.getMinutes():0;const e=ds===iso(b)?b.getHours()*60+b.getMinutes():24*60;if(e>s)out.push({id:ev.id,d:ds,s,e,tit:ev.summary||'Impegno',href:ev.htmlLink||''})}}
+  S._gev={from,to,t:Date.now(),items:out};return out}
+const gevFor=days=>S._gev?S._gev.items.filter(x=>days.includes(x.d)):[];
+function gevEnsure(from,to){if(!gOn()||!gPref('busy')||!gValid())return;const G=S._gev;if(G&&G.from<=from&&G.to>=to&&Date.now()-G.t<5*60000)return;if(S._gevBusy)return;S._gevBusy=true;
+  gevLoad(from<(G&&G.from)?from:from,to,false).then(()=>schedule()).catch(()=>{}).finally(()=>{S._gevBusy=false})}
+const gBusyInc=()=>(S._gev?S._gev.items:[]).map(x=>({data:x.d,ora:mh(x.s),durata:x.e-x.s,stato:'Svolto'}));
+
+function gSetHTML(){const on=gOn(),q=calQ().length;
+  return `<h2 id="google">Google: posta e calendario</h2><p class="note" style="margin-top:-4px">Ognuno collega il proprio account teknesco.it su ogni dispositivo. Il CRM legge la posta (non invia e non cancella nulla) e scrive solo gli appuntamenti del CRM nel tuo Google Calendar.</p>
+  <div class="card calset">${!gId()?'<p class="note red" style="margin:0">Collegamento non ancora configurato: manca la chiave dell\'app Google (googleClientId in config.js).</p>':`
+    <div class="row">${GLOGO}<span>${on?(gValid()?'<b>Collegato</b>':'<b>Collegato</b> · accesso da rinnovare con un tocco')+' come '+h(S.email||''):'Non collegato su questo dispositivo'}</span><span style="flex:1"></span>${on?`${gValid()?'':'<button class="btn sm" id="gConn" type="button">Rinnova accesso</button>'}<button class="btn ghost sm" id="gOff" type="button">Scollega</button>`:'<button class="btn sm" id="gConn" type="button">Collega Google</button>'}</div>
+    <label class="row chk"><input type="checkbox" id="gCal" ${gPref('cal')?'checked':''}><span><b>Invia i miei appuntamenti a Google Calendar</b><small>Quelli in cui sei referente, da ieri in avanti; si aggiornano o si cancellano quando li modifichi nel CRM.</small></span></label>
+    <label class="row chk"><input type="checkbox" id="gBusy" ${gPref('busy')?'checked':''}><span><b>Mostra i miei impegni Google in Agenda</b><small>Compaiono in grigio e Ripianifica mette le task attorno a loro.</small></span></label>
+    ${on?`<div class="row"><button class="btn ghost sm" id="gAll" type="button">Invia ora gli appuntamenti futuri</button><span class="note" id="gAllS">${q?q+' in attesa di invio':''}</span></div>`:''}`}</div>`}
+function wireGSet(){const c=$('#gConn');if(c)c.onclick=async()=>{try{await gToken(true);toast('Google collegato');render()}catch(e){toast(gErr(e))}};
+  const o=$('#gOff');if(o)o.onclick=gScollega;
+  const gc=$('#gCal');if(gc)gc.onchange=()=>lsSet('tkb-g-cal',gc.checked?'':'0');
+  const gb=$('#gBusy');if(gb)gb.onchange=()=>{lsSet('tkb-g-busy',gb.checked?'':'0');S._gev=null};
+  const ga=$('#gAll');if(ga)ga.onclick=async()=>{const n=calTutti();try{await gToken(true)}catch(e){return toast(gErr(e))}$('#gAllS').textContent=n?'Invio di '+n+' appuntamenti…':'Nessun appuntamento nuovo da inviare';await runCal();toast(n?'Appuntamenti inviati a Google Calendar':'Già tutto in Google Calendar');render()}}
 views.andamento=()=>{
   const T=V('task'),C=V('condomini');
   const grid=(seg)=>{const tt=T.filter(t=>(t.segmento||'Acquisizione')===seg);const n=(st,tp)=>tt.filter(t=>t.stato===st&&t.tipologia===tp).length;
@@ -1560,7 +1717,8 @@ function agDays(){const u=S.ui,C=calCfg();const n=innerWidth<700?1:(u.ag7||C.gio
 function agItems(days){const set=new Set(days),T=V('task'),I=V('incontri'),items=[];
   for(const m of I)if(m.ora&&set.has(m.data)&&m.stato!=='Annullato')items.push({k:'inc',id:m.id,d:m.data,s:hm(m.ora),e:hm(m.ora)+durInc(m),tit:(m.tipo==='Incontro'?'':m.tipo+' · ')+(ammShort(m.amministratoreId)||m.partner||m.tipo),sub:m.luogo||'',cls:'inc'+(m.stato==='Pianificato'?' pl':'')});
   for(const t of T)blk(t).forEach((b,i)=>{if(set.has(b.d))items.push({k:'task',id:t.id,bi:i,d:b.d,s:hm(b.s),e:hm(b.e),tit:t.titolo,sub:[condName(t.condominioId)||ammShort(t.amministratoreId),!S.ref?t.referente:''].filter(Boolean).join(' · '),cls:'u'+urgOf(t)+(t.stato==='Completata'?' done':'')+(t.scadenza&&fineBlocchi(t)>t.scadenza&&t.stato!=='Completata'?' late':'')+(t.fisso?' fx':'')})});
-  return items}
+  if(gOn()&&gPref('busy'))for(const x of gevFor(days))items.push({k:'gcal',id:x.id,d:x.d,s:Math.max(x.s,ag.h0*60),e:Math.min(x.e,ag.h1*60),tit:x.tit,sub:'Google Calendar',cls:'gcal',href:x.href});
+  return items.filter(i=>i.e>i.s)}
 function layout(list){list.sort((a,b)=>a.s-b.s||b.e-a.e);let cl=[],end=-1;const out=[];
   const flush=()=>{const lanes=[];for(const it of cl){let l=lanes.findIndex(e=>e<=it.s);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=it.e;it.lane=l}for(const it of cl)it.lanes=lanes.length;out.push(...cl);cl=[]};
   for(const it of list){if(it.s>=end&&cl.length)flush();cl.push(it);end=Math.max(end,it.e)}if(cl.length)flush();return out}
@@ -1579,11 +1737,11 @@ views.gantt=()=>{
   const cols=days.map(d=>{const L=layout(items.filter(i=>i.d===d));
     const off=[[ag.h0*60,O.ini],[O.pa,O.pb],[O.fin,ag.h1*60]].filter(x=>x[1]>x[0]).map(([a,z])=>`<div class="off" style="top:${(a-ag.h0*60)/60*H}px;height:${(z-a)/60*H}px"></div>`).join('');
     const di=dayInfo(d);return `<div class="dcol ${di.work?'':'we'} ${di.tipo&&di.tipo!=='riposo'&&!di.work?'hol':''}" data-d="${d}">${di.work?off:''}${d===td&&nowM>ag.h0*60&&nowM<ag.h1*60?`<div class="now" style="top:${(nowM-ag.h0*60)/60*H}px"></div>`:''}
-    ${L.map(i=>`<div class="blk ${i.k} ${h(i.cls)}" data-k="${i.k}" data-id="${h(i.id)}" data-bi="${i.bi??''}" style="top:${(i.s-ag.h0*60)/60*H}px;height:${Math.max(18,(i.e-i.s)/60*H-2)}px;left:calc(${i.lane/i.lanes*100}% + 2px);width:calc(${100/i.lanes}% - 4px)" title="${h(i.tit)} · ${mh(i.s)}–${mh(i.e)}"><div class="bt">${h(i.tit)}</div><div class="bs">${mh(i.s)}–${mh(i.e)}${i.sub?' · '+h(i.sub):''}</div><div class="rsz"></div></div>`).join('')}</div>`}).join('');
+    ${L.map(i=>`<div class="blk ${i.k} ${h(i.cls)}" data-k="${i.k}" data-id="${h(i.id)}"${i.href?` data-href="${h(i.href)}"`:''} data-bi="${i.bi??''}" style="top:${(i.s-ag.h0*60)/60*H}px;height:${Math.max(18,(i.e-i.s)/60*H-2)}px;left:calc(${i.lane/i.lanes*100}% + 2px);width:calc(${100/i.lanes}% - 4px)" title="${h(i.tit)} · ${mh(i.s)}–${mh(i.e)}"><div class="bt">${h(i.tit)}</div><div class="bs">${mh(i.s)}–${mh(i.e)}${i.sub?' · '+h(i.sub):''}</div><div class="rsz"></div></div>`).join('')}</div>`}).join('');
   const lbl=days.length===1?fdl(days[0]):`${fd(days[0])} – ${fd(days[days.length-1])}`;
   return `<div class="head"><div><h1>Pianificazione</h1><p class="sub">Settimana di lavoro: appuntamenti e blocchi di ore delle task${S.ref&&S.ref!=='__nessuno__'?' · '+h(S.ref):' · tutti i referenti'}</p></div>
   <div class="bar"><button class="btn ghost" id="aAuto" title="Colloca negli spazi liberi le task non fissate a mano">Ripianifica</button><button class="btn" id="aNew">Nuovo blocco</button></div></div>
-  <p class="summary">${h(wkTask.toFixed(1).replace('.0',''))} h di task su ${h(capW)} disponibili · ${senza.length} da collocare · <span class="${risk?'red':''}">${risk} a rischio</span> · ${items.filter(i=>i.k==='inc').length} appuntamenti${sulFest.length?` · <span class="red">${sulFest.length} task con ore in giorni non lavorativi</span>${sulFest.some(t=>!t.fisso)?'':' (spostate a mano)'}`:''}</p>
+  <p class="summary">${h(wkTask.toFixed(1).replace('.0',''))} h di task su ${h(capW)} disponibili · ${senza.length} da collocare · <span class="${risk?'red':''}">${risk} a rischio</span> · ${items.filter(i=>i.k==='inc').length} appuntamenti${gOn()&&calQ().length?` · ${calQ().length} da inviare a Google Calendar <button class="btn ghost sm" id="gSyncNow" type="button">Invia</button>`:''}${gOn()&&gPref('busy')&&!gValid()?` · <button class="btn ghost sm" id="gSyncNow" type="button">Mostra impegni Google</button>`:''}${sulFest.length?` · <span class="red">${sulFest.length} task con ore in giorni non lavorativi</span>${sulFest.some(t=>!t.fisso)?'':' (spostate a mano)'}`:''}</p>
   <div class="bar agbar"><button class="btn ghost sm" id="aPrev" aria-label="Precedente">‹</button><button class="btn ghost sm" id="aToday">Oggi</button><button class="btn ghost sm" id="aNext" aria-label="Successivo">›</button><strong>${h(lbl)}</strong><span class="grow"></span>${innerWidth<700?'':`<label class="note nowrap"><input type="checkbox" id="a7" ${u.ag7?'checked':''} style="min-height:auto"> sabato e domenica</label>`}</div>
   <div class="agwrap"><div class="ag" id="ag" style="--H:${H}px;--n:${days.length}">
     <div class="aghead"><div></div>${days.map(d=>{const di=dayInfo(d);return `<div class="${d===td?'td':''} ${di.nome&&!di.work?'holh':''}">${h(new Date(d+'T12:00:00').toLocaleDateString('it-IT',{weekday:'short'}))} <b>${+d.slice(8)}</b>${di.nome?`<small class="holn" title="${h(di.nome)}">${h(di.work?di.nome+' (si lavora)':di.nome)}</small>`:''}</div>`}).join('')}</div>
@@ -1604,10 +1762,14 @@ views.gantt.after=()=>{
   const b=$('#agb');if(b&&!u.agScrolled){b.scrollTop=(orario().ini-60-ag.h0*60)/60*H;u.agScrolled=1}else if(b&&u.agTop!=null)b.scrollTop=u.agTop;
   if(b)b.onscroll=()=>{u.agTop=b.scrollTop};
   wireAgenda();
+  const ag0=$('#ag');if(ag0)ag0.addEventListener('click',e=>{const g=e.target.closest('.blk.gcal');if(g&&g.dataset.href)window.open(g.dataset.href,'_blank','noopener')});
+  gevEnsure(days[0],days[days.length-1]);
+  const gs=$('#gSyncNow');if(gs)gs.onclick=async()=>{try{await gToken(true);await runCal();render()}catch(e){toast(gErr(e))}};
 };
 async function ripianifica(){const btn=$('#aAuto');if(btn){btn.disabled=true;btn.textContent='Pianifico…'}
+  if(gOn()&&gPref('busy')){try{await gToken(true);await gevLoad(today(),addDays(today(),90),true)}catch(e){toast('Impegni Google non letti: '+gErr(e))}}
   const T=V('task'),I=V('incontri');const refsIn=S.ref&&S.ref!=='__nessuno__'?[S.ref]:[...new Set(T.filter(t=>t.stato!=='Completata').map(t=>t.referente).filter(Boolean))];
-  let n=0;for(const r of refsIn){const tt=T.filter(t=>t.referente===r);const P=autoPiano(r,tt,I.filter(m=>m.referente===r));
+  let n=0;for(const r of refsIn){const tt=T.filter(t=>t.referente===r);const P=autoPiano(r,tt,I.filter(m=>m.referente===r).concat(r===S.myName&&gOn()&&gPref('busy')?gBusyInc():[]));
     for(const t of tt){if(!(t.id in P))continue;const nb=P[t.id];if(JSON.stringify(nb)===JSON.stringify(blk(t)))continue;const o={...t,blocchi:nb};if(nb.length&&!o.pianoFine0)o.pianoFine0=nb[nb.length-1].d;if(await save('task',o))n++}}
   toast(n?`Pianificate ${n} task`:'Il piano era già aggiornato');if(btn){btn.disabled=false;btn.textContent='Ripianifica'}render()}
 // blocca lo zoom anche su Safari per iPhone/iPad, che ignora user-scalable=no
@@ -1858,8 +2020,8 @@ async function save(coll,obj,msg){
   const row={coll,id:o.id,referente:coll==='config'?null:(o.referente||null),data:o};
   const {error}=await sb.from('docs').upsert(row);
   if(error){toast(/row-level security|permission/i.test(error.message)?'Non hai i permessi per modificare questa scheda':'Salvataggio non riuscito: '+error.message);return false}
-  applyRow(row);schedule();if(msg)toast(msg);if(['condomini','partner','amministratori'].includes(coll)&&needsGeo(o)&&!(coll==='partner'&&isConc(o)))queueGeo(coll,o.id);return true}
-async function del(coll,id){const {error}=await sb.from('docs').delete().match({coll,id});if(error){toast('Eliminazione non riuscita');return false}dropRow(coll,id);schedule();toast('Eliminato');return true}
+  applyRow(row);schedule();if(msg)toast(msg);if(['condomini','partner','amministratori'].includes(coll)&&needsGeo(o)&&!(coll==='partner'&&isConc(o)))queueGeo(coll,o.id);calHook(coll,o);return true}
+async function del(coll,id){const prev=S.by[id];const {error}=await sb.from('docs').delete().match({coll,id});if(error){toast('Eliminazione non riuscita');return false}dropRow(coll,id);calHook(coll,prev,true);schedule();toast('Eliminato');return true}
 async function loadAll(){
   const all=[];for(let from=0;;from+=1000){const {data,error}=await sb.from('docs').select('coll,id,data').order('coll').order('id').range(from,from+999);if(error)throw error;all.push(...data);if(data.length<1000)break}
   for(const c of COLLS)S.d[c]=[];S.meta=null;for(const r of all)applyRow(r);index()}
@@ -1942,6 +2104,7 @@ views.impostazioni=()=>{
   <h2>Orario di lavoro e ore per le task</h2><p class="note" style="margin-top:-4px">Ore al giorno lavorativo che ogni referente dedica alle task e orario di lavoro: "Ripianifica" colloca i blocchi solo in questi orari, attorno agli appuntamenti.</p>
   <div class="bar" id="capBox">${[...new Set([...refs(),...S.d.task.map(t=>t.referente).filter(Boolean)])].map(r=>`<label class="note">${h(r)}<input type="number" min="0.5" max="12" step="0.5" data-cap="${h(r)}" value="${h(capOf(r))}" style="width:90px" ${S.vedeTutto?'':'disabled'}></label>`).join('')}</div><div class="bar">${(()=>{const O=orario();return [['oIni','Inizio',O.ini],['oPa','Pausa dalle',O.pa],['oPb','alle',O.pb],['oFin','Fine',O.fin]].map(([id,l,v])=>`<label class="note">${l}<input type="time" id="${id}" value="${mh(v)}" step="900" ${S.vedeTutto?'':'disabled'}></label>`).join('')})()}${S.vedeTutto?'<button class="btn ghost" id="capSave" type="button">Salva</button>':''}</div>
   ${calSetHTML()}
+  ${gSetHTML()}
   ${aiSetHTML()}
   <h2>Dettatura</h2><p class="note">${SR?'Il riconoscimento vocale è disponibile in questo browser.':'Questo browser non offre il riconoscimento vocale: usa Chrome, Edge o Safari, oppure il microfono della tastiera del telefono.'} La voce viene trascritta dal browser stesso (in Chrome tramite i server di Google), senza costi.</p>
   <h2>Collegamenti</h2><div class="grid g2"><div class="card"><h3>Gmail</h3><p class="note">Prossimo passo: dalle email degli amministratori (riconosciuti dal dominio) nasceranno task e promemoria. Nel frattempo usa "Da un'email" nella sezione Task.</p></div>
@@ -1950,7 +2113,7 @@ views.impostazioni=()=>{
   <h2>Backup</h2><p class="note">Copia tutti i dati che vedi in formato JSON, da conservare.</p><button class="btn ghost" id="bk">Copia backup</button>`;
 };
 views.impostazioni.after=()=>{
-  wireImport();wireCalSet();wireAiSet();
+  wireImport();wireCalSet();wireAiSet();wireGSet();
   const cs=$('#capSave');if(cs)cs.onclick=async()=>{const c=JSON.parse(JSON.stringify((S.cfg&&S.cfg.pianificazione)||{predefinite:4,oreGiorno:{}}));c.oreGiorno=c.oreGiorno||{};document.querySelectorAll('[data-cap]').forEach(i=>{const v=+i.value;if(v>0)c.oreGiorno[i.dataset.cap]=v});c.orario={inizio:$('#oIni').value||'09:00',pausaDa:$('#oPa').value||'13:00',pausaA:$('#oPb').value||'14:00',fine:$('#oFin').value||'18:00'};await save('config',{...c,id:'pianificazione'},'Ore disponibili salvate')};
   const upd=async(m,patch)=>{const {error}=await sb.from('membri').update(patch).eq('email',m.email);if(error)toast('Modifica non riuscita: '+error.message);else{toast('Team aggiornato');loadTeam().then(render)}};
   document.querySelectorAll('[data-role]').forEach(s=>s.onchange=()=>upd(S.team.membri[+s.dataset.role],{ruolo:s.value}));
@@ -1992,7 +2155,7 @@ async function start(session){
   if(!session){loginView();return}
   document.body.classList.remove('nologin');
   $('#main').innerHTML='<p class="muted">Caricamento dei dati…</p>';
-  try{await loadTeam();await loadAll();S.loaded=true;
+  try{await loadTeam();await loadAll();S.loaded=true;if(gId())loadGIS().catch(()=>{});
     try{if(S.vedeTutto){const r=localStorage.getItem('tkRef');if(r&&refs().includes(r)){S.ref=r;setupWho()}}}catch(e){}
     subscribeLive();render()}
   catch(e){$('#main').innerHTML='<div class="banner">Non riesco a leggere i dati: '+h(e.message||'')+'. Controlla di aver eseguito lo schema del database (README, passo 2).</div>'}
@@ -2004,8 +2167,8 @@ async function init(){
 }
 
 // ---------- routing e render ----------
-const GRP={home:'home',gantt:'agenda',calendario:'agenda',mappa:'mappa',inc:'agenda',task:'task',piano:'task',clienti:'clienti',amministratori:'clienti',partner:'clienti',cond:'clienti',amm:'clienti',andamento:'andamento',offerte:'andamento',crediti:'andamento',impostazioni:'impostazioni'};
-const SUBN={agenda:['Agenda',[['gantt','Settimana'],['calendario','Mese']]],task:['Task',[['task','Elenco'],['piano','Per settimana']]],clienti:['Clienti',[['clienti','Condomini'],['amministratori','Amministratori'],['partner','Fornitori']]],andamento:['Andamento',[['andamento','Riepilogo'],['offerte','Offerte'],['crediti','Crediti']]]};
+const GRP={home:'home',gantt:'agenda',calendario:'agenda',mappa:'mappa',inc:'agenda',task:'task',piano:'task',posta:'task',clienti:'clienti',amministratori:'clienti',partner:'clienti',cond:'clienti',amm:'clienti',andamento:'andamento',offerte:'andamento',crediti:'andamento',impostazioni:'impostazioni'};
+const SUBN={agenda:['Agenda',[['gantt','Settimana'],['calendario','Mese']]],task:['Task',[['task','Elenco'],['piano','Per settimana'],['posta','Posta']]],clienti:['Clienti',[['clienti','Condomini'],['amministratori','Amministratori'],['partner','Fornitori']]],andamento:['Andamento',[['andamento','Riepilogo'],['offerte','Offerte'],['crediti','Crediti']]]};
 function route(){const r=(location.hash||'#home').slice(1);const m=r.match(/^(cond|amm|inc)-([A-Za-z0-9]+)$/);return m?{v:m[1],id:m[2]}:{v:views[r]?r:'home'}}
 let lastRoute='';
 function render(){
@@ -2034,7 +2197,7 @@ $('#tMic').onclick=()=>recordDlg();$('#nav').addEventListener('click',e=>{if(e.t
 window.addEventListener('hashchange',menuOff);document.addEventListener('keydown',e=>{if(e.key==='Escape')menuOff()});
 $('#navRec').onclick=()=>recordDlg();$('#fab').onclick=()=>recordDlg();
 window.addEventListener('hashchange',render);
-document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;return}if(e.target.closest('.noopen'))return;const t=e.target.closest('[data-task]');if(t&&!e.target.closest('dialog'))editTask(S.by[t.dataset.task])});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;return}const hr=e.target.closest('.lrow[data-href]');if(hr){if(hr.dataset.href)window.open(hr.dataset.href,'_blank','noopener');return}if(e.target.closest('.noopen'))return;const t=e.target.closest('[data-task]');if(t&&!e.target.closest('dialog'))editTask(S.by[t.dataset.task])});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'){const g=e.target.closest&&e.target.closest('.tk[data-go],.tk[data-task],.trow,.lrow');if(g)g.click()}});
 
 $('#refSel').onchange=e=>{S.ref=e.target.value;try{localStorage.setItem('tkRef',S.ref)}catch(x){}render()};
