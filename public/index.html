@@ -488,6 +488,45 @@ nav.side .navset .ni{color:var(--muted)}
 
 /* niente zoom con doppio tocco o pizzico: si può solo scorrere */
 html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+
+/* mappa */
+.mapwrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start;margin-top:8px}
+.mapslot{position:relative;isolation:isolate;z-index:0;height:calc(100vh - 250px);min-height:440px;border-radius:18px;overflow:hidden;box-shadow:0 0 0 .5px var(--line),0 6px 24px rgba(0,0,0,.08);background:var(--fill);display:grid}
+.mapslot .empty{place-self:center}
+.mapel{width:100%;height:100%}
+.leaflet-container{font:inherit;background:var(--fill)}
+@media (prefers-color-scheme:dark){.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88)}}
+.leaflet-popup-content-wrapper{border-radius:14px;background:var(--glassBg,var(--bg));color:var(--ink);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
+.leaflet-popup-tip{background:var(--bg)}
+.leaflet-popup-content{margin:12px 14px}
+.pp{display:flex;flex-direction:column;gap:4px;font-size:14px}.pp b{font-size:15px}.pp small{color:var(--muted);font-size:12.5px}.pp .muted{color:var(--muted)}
+.pp ul{margin:4px 0;padding-left:16px}.pp li{cursor:pointer;margin:2px 0}.pp li:hover{color:var(--brand)}
+.pp .pa{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.pp .btn{min-height:32px;padding:4px 12px;font-size:13px}
+.mk{background:none;border:0}
+.mk i{display:block;width:16px;height:16px;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);box-sizing:border-box}
+.mk.mp i{border-radius:3px;transform:rotate(45deg) scale(.9)}
+.mk.ma i{border-radius:4px}
+.mk b{position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:var(--red);border:1.5px solid #fff}
+.mk.ms span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#1c1c1e;color:#fff;font-weight:700;font-size:13px;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.mapchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mchip{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:6px 12px;min-height:32px;font:inherit;font-size:13px;cursor:pointer;background:var(--fill);color:var(--muted)}
+.mchip.on{background:var(--glassBg,var(--bg));color:var(--ink);box-shadow:0 0 0 .5px var(--line),0 2px 8px rgba(0,0,0,.08)}
+.mchip i{width:11px;height:11px;border-radius:50%;flex:none;opacity:.5}.mchip.on i{opacity:1}
+.mchip i.dia{background:#5856d6;border-radius:2px;transform:rotate(45deg) scale(.85)}.mchip i.sq{background:#0a84ff;border-radius:2px}.mchip i.dot{background:var(--red);width:8px;height:8px}
+.mchip small{color:var(--muted);font-size:12px}
+.mappanel{display:flex;flex-direction:column;gap:12px}
+.mappanel .card{padding:14px}
+.mappanel h3{margin:12px 0 6px;font-size:15px}
+.mdh{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;text-align:center;margin-bottom:8px}.mdh small{display:block;font-size:12px}
+.stops{list-style:none;margin:0 0 10px;padding:0}
+.stops li{display:flex;gap:10px;align-items:flex-start;padding:8px 4px;border-radius:10px;cursor:pointer}.stops li:hover{background:var(--fill)}
+.stops .sn{width:24px;height:24px;border-radius:50%;background:#1c1c1e;color:#fff;font-weight:700;font-size:12px;display:grid;place-items:center;flex:none}
+@media (prefers-color-scheme:dark){.stops .sn,.mk.ms span{background:#f2f2f7;color:#1c1c1e;border-color:#1c1c1e}}
+.nearl{display:flex;flex-direction:column}
+.nr{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:.5px solid var(--line)}.nr:first-child{border-top:0}
+.nr .lb{flex:1}
+body.placing .leaflet-container{cursor:crosshair}
+@media (max-width:900px){.mapwrap{grid-template-columns:1fr}.mapslot{height:52vh;min-height:320px;border-radius:16px}.mapchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:10px -16px 0;padding:0 16px 4px}.mapchips::-webkit-scrollbar{display:none}.mchip{flex:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -905,14 +944,14 @@ function emailDlg(){
 }
 
 // ---------- incontri ----------
-function editIncontro(inc={}){
+function editIncontro(inc={},opt={}){
   const isNew=!inc.id;
   inc={data:today(),ora:'',tipo:'Incontro',stato:isNew&&!inc.data?'Pianificato':'Svolto',amministratoreId:'',partner:'',referente:S.ref||S.myName||refs()[0]||'',luogo:'',partecipanti:'',temi:'',punti:[],resoconto:'',...clean(inc)};
   if(isNew&&inc.data>=today())inc.stato='Pianificato';
   const F=[{k:'data',l:'Data',t:'date'},{k:'ora',l:'Ora',t:'time'},{k:'tipo',l:'Tipo',t:'select',o:TIPI_INC},{k:'stato',l:'Stato',t:'select',o:['Pianificato','Svolto','Annullato']},
     {k:'amministratoreId',l:'Amministratore',t:'select',o:ammOpts(),empty:'— nessuno —'},{k:'partner',l:'Oppure partner / altro',t:'text'},
     {k:'referente',l:'Referente',t:'select',o:refs()},{k:'durata',l:'Durata (minuti)',t:'number'},{k:'luogo',l:'Luogo'},{k:'partecipanti',l:'Partecipanti',w:1},{k:'temi',l:'Temi / ordine del giorno',t:'textarea',w:1,rows:3}];
-  const fn=async v=>{if(!v.data){toast('Indica la data');return false}const o={...inc,...v};if(isNew)o.id=nid('i');if(await save('incontri',o,isNew?'Appuntamento creato':'Salvato')){if(isNew)location.hash='inc-'+o.id}};
+  const fn=async v=>{if(!v.data){toast('Indica la data');return false}const o={...inc,...v};if(isNew)o.id=nid('i');if(await save('incontri',o,isNew?'Appuntamento creato':'Salvato')){if(isNew&&!opt.stay)location.hash='inc-'+o.id}};
   fn.del=()=>{del('incontri',inc.id);location.hash='calendario'};
   formDlg(isNew?'Nuovo appuntamento':'Modifica incontro',F,inc,fn);
 }
@@ -998,7 +1037,7 @@ function editCredito(e={}){
 }
 function editPartner(p={}){
   const isNew=!p.id;p={nome:'',tipo:'Manutentore',telefono:'',email:'',note:'',...p};
-  const F=[{k:'nome',l:'Nome'},{k:'tipo',l:'Tipo',t:'select',o:TIPI_PART},{k:'telefono',l:'Telefono'},{k:'email',l:'Email'},{k:'note',l:'Note',t:'textarea',w:1,rows:3}];
+  const F=[{k:'nome',l:'Nome'},{k:'tipo',l:'Tipo',t:'select',o:TIPI_PART},{k:'telefono',l:'Telefono'},{k:'email',l:'Email'},{k:'indirizzo',l:'Indirizzo (sede o magazzino)'},{k:'citta',l:'Città'},{k:'note',l:'Note',t:'textarea',w:1,rows:3}];
   const fn=async v=>{const x={...p,...v};if(isNew)x.id=nid('p');return save('partner',x,'Salvato')};fn.del=()=>del('partner',p.id);
   formDlg(isNew?'Nuovo partner':p.nome,F,p,fn);
 }
@@ -1057,6 +1096,119 @@ views.home=()=>{
   ${noRes.length?`<h2>Resoconti da scrivere</h2><div class="list">${noRes.map(m=>lrow(`data-go="inc-${h(m.id)}"`,h(fd(m.data).slice(0,5)),'inc',ammShort(m.amministratoreId)||m.partner||m.tipo,'incontro svolto senza resoconto')).join('')}</div>`:''}
   ${scad.length?`<h2>Contratti concorrenti in scadenza</h2><div class="list">${sortBy(scad,x=>x.i.scadenzaContratto).map(x=>lrow(`data-go="cond-${h(x.c.id)}"`,h(fd(x.i.scadenzaContratto)),'uMedia',x.c.nome,x.i.contrattoEsistente||x.i.tipo)).join('')}</div>`:''}
   </div>`;
+};
+
+// ---------- mappa: posizioni (OpenStreetMap / Nominatim) ----------
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const CITTA_DEF='Genova';
+const MAP_COL={Cliente:'#17af66','In assemblea':'#30b0c7',Offerta:'#ff9f0a',Sopralluogo:'#af52de',Prospect:'#8e8e93',Perso:'#c7c7cc'};
+const isConc=p=>/concorrent|esco/i.test(p.tipo||'');
+function geoKey(o){const a=(o.indirizzo||'').trim();return a?a.toLowerCase()+'|'+((o.citta||'').trim()||CITTA_DEF).toLowerCase():''}
+function geoOf(o){return o&&o.geo&&!o.geo.none&&o.geo.lat!=null?o.geo:null}
+function needsGeo(o){const k=geoKey(o);return !!k&&(!o.geo||o.geo.q!==k)}
+async function geocode(addr,citta,strict){
+  addr=(addr||'').trim();citta=(citta||'').trim()||CITTA_DEF;if(!addr)return null;
+  const m=addr.match(/^(.*?)[\s,]+(\d+)\s*[a-z]?\b/i),name=m?m[1].replace(/^(via|v\.|corso|c\.so|piazza|p\.zza|salita|vico|largo|viale)\s+/i,'').trim():addr,num=m?m[2]:'';
+  const pre=(addr.match(/^(via|corso|piazza|salita|vico|largo|viale|passo|strada|scalinata|mura)\b/i)||[])[0];
+  const tries=[{street:(num?num+' ':'')+(pre?pre+' ':'')+name,city:citta},{q:`${addr}, ${citta}`}];
+  if(!strict)tries.push({q:addr});
+  for(const p of tries){const u=new URLSearchParams({format:'jsonv2',limit:'5',countrycodes:'it',addressdetails:'1','accept-language':'it',...p});
+    let r=[];try{const x=await fetch('https://nominatim.openstreetmap.org/search?'+u);if(x.ok)r=await x.json()}catch(e){}
+    await sleep(window.__geoWait||1100);
+    const inC=r.filter(x=>{const a=x.address||{};return [a.city,a.town,a.village,a.municipality].some(v=>v&&v.toLowerCase()===citta.toLowerCase())});
+    const best=inC[0]||(p.q===addr?r[0]:null);
+    if(best){const a=best.address||{};return {lat:+(+best.lat).toFixed(6),lng:+(+best.lon).toFixed(6),label:[a.road,a.house_number].filter(Boolean).join(' ')+(a.suburb||a.city_district?' · '+(a.suburb||a.city_district):'')+(a.city&&a.city.toLowerCase()!==CITTA_DEF.toLowerCase()?' · '+a.city:''),prec:a.house_number?'civico':a.road?'via':'zona',src:'auto'}}}
+  return {none:true}}
+const GEOQ=[];let geoBusy=false;
+function queueGeo(coll,id){if(!GEOQ.some(x=>x[1]===id))GEOQ.push([coll,id]);if(!geoBusy)runGeo()}
+async function runGeo(){geoBusy=true;S._geo=S._geo||{done:0,tot:0};S._geo.tot=Math.max(S._geo.tot,S._geo.done+GEOQ.length);
+  while(GEOQ.length){const [coll,id]=GEOQ.shift();const o=S.by[id];if(o&&needsGeo(o)){const k=geoKey(o);const g=await geocode(o.indirizzo,o.citta,coll==='condomini');const cur=S.by[id];if(g&&cur&&geoKey(cur)===k){await save(coll,{...cur,geo:{...g,q:k}})}}
+    S._geo.done++;const pe=$('#geoProg');if(pe)pe.textContent=`Ricerca posizioni: ${S._geo.done} di ${S._geo.tot}`}
+  geoBusy=false;S._geo=null;schedule()}
+function geoTargets(){return [...V('condomini').map(o=>['condomini',o]),...V('partner').filter(p=>!isConc(p)).map(o=>['partner',o]),...V('amministratori').map(o=>['amministratori',o])].filter(([c,o])=>needsGeo(o)&&(S.vedeTutto||c!=='condomini'||o.referente===S.myName))}
+let LF=null;function loadLeaflet(){if(window.L)return Promise.resolve();if(LF)return LF;LF=new Promise((res,rej)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';s.onload=()=>res();s.onerror=()=>{LF=null;rej(new Error('impossibile caricare la mappa: controlla la connessione'))};document.head.appendChild(s)});return LF}
+function kmBetween(a,b){const R=6371,r=x=>x*Math.PI/180,dLa=r(b.lat-a.lat),dLo=r(b.lng-a.lng);const q=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(q))}
+function incPos(m){for(const p of (m.punti||[])){const c=S.by[p.condominioId];if(geoOf(c))return {g:c.geo,o:c,k:'c'}}
+  const pt=m.partner&&V('partner').find(p=>p.nome.toLowerCase()===m.partner.toLowerCase());if(geoOf(pt))return {g:pt.geo,o:pt,k:'p'};
+  const a=S.by[m.amministratoreId];if(geoOf(a))return {g:a.geo,o:a,k:'a'};return null}
+function openTasksOf(kind,o){const T=V('task').filter(t=>t.stato!=='Completata');return kind==='c'?T.filter(t=>t.condominioId===o.id):kind==='a'?T.filter(t=>t.amministratoreId===o.id&&!t.condominioId):[]}
+function mapUI(){const u=S.ui;if(!u.map){const f={};for(const p of PIPE)f[p]=p!=='Perso';f.man=true;f.amm=false;u.map={f,soloTask:false}}if(!u.map.day)u.map.day=isWork(today())?today():nextWork(today());return u.map}
+function dayStops(day){return sortBy(V('incontri').filter(m=>m.data===day&&m.stato!=='Annullato'),m=>m.ora||'99')}
+function mapsLink(pts){if(!pts.length)return '';const ll=g=>g.lat+','+g.lng;const dest=pts[pts.length-1],wp=pts.slice(0,-1);return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(ll(dest))+(wp.length?'&waypoints='+encodeURIComponent(wp.map(ll).join('|')):'')}
+function pianificaVisita(kind,o,day){const st=dayStops(day).filter(m=>m.ora);let ora='09:00';if(st.length){const l=st[st.length-1];ora=mh(Math.min(hm(l.ora)+(+l.durata||60)+30,17*60))}
+  const base={data:day,ora,stato:'Pianificato',durata:60};
+  if(kind==='c')editIncontro({...base,tipo:'Sopralluogo',amministratoreId:o.amministratoreId||'',luogo:o.indirizzo||o.nome,punti:[{condominioId:o.id,note:''}],...(o.referente?{referente:o.referente}:{})},{stay:true});
+  else if(kind==='p')editIncontro({...base,tipo:'Incontro partner',partner:o.nome,luogo:o.indirizzo||''},{stay:true});
+  else editIncontro({...base,tipo:'Incontro',amministratoreId:o.id,luogo:o.indirizzo||''},{stay:true})}
+views.mappa=()=>{const M=mapUI(),day=M.day,stops=dayStops(day);
+  const C=V('condomini'),P=V('partner').filter(p=>!isConc(p)),A=V('amministratori');
+  const pos=stops.map(m=>({m,p:incPos(m)}));const withP=pos.filter(x=>x.p);
+  const inDay=new Set(pos.filter(x=>x.p).map(x=>x.p.o.id));
+  let near=[];if(withP.length){for(const c of C){const g=geoOf(c);if(!g||inDay.has(c.id)||c.stato==='Perso')continue;const d=Math.min(...withP.map(x=>kmBetween(g,x.p.g)));const nt=openTasksOf('c',c).length;if(d<=2.5&&(nt||c.stato!=='Cliente'))near.push({c,d,nt})}
+    near=near.sort((a,b)=>(b.nt>0)-(a.nt>0)||a.d-b.d).slice(0,8)}
+  const noGeo=geoTargets();const cnt=x=>x.filter(o=>geoOf(o)).length;
+  const notFound=[...C.map(o=>['condomini',o]),...P.map(o=>['partner',o])].filter(([c,o])=>o.geo&&o.geo.none&&!needsGeo(o));
+  const ammNF=A.filter(o=>o.geo&&o.geo.none&&!needsGeo(o)).length;
+  const lab=k=>({Prospect:'Prospect',Sopralluogo:'Sopralluogo',Offerta:'Offerta','In assemblea':'In assemblea',Cliente:'Clienti',Perso:'Persi'})[k];
+  const di=dayInfo(day);
+  return `<div class="head"><div><h1>Mappa</h1><p class="sub">Condomini, clienti e manutentori: organizza le giornate per zona</p></div></div>
+  <div class="mapwrap"><div class="mapcol"><div id="mapSlot" class="mapslot"><div class="empty" id="mapMsg">Caricamento della mappa…</div></div>
+    <div class="mapchips" role="group" aria-label="Cosa mostrare">${PIPE.map(k=>`<button type="button" class="mchip ${M.f[k]?'on':''}" data-mf="${h(k)}" aria-pressed="${!!M.f[k]}"><i style="background:${MAP_COL[k]}"></i>${lab(k)} <small>${C.filter(c=>c.stato===k).length}</small></button>`).join('')}<button type="button" class="mchip ${M.f.man?'on':''}" data-mf="man" aria-pressed="${!!M.f.man}"><i class="dia"></i>Manutentori e fornitori <small>${P.length}</small></button><button type="button" class="mchip ${M.f.amm?'on':''}" data-mf="amm" aria-pressed="${!!M.f.amm}"><i class="sq"></i>Amministratori <small>${cnt(A)}</small></button><button type="button" class="mchip ${M.soloTask?'on':''}" id="mfTask" aria-pressed="${M.soloTask}"><i class="dot"></i>Solo con task aperte</button></div></div>
+  <aside class="mappanel">
+    <div class="card mday"><div class="mdh"><button class="btn ghost sm" id="mdPrev" aria-label="Giorno precedente">‹</button><div><b>${h(fdl(day))}</b>${di.nome&&!di.work?`<small class="red">${h(di.nome)}</small>`:''}</div><button class="btn ghost sm" id="mdNext" aria-label="Giorno successivo">›</button></div>
+      ${stops.length?`<ol class="stops">${pos.map(({m,p},i)=>`<li data-stop="${h(m.id)}" tabindex="0"><span class="sn">${i+1}</span><span class="lb"><b>${h(m.ora||'--:--')} · ${h(ammShort(m.amministratoreId)||m.partner||m.tipo)}</b><small>${h([(m.punti||[]).map(x=>(S.by[x.condominioId]||{}).nome).filter(Boolean).join(', ')||m.luogo,m.tipo].filter(Boolean).join(' · '))}${p?'':' · <span class="red">senza posizione</span>'}</small></span></li>`).join('')}</ol>
+      ${withP.length?`<a class="btn sm" id="mdRoute" href="${h(mapsLink(withP.map(x=>x.p.g)))}" target="_blank" rel="noopener">Percorso in Google Maps</a>`:''}`
+      :`<p class="note">Nessun appuntamento. Tocca un condominio o un manutentore sulla mappa e scegli <b>Pianifica visita</b>.</p>`}
+      ${near.length?`<h3>Vicino al giro</h3><div class="nearl">${near.map(x=>`<div class="nr"><span class="lb"><b>${h(x.c.nome)}</b><small>${x.d<1?Math.round(x.d*1000)+' m':x.d.toFixed(1).replace('.',',')+' km'} · ${h(x.c.stato)}${x.nt?` · <span class="red">${x.nt} task</span>`:''}</small></span><button class="btn ghost sm" data-pv="c:${h(x.c.id)}">Pianifica</button></div>`).join('')}</div>`:''}
+    </div>
+    ${notFound.length?`<div class="card"><h3>Da posizionare a mano · ${notFound.length}</h3><p class="note">Indirizzo non trovato a ${CITTA_DEF}: correggilo nella scheda (anche la città), oppure tocca <b>Posiziona</b> e poi il punto sulla mappa.${ammNF?` Anche ${ammNF} amministratori non trovati (visibili attivando "Amministratori").`:''}</p><div class="nearl">${notFound.map(([c,o])=>`<div class="nr"><span class="lb"><b>${h(o.nome)}</b><small>${h(o.indirizzo||'')}${o.citta?', '+h(o.citta):''}</small></span><button class="btn ghost sm" data-place="${c}:${h(o.id)}">Posiziona</button></div>`).join('')}</div></div>`:''}
+    ${noGeo.length||S._geo?`<div class="card"><h3>Senza posizione · ${noGeo.length}</h3><p class="note" id="geoProg">${S._geo?`Ricerca posizioni: ${S._geo.done} di ${S._geo.tot}`:'Cerco gli indirizzi su OpenStreetMap (circa un secondo ciascuno); quelli non trovati li posizioni tu con un tocco sulla mappa.'}</p>
+      ${S._geo?'':`<button class="btn sm" id="geoAll" type="button">Trova le posizioni</button>`}
+      <p class="note">${noGeo.filter(x=>x[0]==='condomini').length} condomini, ${noGeo.filter(x=>x[0]==='partner').length} manutentori e fornitori, ${noGeo.filter(x=>x[0]==='amministratori').length} amministratori.</p></div>`:''}
+    <p class="note">Mappa © OpenStreetMap. Le posizioni trovate in automatico si possono correggere: apri il segnaposto e scegli <b>Sposta</b>.</p>
+  </aside></div>`};
+function mkIcon(kind,col,badge,num){const L=window.L;
+  if(num)return L.divIcon({className:'mk ms',html:`<span>${num}</span>`,iconSize:[28,28],iconAnchor:[14,14]});
+  return L.divIcon({className:'mk m'+kind,html:`<i style="--c:${col}"></i>${badge?'<b></b>':''}`,iconSize:[18,18],iconAnchor:[9,9]})}
+function popupHTML(kind,o){const day=S.ui.map.day,T=openTasksOf(kind,o),g=o.geo||{};
+  const title=kind==='c'?o.nome:kind==='p'?o.nome:(o.ragioneSociale||[o.nome,o.cognome].filter(Boolean).join(' '));
+  const sub=kind==='c'?[o.stato,ammShort(o.amministratoreId),o.referente].filter(Boolean).join(' · '):kind==='p'?[o.tipo,o.telefono].filter(Boolean).join(' · '):[o.tipo,(o.telefoni||[])[0]&&o.telefoni[0].numero].filter(Boolean).join(' · ');
+  return `<div class="pp"><b>${h(title)}</b><small>${h(sub)}</small>
+  <small class="muted">${h(o.indirizzo||'')}${g.label?' → '+h(g.label):''}${g.prec&&g.prec!=='civico'?` <span class="red">(${g.prec==='manuale'?'posizionato a mano':'posizione approssimata: '+g.prec})</span>`:''}</small>
+  ${T.length?`<ul>${T.slice(0,3).map(t=>`<li data-task="${h(t.id)}">${h(t.titolo)}${t.scadenza?' · '+h(fd(t.scadenza).slice(0,5)):''}</li>`).join('')}${T.length>3?`<li class="muted">+ altre ${T.length-3}</li>`:''}</ul>`:''}
+  <div class="pa"><button class="btn sm" data-pv="${kind}:${h(o.id)}">Pianifica visita ${h(fd(day).slice(0,5))}</button>${kind!=='p'?`<a class="btn ghost sm" href="#${kind==='c'?'cond':'amm'}-${h(o.id)}">Scheda</a>`:''}<button class="btn ghost sm" data-place="${kind==='c'?'condomini':kind==='p'?'partner':'amministratori'}:${h(o.id)}">Sposta</button></div></div>`}
+function drawMap(){const MP=S._map;if(!MP)return;const L=window.L,M=mapUI(),map=MP.map;MP.layer.clearLayers();MP.marks={};
+  const add=(kind,o,col)=>{const g=geoOf(o);if(!g)return;const T=openTasksOf(kind,o);if(M.soloTask&&!T.length)return;
+    const mk=L.marker([g.lat,g.lng],{icon:mkIcon(kind,col,T.length>0),title:o.nome||o.ragioneSociale||'',riseOnHover:true}).addTo(MP.layer);mk.bindPopup(()=>popupHTML(kind,o),{maxWidth:300});MP.marks[o.id]=mk};
+  for(const c of V('condomini'))if(M.f[c.stato])add('c',c,MAP_COL[c.stato]||'#8e8e93');
+  if(M.f.man)for(const p of V('partner'))if(!isConc(p))add('p',p,'#5856d6');
+  if(M.f.amm)for(const a of V('amministratori'))add('a',a,'#0a84ff');
+  const pts=[];dayStops(M.day).forEach((m,i)=>{const p=incPos(m);if(!p)return;pts.push([p.g.lat,p.g.lng]);const mk=L.marker([p.g.lat,p.g.lng],{icon:mkIcon('',0,0,i+1),zIndexOffset:1000}).addTo(MP.layer);mk.bindPopup(()=>`<div class="pp"><b>${h(m.ora||'')} · ${h(ammShort(m.amministratoreId)||m.partner||m.tipo)}</b><small>${h(m.tipo)} · ${h(m.luogo||'')}</small><div class="pa"><a class="btn sm" href="#inc-${h(m.id)}">Apri appuntamento</a></div></div>`);MP.marks['inc'+m.id]=mk});
+  if(pts.length>1)L.polyline(pts,{color:'#1c1c1e',weight:3,opacity:.55,dashArray:'6 8'}).addTo(MP.layer);
+  const all=Object.values(MP.marks).map(m=>m.getLatLng());if(MP.auto&&all.length&&all.length!==MP.lastN){MP.lastN=all.length;MP.prog=true;map.fitBounds(L.latLngBounds(all).pad(.08),{maxZoom:15,animate:false});MP.prog=false}}
+function placeMode(coll,id){const MP=S._map;if(!MP)return;const o=S.by[id];if(!o)return;MP.map.closePopup();S._placing={coll,id};document.body.classList.add('placing');
+  toast(`Tocca la mappa dove si trova ${o.nome||o.ragioneSociale||'la scheda'}`);$('#mapSlot')&&$('#mapSlot').scrollIntoView({block:'center',behavior:'smooth'})}
+views.mappa.after=()=>{const M=mapUI();
+  document.querySelectorAll('[data-mf]').forEach(b=>b.onclick=()=>{M.f[b.dataset.mf]=!M.f[b.dataset.mf];render()});
+  $('#mfTask').onclick=()=>{M.soloTask=!M.soloTask;render()};
+  $('#mdPrev').onclick=()=>{let d=addDays(M.day,-1),g=0;while(isRiposo(d)&&g++<14)d=addDays(d,-1);M.day=d;render()};
+  $('#mdNext').onclick=()=>{let d=addDays(M.day,1),g=0;while(isRiposo(d)&&g++<14)d=addDays(d,1);M.day=d;render()};
+  const ga=$('#geoAll');if(ga)ga.onclick=()=>{const L=geoTargets();if(!L.length)return;S._geo={done:0,tot:L.length};for(const [c,o] of L)queueGeo(c,o.id);render()};
+  document.querySelectorAll('[data-stop]').forEach(li=>{const go=()=>{const MP=S._map,mk=MP&&MP.marks['inc'+li.dataset.stop];if(mk){MP.map.setView(mk.getLatLng(),Math.max(MP.map.getZoom(),15));mk.openPopup();$('#mapSlot').scrollIntoView({block:'nearest',behavior:'smooth'})}else location.hash='inc-'+li.dataset.stop};li.onclick=go;li.onkeydown=e=>{if(e.key==='Enter')go()}});
+  loadLeaflet().then(()=>{const L=window.L;const slot=$('#mapSlot');if(!slot)return;
+    if(!S._map){const el=document.createElement('div');el.className='mapel';const map=L.map(el,{zoomControl:true,attributionControl:true}).setView([44.42,8.93],12);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
+      S._map={el,map,layer:L.layerGroup().addTo(map),marks:{},auto:true,lastN:0};map.on('dragstart',()=>{S._map.auto=false});map.on('zoomstart',()=>{if(!S._map.prog)S._map.auto=false});
+      map.on('click',async e=>{const pl=S._placing;if(!pl)return;S._placing=null;document.body.classList.remove('placing');const o=S.by[pl.id];if(!o)return;
+        await save(pl.coll,{...o,geo:{lat:+e.latlng.lat.toFixed(6),lng:+e.latlng.lng.toFixed(6),label:'',prec:'manuale',src:'manuale',q:geoKey(o)||'manuale'}},'Posizione salvata')});
+      map.on('popupopen',e=>{const r=e.popup.getElement();if(!r)return;
+        r.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.pv.split(':');map.closePopup();pianificaVisita(k,S.by[id],mapUI().day)});
+        r.querySelectorAll('[data-place]').forEach(b=>b.onclick=()=>{const [c,id]=b.dataset.place.split(':');placeMode(c,id)});
+        r.querySelectorAll('[data-task]').forEach(b=>b.onclick=()=>{map.closePopup();editTask(S.by[b.dataset.task])})})}
+    slot.innerHTML='';slot.appendChild(S._map.el);S._map.map.invalidateSize();drawMap();setTimeout(()=>S._map&&S._map.map.invalidateSize(),60)
+  }).catch(e=>{const m=$('#mapMsg');if(m)m.textContent='Mappa non disponibile: '+e.message});
+  document.querySelectorAll('.mappanel [data-pv]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.pv.split(':');pianificaVisita(k,S.by[id],M.day)});
+  document.querySelectorAll('.mappanel [data-place]').forEach(b=>b.onclick=()=>{const [c,id]=b.dataset.place.split(':');placeMode(c,id)});
 };
 views.andamento=()=>{
   const T=V('task'),C=V('condomini');
@@ -1235,7 +1387,7 @@ async function ripianifica(){const btn=$('#aAuto');if(btn){btn.disabled=true;btn
   toast(n?`Pianificate ${n} task`:'Il piano era già aggiornato');if(btn){btn.disabled=false;btn.textContent='Ripianifica'}render()}
 // blocca lo zoom anche su Safari per iPhone/iPad, che ignora user-scalable=no
 ['gesturestart','gesturechange','gestureend'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
-document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1&&!(e.target.closest&&e.target.closest('.leaflet-container')))e.preventDefault()},{passive:false});
 let AG_LOCK=false;document.addEventListener('touchmove',ev=>{if(AG_LOCK)ev.preventDefault()},{passive:false});
 function wireAgenda(){
   if(!$('#ag'))return;
@@ -1481,7 +1633,7 @@ async function save(coll,obj,msg){
   const row={coll,id:o.id,referente:coll==='config'?null:(o.referente||null),data:o};
   const {error}=await sb.from('docs').upsert(row);
   if(error){toast(/row-level security|permission/i.test(error.message)?'Non hai i permessi per modificare questa scheda':'Salvataggio non riuscito: '+error.message);return false}
-  applyRow(row);schedule();if(msg)toast(msg);return true}
+  applyRow(row);schedule();if(msg)toast(msg);if(['condomini','partner','amministratori'].includes(coll)&&needsGeo(o)&&!(coll==='partner'&&isConc(o)))queueGeo(coll,o.id);return true}
 async function del(coll,id){const {error}=await sb.from('docs').delete().match({coll,id});if(error){toast('Eliminazione non riuscita');return false}dropRow(coll,id);schedule();toast('Eliminato');return true}
 async function loadAll(){
   const all=[];for(let from=0;;from+=1000){const {data,error}=await sb.from('docs').select('coll,id,data').order('coll').order('id').range(from,from+999);if(error)throw error;all.push(...data);if(data.length<1000)break}
@@ -1618,8 +1770,8 @@ async function init(){
 }
 
 // ---------- routing e render ----------
-const GRP={home:'home',gantt:'agenda',calendario:'agenda',inc:'agenda',task:'task',piano:'task',clienti:'clienti',amministratori:'clienti',partner:'clienti',cond:'clienti',amm:'clienti',andamento:'andamento',offerte:'andamento',crediti:'andamento',impostazioni:'impostazioni'};
-const SUBN={agenda:['Agenda',[['gantt','Settimana'],['calendario','Mese']]],task:['Task',[['task','Elenco'],['piano','Per settimana']]],clienti:['Clienti',[['clienti','Condomini'],['amministratori','Amministratori'],['partner','Fornitori']]],andamento:['Andamento',[['andamento','Riepilogo'],['offerte','Offerte'],['crediti','Crediti']]]};
+const GRP={home:'home',gantt:'agenda',calendario:'agenda',mappa:'agenda',inc:'agenda',task:'task',piano:'task',clienti:'clienti',amministratori:'clienti',partner:'clienti',cond:'clienti',amm:'clienti',andamento:'andamento',offerte:'andamento',crediti:'andamento',impostazioni:'impostazioni'};
+const SUBN={agenda:['Agenda',[['gantt','Settimana'],['calendario','Mese'],['mappa','Mappa']]],task:['Task',[['task','Elenco'],['piano','Per settimana']]],clienti:['Clienti',[['clienti','Condomini'],['amministratori','Amministratori'],['partner','Fornitori']]],andamento:['Andamento',[['andamento','Riepilogo'],['offerte','Offerte'],['crediti','Crediti']]]};
 function route(){const r=(location.hash||'#home').slice(1);const m=r.match(/^(cond|amm|inc)-([A-Za-z0-9]+)$/);return m?{v:m[1],id:m[2]}:{v:views[r]?r:'home'}}
 let lastRoute='';
 function render(){
