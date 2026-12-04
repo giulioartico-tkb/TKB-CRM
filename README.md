@@ -110,7 +110,7 @@ Ognuno collega il proprio account teknesco.it (Impostazioni → Google, oppure T
 - **Appuntamenti → Google Calendar**: quelli in cui sei referente vengono creati nel tuo calendario e aggiornati o cancellati quando li modifichi nel CRM. "Invia ora gli appuntamenti futuri" manda quelli già esistenti.
 - **Impegni Google in Agenda**: compaiono in grigio e Ripianifica colloca le task attorno a loro.
 
-**Configurazione (già fatta per Tekne Bio):** progetto Google Cloud "TKB-CRM" con Gmail API e Google Calendar API, schermata di consenso **interna** (solo account teknesco.it), client OAuth di tipo "Applicazione web" con origine `https://tkb-crm.pages.dev`; il suo *Client ID* (pubblico) va in `public/config.js` come `googleClientId`.
+**Configurazione (già fatta per Tekne Bio):** progetto Google Cloud "GE-CRM" (ge-crm-516717, organizzazione teknespa.it) con Gmail API e Google Calendar API, schermata di consenso **interna** (solo account teknesco.it), client OAuth di tipo "Applicazione web" con origine `https://tkb-crm.pages.dev`; il suo *Client ID* (pubblico) va in `public/config.js` come `googleClientId`.
 
 ## Mappa
 *Agenda → Mappa* mostra condomini (colore per fase, pallino rosso se hanno task aperte), manutentori e fornitori e, se attivati, gli amministratori. Scegli il giorno: gli appuntamenti compaiono numerati, con il percorso da aprire in Google Maps e l'elenco dei condomini **vicini al giro** da aggiungere. Da ogni segnaposto: **Pianifica visita** (crea un appuntamento con orario proposto dopo l'ultimo del giorno), **Scheda**, **Sposta**.
