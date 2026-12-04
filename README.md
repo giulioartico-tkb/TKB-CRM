@@ -72,8 +72,20 @@ Tieni il repository **privato**. Se non l'ha già fatto Claude, crea un reposito
 
 ---
 
-## Registrare un incontro a voce
-Il pulsante verde **Registra incontro** (sul telefono il tondo in basso a destra) apre una procedura in 6 passi:
+## Registrare un incontro con l'AI (un solo passaggio)
+Il pulsante verde **Registra incontro** (sul telefono il tondo al centro in basso) apre una pagina dove racconti tutto in una volta, a voce o scrivendo: chi hai visto, dove, di quali condomini avete parlato, impianti e contratti, opportunità, cosa c'è da fare e per quando, quando vi rivedete. Premi **Elabora**: Claude (Anthropic) compila una **scheda riepilogativa** con incontro, amministratore (esistente o nuovo), persone, temi, condomini (esistenti o nuovi, fase, opportunità, impianto), task con scadenza/urgenza/complessità, prossimo appuntamento e resoconto. Correggi quello che serve e premi **Salva tutto**. Il racconto resta in bozza finché non salvi e viene conservato nell'incontro.
+
+**Come funziona e quanto costa.** Il racconto va alla Edge Function `incontro-ai` del vostro Supabase (codice in `supabase/functions/incontro-ai`), che lo manda all'API Anthropic. La chiave API sta solo nei segreti di Supabase, mai nel telefono; la funzione risponde solo ai membri del team. Costo indicativo: circa 0,2 centesimi di dollaro a incontro con Haiku, 3–4 con Sonnet (si sceglie in Impostazioni), scalati dal credito API Anthropic, che è separato dall'abbonamento a Claude.
+
+**Attivazione (una volta sola):**
+1. console.anthropic.com → *Billing*: compra crediti (minimo circa 5 $); *Limits*: imposta un tetto mensile; *API Keys → Create Key*.
+2. Supabase → progetto TKB-CRM → *Edge Functions → Secrets → Add new secret*: nome `ANTHROPIC_API_KEY`, valore la chiave.
+3. CRM → *Impostazioni → Registrazione con AI → Verifica collegamento*: deve dire "Attiva".
+
+Per aggiornare la funzione: Supabase → *Edge Functions → incontro-ai → Code*, incolla il nuovo `index.ts` e premi *Deploy*.
+
+## Registrare un incontro passo passo, senza AI
+Dalla pagina di registrazione, **Passo passo, senza AI** apre la procedura in 6 passi che funziona anche senza crediti:
 
 1. **Chi**: dici il nome ("Gaione") e tocchi lo studio giusto tra quelli proposti, oppure "Nuovo".
 2. **Condomini**: tocchi quelli dell'amministratore o li dici a voce ("Murcarolo 30 e Des Geneys"); quelli nuovi si aggiungono scrivendoli.
@@ -90,6 +102,11 @@ Le date si capiscono così: oggi, domani, lunedì… domenica, fine settimana, s
 **Browser:** la dettatura funziona in Chrome, Edge e Safari. In Chrome la voce viene trascritta tramite i server di Google, senza costi.
 
 ---
+
+## Mappa
+*Agenda → Mappa* mostra condomini (colore per fase, pallino rosso se hanno task aperte), manutentori e fornitori e, se attivati, gli amministratori. Scegli il giorno: gli appuntamenti compaiono numerati, con il percorso da aprire in Google Maps e l'elenco dei condomini **vicini al giro** da aggiungere. Da ogni segnaposto: **Pianifica visita** (crea un appuntamento con orario proposto dopo l'ultimo del giorno), **Scheda**, **Sposta**.
+
+Le posizioni si cercano su OpenStreetMap (Nominatim, gratuito) a partire da indirizzo e città (se manca: Genova), e si salvano nelle schede; quelle nuove si cercano da sole al salvataggio. Gli indirizzi non trovati finiscono in *Da posizionare a mano*: tocchi **Posiziona** e poi il punto giusto sulla mappa. Per manutentori e fornitori c'è ora il campo indirizzo.
 
 ## Urgenza, complessità e pianificazione
 Ogni task ha un'**urgenza** (Alta, Media, Bassa) e una **complessità** (Piccola ~1 h, Media ~3 h, Grande ~1 giorno) oppure le ore stimate. Il CRM le propone da solo leggendo il testo ("urgente", "guasto", "offerta RQ"…), e si possono cambiare nella task o durante la registrazione a voce.
