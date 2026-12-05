@@ -119,9 +119,13 @@ Ognuno collega il proprio account teknesco.it (Impostazioni → Google, oppure T
 **Configurazione (già fatta per Tekne Bio):** progetto Google Cloud "GE-CRM" (ge-crm-516717, organizzazione teknespa.it) con Gmail API e Google Calendar API, schermata di consenso **interna** (solo account teknesco.it), client OAuth di tipo "Applicazione web" con origine `https://tkb-crm.pages.dev`; il suo *Client ID* (pubblico) va in `public/config.js` come `googleClientId`.
 
 ## Mappa
-*Agenda → Mappa* mostra condomini (colore per fase, pallino rosso se hanno task aperte), manutentori e fornitori e, se attivati, gli amministratori. Scegli il giorno: gli appuntamenti compaiono numerati, con il percorso da aprire in Google Maps e l'elenco dei condomini **vicini al giro** da aggiungere. Da ogni segnaposto: **Pianifica visita** (crea un appuntamento con orario proposto dopo l'ultimo del giorno), **Scheda**, **Sposta**.
-
-Le posizioni si cercano su OpenStreetMap (Nominatim, gratuito) a partire da indirizzo e città (se manca: Genova), e si salvano nelle schede; quelle nuove si cercano da sole al salvataggio. Gli indirizzi non trovati finiscono in *Da posizionare a mano*: tocchi **Posiziona** e poi il punto giusto sulla mappa. Per manutentori e fornitori c'è ora il campo indirizzo.
+A schermo intero, pensata per telefono e computer:
+- **Cerca** in alto: condomini, vie, amministratori, manutentori (anche senza accenti, più parole insieme). Se non c'è in anagrafica, *Cerca l'indirizzo* lo trova su OpenStreetMap.
+- Toccando un risultato o un segnaposto si apre la **scheda del luogo** (sul telefono dal basso, sul computer a sinistra): fase, amministratore, distanza da te, impianti, task aperte e i pulsanti **Google Maps** e **Waze** che avviano la navigazione (su iPhone anche Mappe), più Pianifica, Racconta, Scheda e Chiama.
+- **La mia posizione** (freccia): mostra dove sei e, a casella di ricerca vuota, i condomini **vicino a te**.
+- **Filtri** (icona accanto alla ricerca): fasi, manutentori, amministratori, solo con task aperte.
+- **Giro del giorno**: tappe con navigazione per ciascuna, percorso completo in Google Maps, condomini vicini al giro e posizioni da sistemare.
+- Anche nelle schede di condominio e amministratore c'è **Portami lì**.
 
 ## Urgenza, complessità e pianificazione
 Ogni task ha un'**urgenza** (Alta, Media, Bassa) e una **complessità** (Piccola ~1 h, Media ~3 h, Grande ~1 giorno) oppure le ore stimate. Il CRM le propone da solo leggendo il testo ("urgente", "guasto", "offerta RQ"…), e si possono cambiare nella task o durante la registrazione a voce.
