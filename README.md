@@ -140,20 +140,18 @@ La sezione **Pianificazione** è una settimana a orari, come Google Calendar:
 Nel **Calendario** mensile ogni giorno mostra le ore di task in programma.
 
 ## Come è organizzata
-Quattro sezioni, uguali su computer e telefono:
-- **Assistente** — la pagina iniziale: racconti cosa è successo (scrivendo o a voce) e trovi *Da gestire* (proposte dalla posta, appuntamenti e task di oggi o in ritardo, eventi senza resoconto), i prossimi 7 giorni e gli ultimi eventi. La posta si apre da qui.
-- **Agenda** — Lista (i prossimi giorni, comoda sul telefono, con il pulsante per partire verso ogni appuntamento), Settimana, Mese e Task.
-- **Mappa** — condomini, amministratori e manutentori a schermo intero.
-- **Clienti** — Condomini, Amministratori, Fornitori e Numeri (andamento, offerte, crediti). Ogni condominio e amministratore ha la sua storia verticale.
+Quattro sezioni: **Home**, **Agenda** (Lista, Settimana, Mese, Task), **Clienti** (Condomini, Amministratori, Fornitori, Numeri) e **Mappa**.
 
-**Profilo**: al primo avvio su ogni dispositivo l'app chiede chi sei (nome e cognome); resta salvato sul dispositivo e l'assistente ti saluta per nome. Toccando l'avatar (in basso a sinistra su computer, in alto a destra sul telefono) trovi il filtro per referente, Impostazioni, **Cambia profilo** ed Esci.
+La **Home** ha due parti:
+- i **riquadri** Agenda, Task, Clienti, Mappa (e Posta se Google è collegato), ognuno con il dato che conta adesso (prossimo appuntamento, task scadute, condomini, giro di oggi);
+- la **conversazione con l'assistente**: in basso scrivi o detti cosa è successo; sopra trovi quello che hai raccontato e cosa è stato registrato, il punto della giornata, le mail da rivedere, gli incontri senza resoconto e le task scadute.
+
+**Profilo**: al primo avvio su ogni dispositivo l'app chiede chi sei (nome e cognome); resta salvato sul dispositivo. Toccando l'avatar trovi il filtro per referente, Impostazioni, **Cambia profilo** ed Esci.
+
+Sul computer il menu è una barra in alto, con **Racconta** a destra.
 
 ## Sul telefono
-Barra in basso con Assistente, Agenda, **Registra** (il microfono al centro), Mappa e Clienti. Sul telefono l'Agenda si apre sulla **Lista**; nell'Assistente i pulsanti *Telefonata, Incontro, Sopralluogo, Email, Intervento* fanno partire il racconto; i filtri scorrono su una riga e i Fornitori hanno i tasti Chiama, Scrivi e Portami lì. Nell'agenda: tocca un blocco per aprirlo, **tienilo premuto e trascinalo** per spostarlo, tocca uno spazio vuoto per crearne uno, **scorri di lato** per cambiare giorno.
-
-Per averla come un'app, con l'icona Tekne Bio:
-- **iPhone (Safari)**: apri l'indirizzo → tasto Condividi → "Aggiungi alla schermata Home";
-- **Android (Chrome)**: apri l'indirizzo → menu ⋮ → "Installa app" o "Aggiungi a schermata Home".
+Niente barra in basso: dalla Home si entra nelle sezioni toccando i riquadri, e in alto a sinistra c'è sempre la freccia per tornare indietro. Nelle altre pagine il **microfono** fluttuante in basso a destra apre il racconto. L'Agenda si apre sulla **Lista**; nell'Agenda: tocca un blocco per aprirlo, **tienilo premuto e trascinalo** per spostarlo.
 
 ## Da sapere sul piano gratuito
 - **Supabase** mette in pausa un progetto Free se resta inutilizzato per una settimana. Con un uso quotidiano non succede; se capita, i dati restano e lo riattivi dal pannello con *Resume project*.

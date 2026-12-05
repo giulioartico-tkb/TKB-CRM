@@ -853,20 +853,91 @@ nav.side .prof{margin-top:auto;position:relative}
   .fchips button{min-height:38px}
   .crow{min-height:60px}
 }
+/* ---- layout C: riquadri + conversazione (05/12) ---- */
+.hub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start}
+.hubl{display:flex;flex-direction:column;gap:14px;min-width:0}
+.hub .hello h1{font-size:34px;letter-spacing:-.02em;margin:2px 0 0}.hub .hello .sub{margin:0}.hub .hello .sub::first-letter,.msep::first-letter{text-transform:uppercase}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;gap:6px;min-height:124px;box-sizing:border-box;padding:16px;border-radius:22px;background:var(--glassBg,var(--bg));box-shadow:0 0 0 .5px var(--line),0 6px 20px rgba(0,0,0,.06);color:var(--ink);text-decoration:none;position:relative}
+.tile:hover{box-shadow:0 0 0 .5px var(--line),0 10px 28px rgba(0,0,0,.1)}
+.tile .ti{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--fill);margin-bottom:4px}.tile .ti svg{width:22px;height:22px}
+.tile b{font-size:17px}.tile small{color:var(--muted);font-size:13.5px;margin-top:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile.warn small{color:var(--red);font-weight:600}
+.tile.wide{min-height:0;flex-direction:row;align-items:center;gap:12px;padding:12px 16px}.tile.wide .ti{margin:0}.tile.wide small{margin:0 0 0 auto}.tile.wide .chev{color:var(--muted);font-size:20px}
+.hubnext h2{font-size:17px;margin:10px 0 8px}
+.chat{display:flex;flex-direction:column;border-radius:24px;background:var(--glassBg,var(--bg));box-shadow:0 0 0 .5px var(--line),0 8px 28px rgba(0,0,0,.07);overflow:hidden;position:sticky;top:84px;max-height:calc(100vh - 110px);min-height:520px}
+.chath{display:flex;flex-direction:column;padding:14px 18px;border-bottom:.5px solid var(--line)}.chath b{font-size:16px}.chath small{color:var(--muted);font-size:13px}
+.feed{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:light-dark(rgba(0,0,0,.025),rgba(255,255,255,.03));overscroll-behavior:contain}
+.msg{max-width:88%;padding:10px 14px;border-radius:18px;font-size:15px;line-height:1.45;box-sizing:border-box}
+.msg.ai{align-self:flex-start;background:var(--bg);border-bottom-left-radius:6px;box-shadow:0 0 0 .5px var(--line)}
+.msg.me{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:6px;white-space:pre-line}
+.msg.me .mt{display:block;font-size:11.5px;opacity:.85;margin-bottom:2px}
+.msg.card{width:88%;padding:12px}.msg.card p{margin:0 0 6px}.msg.card .list{box-shadow:none;margin:0 -4px}.msg.card .tlist{box-shadow:none;margin:0 -6px;background:transparent}
+.msg .macts{display:flex;gap:8px;margin-top:8px}.mmore{display:block;margin-top:6px;font-weight:600;font-size:14px}
+.msep{align-self:center;font-size:12px;color:var(--muted);font-weight:600;padding:6px 0}
+.msg .trow .m .mx,.msg .trow .m .mx2{display:none}.msg .trow{padding:10px 6px}
+.chat .composer{margin:0;border-radius:0;box-shadow:none;border-top:.5px solid var(--line);padding:8px 12px 12px;background:var(--glassBg,var(--bg))}
+.chat .qchips{margin:0 0 8px}
+.crow2{display:flex;align-items:flex-end;gap:8px}
+.crow2 textarea{flex:1;min-height:44px!important;max-height:160px;border-radius:22px!important;background:var(--fill)!important;padding:11px 16px!important;font-size:16px!important;resize:none}
+.crow2 .mic{flex-direction:row;padding:0;min-height:44px}.crow2 .mic span{display:none}
+.crow2 .mic svg{width:44px;height:44px;padding:11px;box-shadow:none}
+.crow2 #hRec{min-height:44px;border-radius:22px;padding:8px 18px}
+/* barra in alto sul computer */
+@media (min-width:901px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+  nav.side{position:sticky;top:0;z-index:50;height:auto!important;min-height:0;display:flex;flex-direction:row;align-items:center;gap:4px;padding:10px max(3vw,16px)!important;border-right:0!important;border-radius:0!important;border-bottom:1px solid var(--glassBorder,var(--line));overflow:visible}
+  nav.side .brand{padding:0;margin-right:18px}.nav.side .brand small,nav.side .brand small{display:none}nav.side .brand img{width:118px}
+  nav.side>a{min-height:40px!important;padding:8px 14px!important;border-radius:12px!important;font-size:15px!important}
+  nav.side>a .ni{width:20px;height:20px}
+  nav.side .recbtn{order:5;width:auto;margin:0 6px 0 auto;padding:8px 18px;min-height:40px}
+  nav.side .prof{order:6;margin:0!important;position:relative}
+  nav.side .profbtn{width:auto;padding:4px 8px}nav.side .profbtn .pn{display:none}
+  nav.side .profmenu{position:absolute;right:0;top:calc(100% + 8px);width:250px;z-index:60}
+  main{margin:0 auto}
+  body.fullmap .mapwrap{inset:61px 0 0 0!important}
+}
+/* telefono: niente barra in basso, freccia indietro, microfono fluttuante */
+.mback{display:none}
+@media (max-width:900px){
+  .tabbar{display:none!important}
+  main{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+  .mback{display:flex;align-items:center;gap:2px;color:var(--brand);font-weight:600;font-size:16px;text-decoration:none;min-height:44px;padding-right:8px}
+  body:not([data-r=home]) .mlogo{display:none}
+  body[data-r=home] .mback{display:none}
+  .fab{display:flex!important;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));width:60px;height:60px;z-index:45}
+  body[data-r=home] .fab,body[data-r=mappa] .fab,body.menu .fab{display:none!important}
+  .hub{grid-template-columns:minmax(0,1fr);gap:16px}
+  .hub .hello h1{font-size:30px}
+  .tiles{gap:10px}.tile{min-height:112px;padding:14px;border-radius:20px}
+  .hubnext,.hubmore{display:none}
+  .chat{position:static;max-height:none;min-height:0;overflow:visible;border-radius:22px}
+  .feed{overflow:visible;max-height:none}
+  .chat .composer{position:sticky;bottom:0;z-index:5;padding-bottom:calc(10px + env(safe-area-inset-bottom));border-radius:0 0 22px 22px}
+  body[data-r=home] main{padding-bottom:12px!important}
+  .msg{max-width:92%}.msg.card{width:100%;max-width:100%}
+  main .back{display:none}
+  .tile small{white-space:normal;line-height:1.3}
+  /* mappa senza barra in basso */
+  .mgiro{bottom:calc(12px + env(safe-area-inset-bottom))!important}
+  .mfab{bottom:calc(92px + env(safe-area-inset-bottom))!important}
+  .mplace{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
+  body.fullmap .mv2 .leaflet-bottom.leaflet-left{bottom:calc(80px + env(safe-area-inset-bottom))!important}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="mtop"><a href="#home" aria-label="Assistente"><img src="logo.png" alt="Tekne Bio" width="109" height="24"></a><span class="mwho" id="mWho"></span><button class="mbtn mav" id="mMenu" type="button" aria-label="Profilo e impostazioni"><span class="av" id="mAv">?</span></button></header>
+<header class="mtop"><a href="#home" class="mlogo" aria-label="Home"><img src="logo.png" alt="Tekne Bio" width="109" height="24"></a><a href="#home" class="mback" id="mBack" aria-label="Indietro"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5 8 12l7 7"/></svg><span id="mTitle">Home</span></a><span class="mwho" id="mWho"></span><button class="mbtn mav" id="mMenu" type="button" aria-label="Profilo e impostazioni"><span class="av" id="mAv">?</span></button></header>
 <div class="scrim" id="scrim"></div>
 <div class="app">
   <nav class="side" id="nav">
     <div class="brand"><img src="logo.png" alt="Tekne Bio" width="382" height="84"><small>Assistente clienti e impianti</small></div>
     <button class="btn yl recbtn" type="button" id="navRec">Racconta</button>
-    <a href="#home" data-r="home"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5 14.1 8l5.9.4-4.6 3.8 1.5 5.8L12 14.8 7.1 18l1.5-5.8L4 8.4 9.9 8z"/></svg><span class="nl">Assistente</span></a>
-    <a href="#gantt" data-r="agenda"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3zm12 7H5v10h14zM7 11h4v3H7zm6 3h4v3h-4z"/></svg><span class="nl">Agenda</span></a>
-    <a href="#mappa" data-r="mappa"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span class="nl">Mappa</span></a>
+    <a href="#home" data-r="home"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3.2 3 10.4V21h6.5v-6h5v6H21V10.4z"/></svg><span class="nl">Home</span></a>
+    <a href="#lista" data-r="agenda"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3zm12 7H5v10h14zM7 11h4v3H7zm6 3h4v3h-4z"/></svg><span class="nl">Agenda</span></a>
     <a href="#clienti" data-r="clienti"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v4h5a1 1 0 0 1 1 1v11h-6v-4h-4v4zm3-14v2h2V7zm4 0v2h2V7zm-4 4v2h2v-2zm4 0v2h2v-2zm5 2v2h2v-2zm0 4v2h2v-2z"/></svg><span class="nl">Clienti</span></a>
+    <a href="#mappa" data-r="mappa"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span class="nl">Mappa</span></a>
     <div class="prof">
       <button class="profbtn" id="profBtn" type="button" aria-expanded="false"><span class="av" id="profAv">?</span><span class="pn"><b id="profName">…</b><small id="whoName">…</small></span></button>
       <div class="profmenu" id="profMenu" hidden>
@@ -1596,31 +1667,59 @@ views.home=()=>{
   gevEnsure(td,w7);
   const late=sortBy(open.filter(t=>t.scadenza&&t.scadenza<td),t=>t.scadenza);
   const oggiT=open.filter(t=>t.scadenza===td);
-  const settT=sortBy(open.filter(t=>t.scadenza&&t.scadenza>td&&t.scadenza<=w7),t=>t.scadenza);
   const items=agItems([td]).filter(i=>i.k!=='task').sort((a,b)=>a.s-b.s);
   const nextInc=sortBy(V('incontri').filter(m=>m.data>td&&m.data<=w7&&m.stato==='Pianificato'),m=>m.data+(m.ora||''));
   const noRes=V('incontri').filter(m=>m.stato==='Svolto'&&!m.resoconto&&!m.racconto&&TIPI_APP.includes(m.tipo)&&m.data>=addDays(td,-14)&&m.data<=td);
   const P=sortBy(V('posta').filter(d=>d.stato==='Proposta'&&d.scheda),d=>d.data,-1);
-  const hr=new Date().getHours(),saluto=hr<13?'Buongiorno':hr<18?'Buon pomeriggio':'Buonasera';
-  const lrow=(go,tm,cls,tit,sub)=>`<div class="lrow" ${go} tabindex="0"><span class="lt">${tm}</span><span class="lbar ${cls}"></span><span class="lb"><b>${h(tit)}</b>${sub?`<small>${h(sub)}</small>`:''}</span></div>`;
-  const nDa=P.length+late.length+items.length+oggiT.length+noRes.length;
-  const ult=sortBy(V('incontri').filter(m=>m.stato==='Svolto'&&m.data<=td),m=>m.data+(m.ora||''),-1).slice(0,6);
-  return `${importBanner()}<div class="today">
-  <div class="hello"><h1>${saluto}${nomeBreve()?', '+h(nomeBreve()):''}</h1><p class="sub">${h(new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))}${S.vedeTutto&&!S.ref?' · tutto il team':''}</p></div>
-  <div class="composer"><textarea id="hTxt" rows="2" placeholder="Cosa è successo? Racconta un incontro, una telefonata, una mail, un intervento…" aria-label="Cosa è successo">${h(lsGet(AI_DRAFT))}</textarea><div class="cbar">${micBtn('hMic','Detta')}<span class="note">Registro l'evento, le task e gli appuntamenti; prima di salvare controlli tutto.</span><button class="btn" type="button" id="hRec">Registra</button></div>
-  <div class="qchips" role="group" aria-label="Inizia con">${[['📞','Telefonata con '],['🤝','Incontro con '],['🔎','Sopralluogo a '],['✉️','Email da '],['🔧','Intervento a ']].map(([i,t])=>`<button type="button" data-qc="${h(t)}">${i} ${h(t.split(' ')[0])}</button>`).join('')}</div></div>
-  <h2>Da gestire${nDa?` <span class="cnt">${nDa}</span>`:''}</h2>
-  ${nDa?`<div class="dg">
-    ${P.length?`<div class="list">${P.slice(0,8).map(d=>`<div class="lrow" data-prop="${h(d.id)}" tabindex="0"><span class="lt">✉️<small>${h(fd(d.data).slice(0,5))}</small></span><span class="lbar inc"></span><span class="lb"><b>${h(d.scheda.sintesi||d.oggetto)}</b><small>Proposta dalla posta · ${h([d.nome,d.oggetto].filter(Boolean).join(' · '))}</small></span><span class="go">Rivedi</span></div>`).join('')}</div>`:''}
-    ${items.length?`<div class="list">${items.map(i=>lrow(i.k==='inc'?`data-go="inc-${h(i.id)}"`:`data-href="${h(i.href)}"`,`${mh(i.s)}<small>${mh(i.e)}</small>`,i.cls,i.tit,(i.k==='gcal'?'Google Calendar · ':'Oggi · ')+(i.sub||''))).join('')}</div>`:''}
-    ${late.length||oggiT.length?`<div class="tlist">${[...late,...oggiT].map(taskRow).join('')}</div>`:''}
-    ${noRes.length?`<div class="list">${noRes.map(m=>lrow(`data-res="${h(m.id)}"`,h(fd(m.data).slice(0,5)),'inc',(m.tipo+' · '+(ammShort(m.amministratoreId)||m.partner||'')).replace(/ · $/,''),'Com\'è andata? Raccontalo per completare il resoconto')).join('')}</div>`:''}
-  </div>`:`<div class="empty">Niente da gestire adesso ✨</div>`}
-  ${nextInc.length||settT.length?`<h2>Prossimi 7 giorni</h2>
-    ${nextInc.length?`<div class="list">${nextInc.map(m=>lrow(`data-go="inc-${h(m.id)}"`,`${h(fd(m.data).slice(0,5))}<small>${h(m.ora||'')}</small>`,'inc',[m.tipo,ammShort(m.amministratoreId)||m.partner,(m.punti||[]).map(p=>condName(p.condominioId)).filter(Boolean).join(', ')].filter(Boolean).join(' · '),m.temi?String(m.temi).split('\n')[0]:'')).join('')}</div>`:''}
-    ${settT.length?`<p class="more"><a href="#task">${settT.length} task in scadenza questa settimana →</a></p>`:''}`:''}
-  ${ult.length?`<h2>Ultimi eventi</h2><div class="list">${ult.map(m=>{const ps=(m.punti||[]).map(p=>S.by[p.condominioId]).filter(Boolean);return lrow(ps.length===1?`data-go="cond-${h(ps[0].id)}"`:`data-go="inc-${h(m.id)}"`,`${h(fd(m.data).slice(0,5))}<small>${TIPO_ICO[m.tipo]||''}</small>`,m.area==='Gestione'?'uBassa':'inc',[m.tipo,ammShort(m.amministratoreId)||m.partner,ps.map(c=>c.nome).join(', ')].filter(Boolean).join(' · '),m.sintesi||String(m.temi||'').replace(/^[•\s]+/,'').split('\n')[0]||'')}).join('')}</div>`:''}
-  <p class="more">${gOn()?'<a href="#posta">Posta</a> · ':''}<a href="#andamento">Numeri</a> · <a href="#piano">Piano per settimana</a></p>
+  const C=V('condomini'),nCli=C.filter(c=>c.stato==='Cliente').length;
+  const stops=dayStops(td).filter(m=>incPos(m)).length;
+  const hr=new Date().getHours(),saluto=hr<13?'Buongiorno':hr<18?'Buon pomeriggio':'Buonasera',nome=nomeBreve();
+  const ico=(p,c)=>`<svg viewBox="0 0 24 24" fill="none" stroke="${c||'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const I={ag:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',tk:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',cl:'<path d="M5 21V5h9v16M14 9h5v12M8 9h3M8 13h3M8 17h3"/>',mp:'<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',ml:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>'};
+  const first=items[0],nx=nextInc[0];
+  const agSub=first?`${mh(first.s)} ${first.tit}`:nx?`${fdl(nx.data)} · ${nx.tipo} ${ammShort(nx.amministratoreId)||nx.partner||''}`:'Niente in programma';
+  const tile=(href,ic,col,tit,sub,cls,extra)=>`<a class="tile ${cls||''}" href="${href}" ${extra||''}><span class="ti" style="color:${col}">${ico(ic)}</span><b>${tit}</b><small>${h(sub)}</small></a>`;
+  // conversazione: prima la storia recente, poi il punto di oggi
+  const hist=sortBy(V('incontri').filter(m=>m.racconto&&m.data<=td),m=>m.data+(m.ora||''),-1).slice(0,3).reverse();
+  const who=m=>[(m.punti||[]).map(p=>condName(p.condominioId)).filter(Boolean).join(', '),ammShort(m.amministratoreId)||m.partner].filter(Boolean).join(' · ');
+  const nTask=m=>T.filter(t=>t.incontroId===m.id).length;
+  let feed='';
+  for(const m of hist){const txt=String(m.racconto).trim();feed+=`<div class="msg me"><span class="mt">${h(fdl(m.data))}</span>${h(txt.length>220?txt.slice(0,220)+'…':txt)}</div>
+    <div class="msg ai">Registrato: <b>${h(m.tipo)}${who(m)?' · '+h(who(m)):''}</b>${nTask(m)?` · ${nTask(m)} task`:''}. <a href="#inc-${h(m.id)}">Apri</a></div>`}
+  feed+=`<div class="msep">Oggi · ${h(new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))}</div>`;
+  const parts=[];
+  parts.push(items.length?`oggi hai <b>${items.length} ${items.length===1?'impegno':'impegni'}</b>, il primo alle ${mh(items[0].s)}`:'oggi non hai appuntamenti');
+  if(late.length)parts.push(`ci sono <b>${late.length} task scadute</b>`);
+  if(oggiT.length)parts.push(`${oggiT.length} in scadenza oggi`);
+  if(P.length)parts.push(`${P.length===1?'una mail da rivedere':P.length+' mail da rivedere'}`);
+  feed+=`<div class="msg ai">${saluto}${nome?' '+h(nome):''}: ${parts.join(', ')}.${!items.length&&nextInc.length?` Nei prossimi 7 giorni hai ${nextInc.length} ${nextInc.length===1?'appuntamento':'appuntamenti'}.`:''}</div>`;
+  if(items.length)feed+=`<div class="msg ai card"><div class="list">${items.map(i=>{const m=i.k==='inc'?S.by[i.id]:null,p=m&&incPos(m);return `<div class="lrow" ${i.k==='inc'?`data-go="inc-${h(i.id)}"`:`data-href="${h(i.href||'')}"`} tabindex="0"><span class="lt">${mh(i.s)}<small>${mh(i.e)}</small></span><span class="lbar ${i.cls}"></span><span class="lb"><b>${h(i.tit)}</b><small>${h(i.k==='gcal'?'Google Calendar':(i.sub||''))}</small></span>${p?`<a class="anav" href="${h(navLinks(p.o).gm)}" target="_blank" rel="noopener" aria-label="Portami lì">${MI.nav}</a>`:''}</div>`}).join('')}</div></div>`;
+  for(const d of P.slice(0,5))feed+=`<div class="msg ai card"><p>Ho letto una mail di <b>${h(d.nome||d.da||'')}</b>: ${h(d.scheda.sintesi||d.oggetto||'')}</p><small class="muted">${h(d.oggetto||'')}</small><div class="macts"><button class="btn sm" type="button" data-prop="${h(d.id)}">Rivedi e conferma</button></div></div>`;
+  for(const m of noRes.slice(0,3))feed+=`<div class="msg ai card"><p>Com'è andato ${h(m.tipo.toLowerCase())}${ammShort(m.amministratoreId)||m.partner?' con '+h(ammShort(m.amministratoreId)||m.partner):''} di ${h(fdl(m.data))}?</p><div class="macts"><button class="btn sm" type="button" data-res="${h(m.id)}">Racconta</button></div></div>`;
+  const TT=[...late,...oggiT];
+  if(TT.length)feed+=`<div class="msg ai card"><p>${late.length?'Queste task sono scadute':'Da chiudere oggi'}:</p><div class="tlist">${TT.slice(0,4).map(taskRow).join('')}</div>${TT.length>4?`<a class="mmore" href="#task" id="hAllLate">Vedi tutte (${TT.length})</a>`:''}</div>`;
+  if(!items.length&&!P.length&&!noRes.length&&!TT.length)feed+=`<div class="msg ai">Tutto in ordine. Raccontami com'è andata la giornata quando vuoi.</div>`;
+  return `${importBanner()}<div class="hub">
+  <div class="hubl">
+    <div class="hello"><p class="sub">${h(new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))}${S.vedeTutto&&!S.ref?' · tutto il team':''}</p><h1>Ciao${nome?' '+h(nome):''}</h1></div>
+    <div class="tiles">
+      ${tile('#lista',I.ag,'#1f5fbf','Agenda',agSub)}
+      ${tile('#task',I.tk,late.length?'#c4281c':'#0f7a47','Task',late.length?late.length+' scadute':open.length+' aperte',late.length?'warn':'','id="hTaskTile"')}
+      ${tile('#clienti',I.cl,'#0f7a47','Clienti',`${C.length} condomini · ${nCli} clienti`)}
+      ${tile('#mappa',I.mp,'#b45309','Mappa',stops?`Giro di oggi · ${stops} ${stops===1?'tappa':'tappe'}`:'Condomini vicini a te')}
+    </div>
+    ${gOn()?`<a class="tile wide" href="#posta"><span class="ti">${ico(I.ml)}</span><b>Posta</b><small>${P.length?P.length+' da rivedere':'Nessuna mail da rivedere'}</small><span class="chev">›</span></a>`:''}
+    ${nextInc.length?`<div class="hubnext"><h2>Prossimi giorni</h2><div class="list">${nextInc.slice(0,5).map(m=>`<div class="lrow" data-go="inc-${h(m.id)}" tabindex="0"><span class="lt">${h(fd(m.data).slice(0,5))}<small>${h(m.ora||'')}</small></span><span class="lbar inc pl"></span><span class="lb"><b>${h(m.tipo)}${ammShort(m.amministratoreId)||m.partner?' · '+h(ammShort(m.amministratoreId)||m.partner):''}</b><small>${h((m.punti||[]).map(p=>condName(p.condominioId)).filter(Boolean).join(', ')||m.luogo||'')}</small></span></div>`).join('')}</div></div>`:''}
+    <p class="more hubmore"><a href="#andamento">Numeri</a> · <a href="#piano">Piano per settimana</a></p>
+  </div>
+  <section class="chat" aria-label="Conversazione con l'assistente">
+    <div class="chath"><b>Assistente</b><small>Raccontami cosa è successo: registro eventi, task e appuntamenti</small></div>
+    <div class="feed" id="hFeed">${feed}</div>
+    <div class="composer">
+      <div class="qchips" role="group" aria-label="Inizia con">${[['Telefonata','Telefonata con '],['Incontro','Incontro con '],['Sopralluogo','Sopralluogo a '],['Email','Email da '],['Intervento','Intervento a ']].map(([l,t])=>`<button type="button" data-qc="${h(t)}">${l}</button>`).join('')}</div>
+      <div class="crow2"><textarea id="hTxt" rows="1" placeholder="Cosa è successo?" aria-label="Cosa è successo">${h(lsGet(AI_DRAFT))}</textarea>${micBtn('hMic','Detta')}<button class="btn" type="button" id="hRec" aria-label="Registra">Registra</button></div>
+    </div>
+  </section>
   </div>`;
 };
 // ---------- mappa: posizioni (OpenStreetMap / Nominatim) ----------
@@ -2028,7 +2127,8 @@ views.andamento=()=>{
 views.home.after=()=>{const r=$('#hRec'),ta=$('#hTxt');document.querySelectorAll('[data-qc]').forEach(c=>c.onclick=()=>{if(!ta)return;const t=c.dataset.qc;ta.value=ta.value.trim()?ta.value.replace(/\s*$/,'\n')+t:t;lsSet(AI_DRAFT,ta.value);ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);ta.dispatchEvent(new Event('input'))});if(ta){ta.oninput=()=>{lsSet(AI_DRAFT,ta.value);ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,260)+'px'};micToField(document,'hMic','#hTxt',()=>lsSet(AI_DRAFT,ta.value))}
   document.querySelectorAll('[data-prop]').forEach(x=>x.onclick=()=>rivediProposta(S.by[x.dataset.prop]));
   document.querySelectorAll('[data-res]').forEach(x=>x.onclick=()=>recordDlg(S.by[x.dataset.res]));
-  if(r)r.onclick=()=>{const v=ta?ta.value.trim():'';if(v.length>=15){aiRecordDlg(null,{testo:v})}else aiRecordDlg(null)};wireTaskRows()};
+  if(r)r.onclick=()=>{const v=ta?ta.value.trim():'';if(v.length>=15){aiRecordDlg(null,{testo:v})}else aiRecordDlg(null)};wireTaskRows();
+  const f=$('#hFeed');if(f)f.scrollTop=f.scrollHeight;const tt=$('#hTaskTile');if(tt)tt.addEventListener('click',()=>{if(document.querySelector('.tile.warn'))S.ui.tQuando='Scadute'});const al=$('#hAllLate');if(al)al.onclick=()=>{S.ui.tQuando='Scadute'}};
 
 function taskRow(t){const td=today();const late=t.scadenza&&t.scadenza<td&&t.stato!=='Completata';return `<div class="trow ${t.stato==='Completata'?'done':''}" data-task="${h(t.id)}" tabindex="0">
     <input type="checkbox" class="noopen tdone" data-id="${h(t.id)}" ${t.stato==='Completata'?'checked':''} aria-label="Segna come completata">
@@ -2725,7 +2825,7 @@ function render(){
   const mm=$('#main');mm.onpointerdown=mm.onpointermove=mm.onpointerup=mm.onpointercancel=null;
   const r=route(),main=$('#main'),key=r.v+(r.id||'');
   const grp=GRP[r.v]||r.v;
-  document.body.classList.toggle('fullmap',r.v==='mappa');document.body.dataset.r=r.v;{const mt=document.querySelector('.mtop');document.documentElement.style.setProperty('--mtopH',(mt&&mt.offsetHeight||0)+'px')}
+  document.body.classList.toggle('fullmap',r.v==='mappa');document.body.dataset.r=r.v;{const BK={cond:['#clienti','Condomini'],amm:['#amministratori','Amministratori'],inc:['#lista','Agenda'],posta:['#home','Home'],impostazioni:['#home','Home'],offerte:['#andamento','Numeri'],crediti:['#andamento','Numeri'],piano:['#lista','Agenda']};const TT={agenda:'Agenda',clienti:'Clienti',mappa:'Mappa'};const bk=BK[r.v]||['#home',TT[grp]||'Home'];const mb=$('#mBack');if(mb){mb.href=bk[0];$('#mTitle').textContent=bk[1]}}{const mt=document.querySelector('.mtop');document.documentElement.style.setProperty('--mtopH',(mt&&mt.offsetHeight||0)+'px')}
   document.querySelectorAll('nav.side a').forEach(a=>a.classList.toggle('on',a.dataset.r===grp));
   document.querySelectorAll('.tabbar [data-t]').forEach(a=>a.classList.toggle('on',a.dataset.t===grp));const mw=$('#mWho');if(mw)mw.textContent=(S.ref&&S.ref!=='__nessuno__'?S.ref:(S.vedeTutto?'Tutti i referenti':''))||$('#whoName').textContent;
   const y=window.scrollY;
