@@ -142,14 +142,14 @@ Nel **Calendario** mensile ogni giorno mostra le ore di task in programma.
 ## Come è organizzata
 Quattro sezioni, uguali su computer e telefono:
 - **Assistente** — la pagina iniziale: racconti cosa è successo (scrivendo o a voce) e trovi *Da gestire* (proposte dalla posta, appuntamenti e task di oggi o in ritardo, eventi senza resoconto), i prossimi 7 giorni e gli ultimi eventi. La posta si apre da qui.
-- **Agenda** — Settimana, Mese e Task.
+- **Agenda** — Lista (i prossimi giorni, comoda sul telefono, con il pulsante per partire verso ogni appuntamento), Settimana, Mese e Task.
 - **Mappa** — condomini, amministratori e manutentori a schermo intero.
 - **Clienti** — Condomini, Amministratori, Fornitori e Numeri (andamento, offerte, crediti). Ogni condominio e amministratore ha la sua storia verticale.
 
 **Profilo**: al primo avvio su ogni dispositivo l'app chiede chi sei (nome e cognome); resta salvato sul dispositivo e l'assistente ti saluta per nome. Toccando l'avatar (in basso a sinistra su computer, in alto a destra sul telefono) trovi il filtro per referente, Impostazioni, **Cambia profilo** ed Esci.
 
 ## Sul telefono
-Barra in basso con Assistente, Agenda, **Registra** (il microfono al centro), Mappa e Clienti. Nell'agenda: tocca un blocco per aprirlo, **tienilo premuto e trascinalo** per spostarlo, tocca uno spazio vuoto per crearne uno, **scorri di lato** per cambiare giorno.
+Barra in basso con Assistente, Agenda, **Registra** (il microfono al centro), Mappa e Clienti. Sul telefono l'Agenda si apre sulla **Lista**; nell'Assistente i pulsanti *Telefonata, Incontro, Sopralluogo, Email, Intervento* fanno partire il racconto; i filtri scorrono su una riga e i Fornitori hanno i tasti Chiama, Scrivi e Portami lì. Nell'agenda: tocca un blocco per aprirlo, **tienilo premuto e trascinalo** per spostarlo, tocca uno spazio vuoto per crearne uno, **scorri di lato** per cambiare giorno.
 
 Per averla come un'app, con l'icona Tekne Bio:
 - **iPhone (Safari)**: apri l'indirizzo → tasto Condividi → "Aggiungi alla schermata Home";
