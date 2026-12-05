@@ -2295,9 +2295,9 @@ const PROF_KEY='tkb-profilo';
 function profilo(){try{const p=JSON.parse(localStorage.getItem(PROF_KEY)||'null');return p&&p.email===(S.email||'').toLowerCase()?p:null}catch(e){return null}}
 const capz=s=>s?s.charAt(0).toUpperCase()+s.slice(1):'';
 function guessNome(){const loc=(S.email||'').split('@')[0].split(/[._-]+/);return {nome:capz(loc[0]||''),cognome:capz(loc[1]||'')||S.myName||''}}
-const nomeBreve=()=>{const p=profilo();return p&&p.nome||S.myName||''};
+const nomeBreve=()=>{const p=profilo()||guessNome();return p.nome||S.myName||''};
 const nomeCompleto=()=>{const p=profilo();return p?[p.nome,p.cognome].filter(Boolean).join(' '):(S.myName||S.email||'')};
-function iniziali(){const p=profilo();const s=p?((p.nome||'').charAt(0)+(p.cognome||'').charAt(0)):(S.myName||S.email||'?').slice(0,2);return (s||'?').toUpperCase()}
+function iniziali(){const p=profilo()||guessNome();const s=(p.nome||'').charAt(0)+(p.cognome||'').charAt(0)||(S.myName||S.email||'?').slice(0,2);return (s||'?').toUpperCase()}
 function applyProfilo(){const set=(s,v)=>{const e=$(s);if(e)e.textContent=v};set('#profName',nomeCompleto());set('#profAv',iniziali());set('#mAv',iniziali());set('#whoName',S.ruolo?S.ruolo+(S.vedeTutto&&S.ref?' · vedi '+S.ref:''):(S.email||''))}
 function profiloDlg(){const M=(S.team&&S.team.membri)||[];const me=(S.email||'').toLowerCase();const g=profilo()||guessNome();
   openDlg(`<h2>${profilo()?'Il tuo profilo':'Benvenuto! Chi sei?'}</h2><p class="note">Scegli il tuo profilo: resta salvato su questo dispositivo e l'assistente ti chiamerà per nome.</p>
