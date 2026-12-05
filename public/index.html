@@ -803,7 +803,7 @@ nav.side .prof{margin-top:auto;position:relative}
 .qchips button:hover{background:var(--fill2,var(--fill))}.qchips button:active{background:var(--brandTint)}
 .aday{margin:20px 0 0}.aday h3{font-size:14px;font-weight:500;color:var(--muted);margin:0 0 8px}.aday h3 b{color:var(--ink);font-weight:700}
 .aday.oggi h3 b{color:var(--brand)}
-.aday .list+.tlist{margin-top:8px}
+.aday .list+.tlist{margin-top:8px}.aday .trow .td{display:none}
 .anav{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--brand);background:var(--fill);flex:none;margin-left:auto}.anav svg{width:18px;height:18px}
 .ait .lb{min-width:0}
 .anext{margin:16px 0 0}
@@ -2158,7 +2158,7 @@ views.lista=()=>{const td=today(),N=21,days=[...Array(N)].map((_,i)=>addDays(td,
     const lab=d===td?'Oggi':d===addDays(td,1)?'Domani':'';const dl=new Date(d+'T12:00:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
     html+=`<section class="aday ${d===td?'oggi':''}"><h3>${lab?`<b>${lab}</b> · `:''}${h(lab?dl:cap1(dl))}${di.nome?` <span class="red">· ${h(di.nome)}</span>`:''}</h3>
     ${inc.length||gg.length?`<div class="list">${[...inc.map(m=>({s:m.ora?hm(m.ora):9999,html:(()=>{const p=incPos(m);const cs=(m.punti||[]).map(x=>condName(x.condominioId)).filter(Boolean).join(', ');
-        return `<div class="lrow ait" data-go="inc-${h(m.id)}" tabindex="0"><span class="lt">${h(m.ora||'—')}<small>${m.ora?durI(m):''}</small></span><span class="lbar inc ${m.stato==='Pianificato'?'pl':''}"></span><span class="lb"><b>${h(m.tipo)}${ammShort(m.amministratoreId)||m.partner?' · '+h(ammShort(m.amministratoreId)||m.partner):''}</b><small>${h(cs||m.luogo||'')}${m.stato==='Svolto'?' · svolto':''}</small></span>${p?`<a class="anav" href="${h(navLinks(p.o).gm)}" target="_blank" rel="noopener" aria-label="Portami lì">${MI.nav}</a>`:''}</div>`})()})),
+        return `<div class="lrow ait" data-go="inc-${h(m.id)}" tabindex="0"><span class="lt">${m.ora?h(m.ora):(TIPO_ICO[m.tipo]||'•')}<small>${m.ora?durI(m):''}</small></span><span class="lbar inc ${m.stato==='Pianificato'?'pl':''}"></span><span class="lb"><b>${h(m.tipo)}${ammShort(m.amministratoreId)||m.partner?' · '+h(ammShort(m.amministratoreId)||m.partner):''}</b><small>${h([cs||m.luogo||'',m.stato==='Svolto'?'svolto':''].filter(Boolean).join(' · '))}</small></span>${p?`<a class="anav" href="${h(navLinks(p.o).gm)}" target="_blank" rel="noopener" aria-label="Portami lì">${MI.nav}</a>`:''}</div>`})()})),
       ...gg.map(x=>({s:x.s,html:`<div class="lrow" data-href="${h(x.href||'')}" tabindex="0"><span class="lt">${mh(x.s)}<small>${mh(x.e)}</small></span><span class="lbar gcal"></span><span class="lb"><b>${h(x.tit)}</b><small>Google Calendar</small></span></div>`}))].sort((a,b)=>a.s-b.s).map(x=>x.html).join('')}</div>`:''}
     ${tt.length?`<div class="tlist">${tt.map(taskRow).join('')}</div>`:''}
     ${!inc.length&&!gg.length&&!tt.length?`<p class="note anone">Nessun impegno. <a href="#" id="lNewToday">Fissa un appuntamento</a></p>`:''}
