@@ -943,6 +943,28 @@ button.pick.ph span{color:var(--muted)}button.pick:disabled{opacity:.6}
 /* menù corti: niente testo tagliato */
 #tTip,#pTip,#pSeg,#tSt,#oSt{min-width:11em}
 @media (max-width:600px){.stack td select{width:100%;min-width:9em}}
+/* commenti, lucchetti, sola lettura */
+.lock{display:inline-flex;align-items:center;color:var(--muted);margin-right:5px;vertical-align:-1px}
+.cmb{display:inline-flex;align-items:center;gap:4px;border:0;background:var(--fill);color:var(--muted);border-radius:999px;padding:2px 8px;margin-left:6px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;vertical-align:1px;min-height:24px}
+.cmb.new{background:var(--brandTint);color:var(--brandDk)}
+.cmb.btn{margin:0;font-size:15px;padding:8px 16px;min-height:40px;vertical-align:0}
+.evf{display:flex;align-items:center;gap:8px;margin-top:6px}.evf .cmb{margin:0}
+.lockb{display:inline-flex;align-items:center;gap:6px}.lockb.on{background:var(--fill)!important;color:var(--ink)!important}
+.fchk{flex-direction:row!important;align-items:center;gap:10px}.fchk input{width:20px;height:20px;accent-color:var(--brand)}
+.cmt{margin:0 0 4px}.cml{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.cmi{background:var(--fill);border-radius:14px;padding:10px 12px;max-width:90%}.cmi.me{align-self:flex-end;background:var(--brandTint)}
+.cmi .cmh{display:flex;gap:8px;align-items:baseline}.cmi .cmh small{color:var(--muted)}.cmi p{margin:4px 0 0;white-space:pre-line}
+.cmf{display:flex;flex-direction:column;gap:4px}.cmq{font-style:italic;margin:4px 0 0!important}
+.portal .hello h1{font-size:32px;margin:2px 0}.portal .hello .sub::first-letter{text-transform:uppercase}
+.ptiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.pt{background:var(--glassBg,var(--bg));border-radius:18px;padding:14px 16px;box-shadow:0 0 0 .5px var(--line);display:flex;flex-direction:column}.pt b{font-size:28px;line-height:1.1}.pt small{color:var(--muted)}.pt.warn b{color:var(--red)}
+.ppipe{display:flex;flex-wrap:wrap;gap:6px}.ppipe a{display:inline-flex;align-items:center;gap:6px;background:var(--fill);border-radius:999px;padding:6px 12px;color:var(--ink);text-decoration:none;font-size:14px}.ppipe i{width:9px;height:9px;border-radius:50%}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}.pgrid h2{font-size:17px;margin:20px 0 8px}
+.form.ro input:disabled,.form.ro select:disabled,.form.ro textarea:disabled{opacity:1;color:var(--ink);-webkit-text-fill-color:var(--ink)}
+body.ro #navRec,body.ro #fab,body.ro .composer,body.ro .qchips,body.ro #main .btn:not(.ro-ok),body.ro .tdone,body.ro .tpost,body.ro .quick,body.ro [data-r=impostazioni],body.ro .impc.add,body.ro .lockb,body.ro [data-pv],body.ro [data-rac],body.ro .plmove,body.ro #plNewC,body.ro .fasebar button{display:none!important}
+body.ro .fasebar *{pointer-events:none}
+body.ro #main .navb,body.ro #main #mdRoute,body.ro #main #cPrev,body.ro #main #cNext,body.ro #main #cToday{display:inline-flex!important}
+@media (max-width:900px){.ptiles{grid-template-columns:repeat(2,minmax(0,1fr))}.pgrid{grid-template-columns:minmax(0,1fr);gap:0}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -995,10 +1017,10 @@ const COMB = ['Metano','Gasolio','Elettrico','Vapore','Teleriscaldamento','Altro
 const TIPI_CRED = ['Scaduto','Conteggi comunicati','Pagamento','Piano di rientro','Promessa di pagamento'];
 const TIPI_PART = ['Manutentore','Tecnico / installatore','Progettista / termotecnico','Partner','ESCo concorrente','Concorrente','Fornitore'];
 const GLOSS = [['FC','Fornitura combustibile'],['SE','Servizio energia'],['RQ','Riqualificazione'],['CT','Centrale termica'],['PdC','Pompa di calore'],['C+M+III','Conduzione + manutenzione + terzo responsabile'],['L','Lavori: commesse con preventivo'],['SDP','ESCo di Genova (concorrente)'],['ACS','Acqua calda sanitaria']];
-const COLLS = ['partner','amministratori','condomini','incontri','task','offerte','crediti','posta'];
+const COLLS = ['partner','amministratori','condomini','incontri','task','offerte','crediti','posta','commenti'];
 
 const S = {session:null,email:'',ruolo:'',vedeTutto:false,gestore:false,loaded:false,meta:null,
-  d:{partner:[],amministratori:[],condomini:[],incontri:[],task:[],offerte:[],crediti:[]},
+  d:{partner:[],amministratori:[],condomini:[],incontri:[],task:[],offerte:[],crediti:[],posta:[],commenti:[]},
   by:{}, team:{membri:[]}, meta:null, got:new Set(), ref:'', locked:false, myName:'',
   ui:{pianoTip:'',pianoSeg:'',pianoQ:'',pianoDone:false,cliQ:'',cliStato:'',cliSeg:'',ammQ:'',ammMine:true,offStato:'',calY:null,calM:null,credQ:''}};
 
@@ -1021,7 +1043,7 @@ const sortBy = (a,f,dir=1)=>[...a].sort((x,y)=>{const A=f(x),B=f(y);return (A>B?
 const ammName = id=>{const a=S.by[id];return a?(a.cognome&&a.ragioneSociale&&!a.ragioneSociale.toLowerCase().includes(a.cognome.toLowerCase().split(' ')[0])?a.ragioneSociale+' ('+a.cognome+')':a.ragioneSociale||a.cognome):''};
 const ammShort = id=>{const a=S.by[id];return a?(a.cognome||a.ragioneSociale):''};
 const condName = id=>S.by[id]?.nome||'';
-const refs = ()=>S.team.membri.map(m=>m.nome);
+const refs = ()=>S.team.membri.filter(m=>m.ruolo!=='Supervisore').map(m=>m.nome);
 
 function index(){S.by={};for(const c of COLLS)for(const x of S.d[c])S.by[x.id]=x}
 
@@ -1049,15 +1071,18 @@ function field(f,v){
   let inp;
   if(f.t==='textarea') inp=`<textarea id="${id}" rows="${f.rows||4}">${h(v)}</textarea>`;
   else if(f.t==='select') inp=`<select id="${id}">${opts(f.o,v,f.empty)}</select>`;
+  else if(f.t==='check') return `<label class="ln w fchk"><input type="checkbox" id="${id}" ${v?'checked':''}> ${h(f.l)}</label>`;
   else if(f.t==='checks') inp=`<div class="checks" id="${id}">${f.o.map(o=>`<label><input type="checkbox" value="${h(o)}"${(v||[]).includes(o)?' checked':''}>${h(o)}</label>`).join('')}</div>`;
   else inp=`<input id="${id}" type="${f.t||'text'}" value="${h(v)}"${f.t==='number'?' step="any" inputmode="decimal"':''}>`;
   return `<label${w}>${h(f.l)}${inp}</label>`;
 }
 function readForm(fields,root){const o={};for(const f of fields){const el=root.querySelector('#f_'+f.k);if(!el)continue;
-  if(f.t==='checks')o[f.k]=[...el.querySelectorAll('input:checked')].map(i=>i.value);
+  if(f.t==='check')o[f.k]=el.checked;
+  else if(f.t==='checks')o[f.k]=[...el.querySelectorAll('input:checked')].map(i=>i.value);
   else if(f.t==='number')o[f.k]=el.value===''?null:Number(el.value);
   else o[f.k]=el.value.trim()}return o}
-function formDlg(title,fields,obj,onSave,extra=''){
+function formDlg(title,fields,obj,onSave,extra=''){fields=fields.filter(Boolean);
+  if(S.ro){openDlg(`<h2>${h(title)}</h2><form class="form ro">${fields.map(f=>field(f,obj[f.k])).join('')}</form>${extra}<div class="acts">${obj.id&&S.by[obj.id]&&['task','incontri','condomini','amministratori','offerte'].includes(S.by[obj.id]._c||'')?'':''}<button class="btn ro-ok" type="button" id="fCancel">Chiudi</button></div>`,root=>{root.querySelectorAll('input,select,textarea').forEach(e=>{e.disabled=true});root.querySelectorAll('.bar').forEach(b=>b.remove());root.querySelector('#fCancel').onclick=closeDlg});return}
   openDlg(`<h2>${h(title)}</h2><form class="form" id="frm">${fields.map(f=>field(f,obj[f.k])).join('')}</form>${extra}
   <div class="acts">${obj.id&&onSave.del?'<button class="btn ghost l" id="fDel" type="button">Elimina</button>':''}<button class="btn ghost" type="button" id="fCancel">Annulla</button><button class="btn" type="button" id="fOk">Salva</button></div>`,root=>{
     root.querySelector('#fCancel').onclick=closeDlg;
@@ -1097,7 +1122,7 @@ function editTask(t={},opt={}){
     const ok=await save('task',o,isNew?'Attività creata':'Attività salvata');if(ok&&opt.onSaved)opt.onSaved(o);return ok;
   };
   fn.del=()=>del('task',t.id);
-  formDlg(isNew?'Nuova attività':'Attività',F,t,fn,extra);
+  F.push(PRIVF());formDlg(isNew?'Nuova attività':'Attività',F,t,fn,extra);
 }
 
 // ---------- riconoscimento vocale del browser (gratuito, nessuna AI) ----------
@@ -1561,7 +1586,7 @@ function editIncontro(inc={},opt={}){
     {k:'referente',l:'Referente',t:'select',o:refs()},{k:'durata',l:'Durata (minuti)',t:'number'},{k:'luogo',l:'Luogo'},{k:'partecipanti',l:'Partecipanti',w:1},{k:'temi',l:'Temi / ordine del giorno',t:'textarea',w:1,rows:3}];
   const fn=async v=>{if(!v.data){toast('Indica la data');return false}const o={...inc,...v};if(isNew)o.id=nid('i');if(await save('incontri',o,isNew?'Appuntamento creato':'Salvato')){if(isNew&&!opt.stay)location.hash='inc-'+o.id}};
   fn.del=()=>{del('incontri',inc.id);location.hash='calendario'};
-  formDlg(isNew?'Nuovo appuntamento':'Modifica incontro',F,inc,fn);
+  F.push(PRIVF());formDlg(isNew?'Nuovo appuntamento':'Modifica incontro',F,inc,fn);
 }
 function addPunto(inc,p={}){
   const conds=S.d.condomini.filter(c=>c.amministratoreId===inc.amministratoreId);
@@ -1586,7 +1611,7 @@ function editCond(c={}){
     if(o.stato==='Cliente')o.segmento='Contrattualizzato';
     if(await save('condomini',o,'Condominio salvato')&&isNew)location.hash='cond-'+o.id};
   fn.del=()=>{del('condomini',c.id);location.hash='clienti'};
-  formDlg(isNew?'Nuovo condominio':'Modifica condominio',F,c,fn);
+  F.push(PRIVF());formDlg(isNew?'Nuovo condominio':'Modifica condominio',F,c,fn);
 }
 function editImpianto(c,imp){
   const i=(c.impianti||[]).indexOf(imp);imp=imp||{tipo:'Centrale termica',combustibile:'Metano'};
@@ -1633,7 +1658,7 @@ function editOfferta(o={}){
       if(map[v.stato]&&PIPE.indexOf(map[v.stato])>PIPE.indexOf(c.stato)&&c.stato!=='Perso'){evento(c2,`Fase: ${c.stato} → ${map[v.stato]}`,'stato');c2.stato=map[v.stato];if(c2.stato==='Cliente')c2.segmento='Contrattualizzato'}
       await save('condomini',c2)}};
   fn.del=()=>del('offerte',o.id);
-  formDlg(isNew?'Nuova offerta':'Offerta '+(o.numero||''),F,o,fn);
+  F.push(PRIVF());formDlg(isNew?'Nuova offerta':'Offerta '+(o.numero||''),F,o,fn);
 }
 function editCredito(e={}){
   const isNew=!e.id;e={data:today(),tipo:'Scaduto',importo:null,amministratoreId:'',condominioId:'',scadenza:'',note:'',referente:S.ref||S.myName||refs()[0]||'',...clean(e)};
@@ -1681,6 +1706,7 @@ function taskTable(list){if(!list.length)return '<div class="empty">Nessuna atti
 // ---------- viste ----------
 const views={};
 views.home=()=>{
+  if(S.ro)return portalHTML();
   if(!S.ruolo)return `<div class="banner"><strong>Il tuo account (${h(S.email)}) non fa ancora parte del team.</strong><br>Chiedi al gestore del CRM di aggiungerti nelle Impostazioni.</div>`;
   const td=today(),w7=addDays(td,7),T=V('task'),open=T.filter(t=>t.stato!=='Completata');
   gevEnsure(td,w7);
@@ -1717,7 +1743,8 @@ views.home=()=>{
   for(const m of noRes.slice(0,3))feed+=`<div class="msg ai card"><p>Com'è andato ${h(m.tipo.toLowerCase())}${ammShort(m.amministratoreId)||m.partner?' con '+h(ammShort(m.amministratoreId)||m.partner):''} di ${h(fdl(m.data))}?</p><div class="macts"><button class="btn sm" type="button" data-res="${h(m.id)}">Racconta</button></div></div>`;
   const TT=[...late,...oggiT];
   if(TT.length)feed+=`<div class="msg ai card"><p>${late.length?'Queste task sono scadute':'Da chiudere oggi'}:</p><div class="tlist">${TT.slice(0,4).map(taskRow).join('')}</div>${TT.length>4?`<a class="mmore" href="#task" id="hAllLate">Vedi tutte (${TT.length})</a>`:''}</div>`;
-  if(!items.length&&!P.length&&!noRes.length&&!TT.length)feed+=`<div class="msg ai">Tutto in ordine. Raccontami com'è andata la giornata quando vuoi.</div>`;
+  for(const c of cmFeedMsgs())feed+=`<div class="msg ai card"><p><b>${h(c.autore||'')}</b> ha commentato · ${h(c.titolo||'')}</p><p class="cmq">«${h(c.testo)}»</p><div class="macts"><button class="btn sm" type="button" data-cm="${h(c.tcoll)}:${h(c.tid)}">Rispondi</button><button class="btn ghost sm" type="button" data-cmr="${h(c.tcoll)}:${h(c.tid)}">Letto</button></div></div>`;
+  if(!items.length&&!P.length&&!noRes.length&&!TT.length&&!cmFeedMsgs().length)feed+=`<div class="msg ai">Tutto in ordine. Raccontami com'è andata la giornata quando vuoi.</div>`;
   return `${importBanner()}<div class="hub">
   <div class="hubl">
     <div class="hello"><p class="sub">${h(new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))}${S.vedeTutto&&!S.ref?' · tutto il team':''}</p><h1>Ciao${nome?' '+h(nome):''}</h1></div>
@@ -2143,15 +2170,15 @@ views.andamento=()=>{
   <h2>Attività per segmento</h2><div class="grid g2">${grid('Contrattualizzato')}${grid('Acquisizione')}</div>
   ${efficaciaHTML()}`;
 };
-views.home.after=()=>{const r=$('#hRec'),ta=$('#hTxt');document.querySelectorAll('[data-qc]').forEach(c=>c.onclick=()=>{if(!ta)return;const t=c.dataset.qc;ta.value=ta.value.trim()?ta.value.replace(/\s*$/,'\n')+t:t;lsSet(AI_DRAFT,ta.value);ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);ta.dispatchEvent(new Event('input'))});if(ta){ta.oninput=()=>{lsSet(AI_DRAFT,ta.value);ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,260)+'px'};micToField(document,'hMic','#hTxt',()=>lsSet(AI_DRAFT,ta.value))}
+views.home.after=()=>{document.querySelectorAll('[data-cst2]').forEach(a=>a.onclick=()=>{S.ui.cliStato=a.dataset.cst2});const r=$('#hRec'),ta=$('#hTxt');document.querySelectorAll('[data-qc]').forEach(c=>c.onclick=()=>{if(!ta)return;const t=c.dataset.qc;ta.value=ta.value.trim()?ta.value.replace(/\s*$/,'\n')+t:t;lsSet(AI_DRAFT,ta.value);ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);ta.dispatchEvent(new Event('input'))});if(ta){ta.oninput=()=>{lsSet(AI_DRAFT,ta.value);ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,260)+'px'};micToField(document,'hMic','#hTxt',()=>lsSet(AI_DRAFT,ta.value))}
   document.querySelectorAll('[data-prop]').forEach(x=>x.onclick=()=>rivediProposta(S.by[x.dataset.prop]));
   document.querySelectorAll('[data-res]').forEach(x=>x.onclick=()=>recordDlg(S.by[x.dataset.res]));
   if(r)r.onclick=()=>{const v=ta?ta.value.trim():'';if(v.length>=15){aiRecordDlg(null,{testo:v})}else aiRecordDlg(null)};wireTaskRows();
-  const f=$('#hFeed');if(f)f.scrollTop=f.scrollHeight;const tt=$('#hTaskTile');if(tt)tt.addEventListener('click',()=>{if(document.querySelector('.tile.warn'))S.ui.tQuando='Scadute'});const al=$('#hAllLate');if(al)al.onclick=()=>{S.ui.tQuando='Scadute'}};
+  const f=$('#hFeed');if(f)f.scrollTop=f.scrollHeight;document.querySelectorAll('[data-cmr]').forEach(b=>b.onclick=()=>{const [c,i]=b.dataset.cmr.split(':');cmMarkRead(c,i);render()});const tt=$('#hTaskTile');if(tt)tt.addEventListener('click',()=>{if(document.querySelector('.tile.warn'))S.ui.tQuando='Scadute'});const al=$('#hAllLate');if(al)al.onclick=()=>{S.ui.tQuando='Scadute'}};
 
 function taskRow(t){const td=today();const late=t.scadenza&&t.scadenza<td&&t.stato!=='Completata';return `<div class="trow ${t.stato==='Completata'?'done':''}" data-task="${h(t.id)}" tabindex="0">
     <input type="checkbox" class="noopen tdone" data-id="${h(t.id)}" ${t.stato==='Completata'?'checked':''} aria-label="Segna come completata">
-    <div class="tb"><div class="t">${h(t.titolo)}</div><div class="m">${t.stato!=='Completata'?`<span class="u u${h(urgOf(t))}" title="Urgenza ${h(urgOf(t))}">${h(urgOf(t)[0])}</span><span class="mx">${h(oreOf(t))} h</span>`:''}${t.condominioId?`<span>${h(condName(t.condominioId))}</span>`:''}${t.amministratoreId?`<span class="mx2">${h(ammShort(t.amministratoreId))}</span>`:''}<span class="mx">${h(t.tipologia)}</span>${t.stato==='In corso'?'<span class="chip Incorso mx">In corso</span>':''}${!S.ref?`<span class="mx">${h(t.referente)}</span>`:''}${t.origine==='Email'?'<span>da email</span>':''}</div></div>
+    <div class="tb"><div class="t">${lockTag(t)}${h(t.titolo)}${cmBtn('task',t.id)}</div><div class="m">${t.stato!=='Completata'?`<span class="u u${h(urgOf(t))}" title="Urgenza ${h(urgOf(t))}">${h(urgOf(t)[0])}</span><span class="mx">${h(oreOf(t))} h</span>`:''}${t.condominioId?`<span>${h(condName(t.condominioId))}</span>`:''}${t.amministratoreId?`<span class="mx2">${h(ammShort(t.amministratoreId))}</span>`:''}<span class="mx">${h(t.tipologia)}</span>${t.stato==='In corso'?'<span class="chip Incorso mx">In corso</span>':''}${!S.ref?`<span class="mx">${h(t.referente)}</span>`:''}${t.origine==='Email'?'<span>da email</span>':''}</div></div>
     <div class="td ${late?'red':''}">${t.scadenza?h(fdl(t.scadenza)):'<span class="muted">senza data</span>'}</div>
     <button class="btn ghost sm noopen tpost" data-id="${h(t.id)}" title="Sposta di una settimana" aria-label="Rimanda di una settimana">+7 gg</button></div>`}
 function wireTaskRows(){
@@ -2519,7 +2546,7 @@ function evCard(m,sel){const isC=!!sel.cond;const p=isC?(m.punti||[]).find(x=>x.
   const conds=!isC?(m.punti||[]).map(x=>S.by[x.condominioId]).filter(Boolean):[];
   const camb=x=>x.k==='fase'?`Fase: ${h(x.da||'')} → <b>${h(x.a)}</b>${x.motivo?' · '+h(x.motivo):''}`:h(x.testo||'');
   return `<article class="ev ${key?'key':''} ${m.area==='Gestione'?'gest':''} ${m.stato==='Pianificato'?'plan':''}"><div class="evdot" aria-hidden="true">${TIPO_ICO[m.tipo]||'•'}</div><div class="evb">
-    <div class="evh"><b>${h(m.tipo)}</b>${m.stato==='Pianificato'?' <span class="chip">in programma</span>':''}<span class="evd">${h(fdl(m.data))}${m.ora?' · '+h(m.ora):''}</span></div>
+    <div class="evh">${lockTag(m)}<b>${h(m.tipo)}</b>${m.stato==='Pianificato'?' <span class="chip">in programma</span>':''}<span class="evd">${h(fdl(m.data))}${m.ora?' · '+h(m.ora):''}</span></div>
     ${chi?`<div class="evw">${h(chi)}</div>`:''}
     ${conds.length?`<div class="evc">${conds.map(c=>`<a class="chip" href="#cond-${h(c.id)}">${h(c.nome)}</a>`).join('')}</div>`:''}
     ${imp?`<div class="evi">🔥 ${h(impDesc(imp))}</div>`:''}
@@ -2529,7 +2556,7 @@ function evCard(m,sel){const isC=!!sel.cond;const p=isC?(m.punti||[]).find(x=>x.
     ${m.temi?`<div class="evtemi">${String(m.temi).split('\n').map(x=>x.replace(/^[•\-\s]+/,'').trim()).filter(Boolean).slice(0,6).map(x=>`<span class="chip">${h(x)}</span>`).join('')}</div>`:''}
     ${T.length?`<div class="evtask">${T.map(t=>`<div class="et ${t.stato==='Completata'?'done':''}" data-task="${h(t.id)}"><span>${t.stato==='Completata'?'✓':'○'}</span>${h(t.titolo)}${t.stato!=='Completata'&&t.scadenza?` <small>entro ${h(fd(t.scadenza).slice(0,5))}</small>`:''}</div>`).join('')}</div>`:''}
     ${m.resoconto||m.racconto?`<details class="evdet"><summary>${m.resoconto?'Resoconto':''}${m.resoconto&&m.racconto?' e racconto':m.racconto?'Racconto':''}</summary>${m.resoconto?`<p class="pre">${h(m.resoconto)}</p>`:''}${m.racconto?`<p class="pre muted">${h(m.racconto)}</p>`:''}</details>`:''}
-    <a class="evopen" href="#inc-${h(m.id)}">Apri</a></div></article>`}
+    <div class="evf"><a class="evopen" href="#inc-${h(m.id)}">Apri</a>${cmBtn('incontri',m.id,S.ro)}</div></div></article>`}
 function storyItemHTML(it,sel){if(it.k==='ev')return evCard(it.m,sel);
   if(it.k==='off'){const o=it.o;const c=S.by[o.condominioId];return `<article class="ev key mini"><div class="evdot" aria-hidden="true">📄</div><div class="evb"><div class="evh"><b>Offerta ${h((o.servizi||[]).join('+'))}</b><span class="evd">${h(fdl(it.d))}</span></div><p class="evt">${h(o.stato)}${o.importo?' · '+h(eur(o.importo)):''}${!sel.cond&&c?' · '+h(c.nome):''}</p></div></article>`}
   if(it.k==='task'){const t=it.task;return `<article class="ev mini"><div class="evdot" aria-hidden="true">${t.origine==='Email'?'✉️':'☑️'}</div><div class="evb"><div class="evh"><b>Task</b><span class="evd">${h(fdl(it.d))}</span></div><div class="et ${t.stato==='Completata'?'done':''}" data-task="${h(t.id)}"><span>${t.stato==='Completata'?'✓':'○'}</span>${h(t.titolo)}</div></div></article>`}
@@ -2565,7 +2592,7 @@ views.cond=id=>{const c=S.by[id];if(!c)return '<p>Condominio non trovato. <a hre
   const a=S.by[c.amministratoreId];const I=impList(c);
   return `<a class="back" href="#clienti">← Condomini</a>
   <div class="storyhead"><div class="head"><div><h1>${h(c.nome)}</h1><p class="sub">${[h([c.indirizzo!==c.nome?c.indirizzo:'',c.citta].filter(Boolean).join(', ')),a?`<a href="#amm-${h(a.id)}">${h(ammName(a.id))}</a>`:'',h(c.referente||'')].filter(Boolean).join(' · ')}</p></div>
-    <div class="bar"><button class="btn" id="cRac" type="button">Racconta</button><button class="btn ghost" id="cNav" type="button">Portami lì</button><button class="btn ghost" id="cEdit" type="button">Modifica</button></div></div>
+    <div class="bar"><button class="btn" id="cRac" type="button">Racconta</button><button class="btn ghost ro-ok" id="cNav" type="button">Portami lì</button><button class="btn ghost" id="cEdit" type="button">Modifica</button>${cmBtn('condomini',c.id,true)}${S.vedeTutto&&!S.ro?`<button class="btn ghost sm lockb ${c.privato?'on':''}" id="cPriv" type="button" aria-pressed="${!!c.privato}">${LOCK_SVG}${c.privato?'Nascosto al supervisore':'Nascondi al supervisore'}</button>`:''}</div></div>
     ${faseBar(c)}
     <div class="card acpc"><h3>A che punto siamo</h3>${aCheP(c)}</div>
     <div class="imps">${I.map(i=>`<button type="button" class="impc ${S.ui.storyImp===i.id?'on':''}" data-simp="${h(i.id)}"><b>🔥 ${h(i.tipo||'Impianto')}</b><small>${h([i.combustibile,i.potenza?i.potenza+' kW':'',i.manutentore?'manut. '+i.manutentore:'',i.contrattoEsistente?'contratto '+i.contrattoEsistente+(i.scadenzaContratto?' → '+fd(i.scadenzaContratto):''):''].filter(Boolean).join(' · '))}</small></button>`).join('')}<button type="button" class="impc add" id="iNew">＋ Impianto</button></div>
@@ -2574,7 +2601,7 @@ views.cond=id=>{const c=S.by[id];if(!c)return '<p>Condominio non trovato. <a hre
   </div>
   ${storyHTML({cond:id})}`};
 views.cond.after=id=>{const c=S.by[id];if(!c)return;
-  $('#cRac').onclick=()=>aiRecordDlg(null,{prefisso:c.nome+': '});$('#cNav').onclick=()=>navDlg(c);$('#cEdit').onclick=()=>editCond(c);$('#cTask').onclick=()=>editTask({condominioId:id,amministratoreId:c.amministratoreId,referente:c.referente});
+  $('#cRac').onclick=()=>aiRecordDlg(null,{prefisso:c.nome+': '});{const pv=$('#cPriv');if(pv)pv.onclick=()=>togglePrivato('condomini',c.id)}$('#cNav').onclick=()=>navDlg(c);$('#cEdit').onclick=()=>editCond(c);$('#cTask').onclick=()=>editTask({condominioId:id,amministratoreId:c.amministratoreId,referente:c.referente});
   $('#iNew').onclick=()=>editImpianto(c);$('#oNew').onclick=()=>editOfferta({condominioId:id,referente:c.referente});
   const ie=$('#iEdit');if(ie)ie.onclick=()=>{const I=c.impianti||[];if(I.length===1)return editImpianto(c,I[0]);const sel=S.ui.storyImp?impList(c).findIndex(i=>i.id===S.ui.storyImp):-1;editImpianto(c,I[sel>=0?sel:0])};
   document.querySelectorAll('[data-simp]').forEach(b=>b.onclick=()=>{S.ui.storyImp=S.ui.storyImp===b.dataset.simp?'':b.dataset.simp;render()});
@@ -2589,7 +2616,7 @@ views.amm=id=>{const a=S.by[id];if(!a)return '<p>Non trovato. <a href="#amminist
   const per={};for(const c of C)per[c.stato]=(per[c.stato]||0)+1;const acq=C.filter(c=>c.stato==='Cliente'),lost=C.filter(c=>c.stato==='Perso');
   return `<a class="back" href="#amministratori">← Amministratori</a>
   <div class="storyhead"><div class="head"><div><h1>${h(a.ragioneSociale)}</h1><p class="sub">${h([[a.titolo,a.nome,a.cognome].filter(Boolean).join(' '),a.citta,a.tipo].filter(Boolean).join(' · '))}${(a.telefoni||[])[0]?` · <a href="tel:${h(a.telefoni[0].numero.replace(/\s/g,''))}">${h(a.telefoni[0].numero)}</a>`:''}${(a.email||[])[0]?` · <a href="mailto:${h(a.email[0].email)}">${h(a.email[0].email)}</a>`:''}</p></div>
-    <div class="bar"><button class="btn" id="aRac" type="button">Racconta</button>${a.indirizzo?`<button class="btn ghost" id="aNav" type="button">Portami lì</button>`:""}<button class="btn ghost" id="aEdit" type="button">Modifica</button></div></div>
+    <div class="bar"><button class="btn" id="aRac" type="button">Racconta</button>${a.indirizzo?`<button class="btn ghost ro-ok" id="aNav" type="button">Portami lì</button>`:""}<button class="btn ghost" id="aEdit" type="button">Modifica</button>${cmBtn('amministratori',a.id,true)}</div></div>
     <div class="card acpc"><h3>${C.length} condomini</h3><div class="fasecount">${PIPE.filter(p=>per[p]).map(p=>`<span class="chip"><i style="background:${MAP_COL[p]}"></i>${h(p)} ${per[p]}</span>`).join('')||'<span class="note">Nessun condominio collegato</span>'}</div>
       ${acq.length||lost.length?`<ul class="acp">${acq.length?`<li>✅ Acquisiti ${acq.length}${acq.some(c=>c.motivoAcquisizione)?': '+acq.filter(c=>c.motivoAcquisizione).map(c=>h(c.nome+' ('+c.motivoAcquisizione+')')).join(', '):''}</li>`:''}${lost.length?`<li>❌ Persi ${lost.length}${lost.some(c=>c.motivoPerdita)?': '+lost.filter(c=>c.motivoPerdita).map(c=>h(c.nome+' ('+c.motivoPerdita+')')).join(', '):''}</li>`:''}</ul>`:''}
       <div class="condchips">${sortBy(C,c=>c.nome).map(c=>`<a class="chip" href="#cond-${h(c.id)}"><i style="background:${MAP_COL[c.stato]||'#8e8e93'}"></i>${h(c.nome)}</a>`).join('')}</div></div>
@@ -2608,7 +2635,7 @@ views.inc=id=>{
   const m=S.by[id];if(!m)return '<p>Incontro non trovato. <a href="#calendario">Calendario</a></p>';
   const T=S.d.task.filter(t=>t.incontroId===id);
   return `<a class="back" href="#lista">← Agenda</a><div class="head"><div><h1>${h(m.tipo)} · ${h(ammShort(m.amministratoreId)||m.partner||'—')}</h1><p class="sub">${h(fdl(m.data))} ${h(m.ora)} ${m.luogo?'· '+h(m.luogo):''} · ${h(m.referente)} · <span class="chip ${cls(m.stato)}">${h(m.stato)}</span></p></div>
-  <div class="bar"><button class="btn ghost" id="mEdit">Modifica</button><button class="btn yl" id="mRes">${m.resoconto?'Rifai resoconto':'Racconta l\'incontro'}</button></div></div>
+  <div class="bar"><button class="btn ghost" id="mEdit">Modifica</button><button class="btn yl" id="mRes">${m.resoconto?'Rifai resoconto':'Racconta l\'incontro'}</button>${cmBtn('incontri',m.id,true)}${S.vedeTutto&&!S.ro?`<button class="btn ghost sm lockb ${m.privato?'on':''}" id="mPriv" type="button">${LOCK_SVG}${m.privato?'Nascosto al supervisore':'Nascondi al supervisore'}</button>`:''}</div></div>
   <div class="grid g2"><div>
    ${m.amministratoreId?`<p>Con <a href="#amm-${h(m.amministratoreId)}">${h(ammName(m.amministratoreId))}</a>${m.partecipanti?' · '+h(m.partecipanti):''}</p>`:''}
    ${m.temi?`<h3>Temi</h3><p class="pre">${h(m.temi)}</p>`:''}
@@ -2619,7 +2646,7 @@ views.inc=id=>{
    <h2>Attività nate da questo incontro</h2>${taskTable(T)}<p><button class="btn ghost sm" id="mTask">Aggiungi attività</button></p>
   </div></div>`;
 };
-views.inc.after=id=>{const m=S.by[id];if(!m)return;$('#mEdit').onclick=()=>editIncontro(m);$('#mRes').onclick=()=>resocontoDlg(m);$('#pAdd').onclick=()=>addPunto(m);
+views.inc.after=id=>{const m=S.by[id];if(!m)return;{const pv=$('#mPriv');if(pv)pv.onclick=()=>togglePrivato('incontri',m.id)}$('#mEdit').onclick=()=>editIncontro(m);$('#mRes').onclick=()=>resocontoDlg(m);$('#pAdd').onclick=()=>addPunto(m);
   document.querySelectorAll('[data-pt]').forEach(el=>el.onclick=()=>addPunto(m,m.punti[+el.dataset.pt]));
   $('#mTask').onclick=()=>editTask({incontroId:id,amministratoreId:m.amministratoreId,referente:m.referente,origine:'Incontro'});
   const cp=$('#mCopy');if(cp)cp.onclick=()=>navigator.clipboard.writeText(m.resoconto).then(()=>toast('Resoconto copiato'),()=>toast('Copia non riuscita'))};
@@ -2658,11 +2685,14 @@ function applyRow(r){if(!r||!COLLS.includes(r.coll)){if(r&&r.coll==='config'){S.
 function dropRow(coll,id){if(!COLLS.includes(coll))return;S.d[coll]=S.d[coll].filter(x=>x.id!==id);delete S.by[id]}
 async function save(coll,obj,msg){
   if(!sb){toast('Database non configurato');return false}
+  if(S.ro&&coll!=='commenti'){toast('Sei in sola lettura: puoi lasciare un commento');return false}
   const o=JSON.parse(JSON.stringify(obj));
+  if(['task','incontri','offerte','crediti'].includes(coll)&&o.privato===undefined&&[o.condominioId,...(o.punti||[]).map(p=>p.condominioId)].some(id=>id&&S.by[id]&&S.by[id].privato))o.privato=true;
   const row={coll,id:o.id,referente:coll==='config'?null:(o.referente||null),data:o};
   const {error}=await sb.from('docs').upsert(row);
   if(error){toast(/row-level security|permission/i.test(error.message)?'Non hai i permessi per modificare questa scheda':'Salvataggio non riuscito: '+error.message);return false}
-  applyRow(row);schedule();if(msg)toast(msg);if(['condomini','partner','amministratori'].includes(coll)&&needsGeo(o)&&!(coll==='partner'&&isConc(o)))queueGeo(coll,o.id);calHook(coll,o);return true}
+  const prevP=coll==='condomini'&&S.by[o.id]?!!S.by[o.id].privato:!!o.privato;
+  applyRow(row);schedule();if(msg)toast(msg);if(coll==='condomini'&&prevP!==!!o.privato)cascadePrivato(o);if(['condomini','partner','amministratori'].includes(coll)&&needsGeo(o)&&!(coll==='partner'&&isConc(o)))queueGeo(coll,o.id);calHook(coll,o);return true}
 async function del(coll,id){const prev=S.by[id];const {error}=await sb.from('docs').delete().match({coll,id});if(error){toast('Eliminazione non riuscita');return false}dropRow(coll,id);calHook(coll,prev,true);schedule();toast('Eliminato');return true}
 async function loadAll(){
   const all=[];for(let from=0;;from+=1000){const {data,error}=await sb.from('docs').select('coll,id,data').order('coll').order('id').range(from,from+999);if(error)throw error;all.push(...data);if(data.length<1000)break}
@@ -2715,7 +2745,7 @@ async function logout(){await sb.auth.signOut();location.hash='home'}
 // ---------- team e ruoli ----------
 function setupWho(){
   const me=S.team.membri.find(m=>S.email&&m.email.toLowerCase()===S.email.toLowerCase());
-  S.myName=me?me.nome:'';S.ruolo=me?me.ruolo:'';S.vedeTutto=!!me&&me.ruolo!=='Referente';S.gestore=!!me&&me.ruolo==='Gestore';
+  S.myName=me?me.nome:'';S.ruolo=me?me.ruolo:'';S.vedeTutto=!!me&&me.ruolo!=='Referente';S.gestore=!!me&&me.ruolo==='Gestore';S.ro=!!me&&me.ruolo==='Supervisore';document.body.classList.toggle('ro',S.ro);
   const sel=$('#refSel'),who=$('#whoName');
   if(S.vedeTutto){S.locked=false;sel.hidden=false;if(S.ref&&!refs().includes(S.ref))S.ref='';sel.innerHTML=opts(refs(),S.ref,'Tutti i referenti');who.textContent=me.nome+' · '+me.ruolo}
   else if(me){S.locked=true;S.ref=me.nome;sel.hidden=true;who.textContent=me.nome}
@@ -2764,9 +2794,9 @@ function wireCalSet(){if(!$('#calPrev'))return;const F=S._calF;calChRows();calPr
 views.impostazioni=()=>{
   const g=S.gestore;
   return `<h1>Team e impostazioni</h1><p class="sub">Chi usa il CRM e cosa vede</p>${importBanner(true)}
-  <h2>Team</h2><p class="note" style="margin-top:-4px">Ogni persona entra con la sua email. Il <b>Referente</b> vede solo i propri condomini, incontri, task, offerte e crediti; il <b>Responsabile</b> vede tutto; il <b>Gestore</b> vede tutto e gestisce il team. Gli account (email e password) si creano in Supabase → Authentication → Add user.</p>
-  <div class="scroll"><table class="stack"><thead><tr><th>Nome (come compare sulle schede)</th><th>Email di accesso</th><th>Ruolo</th><th></th></tr></thead><tbody>${S.team.membri.map((m,i)=>`<tr><td><strong>${h(m.nome)}</strong></td><td>${h(m.email)}</td><td>${g?`<select data-role="${i}">${opts(['Referente','Responsabile','Gestore'],m.ruolo)}</select>`:h(m.ruolo)}</td><td>${g&&m.email.toLowerCase()!==S.email.toLowerCase()?`<button class="btn ghost sm" data-rm="${i}">Rimuovi</button>`:''}</td></tr>`).join('')}</tbody></table></div>
-  ${g?`<form class="quick" id="addM" style="margin-top:10px"><input id="mN" placeholder="Nome (es. Bonalumi)" aria-label="Nome"><input id="mE" type="email" placeholder="email@tekne.it" aria-label="Email"><select id="mR" aria-label="Ruolo">${opts(['Referente','Responsabile','Gestore'],'Referente')}</select><button class="btn" type="submit">Aggiungi</button></form>
+  <h2>Team</h2><p class="note" style="margin-top:-4px">Ogni persona entra con la sua email. Il <b>Referente</b> vede solo i propri condomini, incontri, task, offerte e crediti; il <b>Responsabile</b> vede tutto; il <b>Gestore</b> vede tutto e gestisce il team; il <b>Supervisore</b> vede il lavoro di tutti in sola lettura e può lasciare commenti, ma non la posta, le schede nascoste e le sezioni che escludi qui sotto. Gli account (email e password) si creano in Supabase → Authentication → Add user.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Nome (come compare sulle schede)</th><th>Email di accesso</th><th>Ruolo</th><th></th></tr></thead><tbody>${S.team.membri.map((m,i)=>`<tr><td><strong>${h(m.nome)}</strong></td><td>${h(m.email)}</td><td>${g?`<select data-role="${i}">${opts(['Referente','Responsabile','Gestore','Supervisore'],m.ruolo)}</select>`:h(m.ruolo)}</td><td>${g&&m.email.toLowerCase()!==S.email.toLowerCase()?`<button class="btn ghost sm" data-rm="${i}">Rimuovi</button>`:''}</td></tr>`).join('')}</tbody></table></div>
+  ${g?`<form class="quick" id="addM" style="margin-top:10px"><input id="mN" placeholder="Nome (es. Bonalumi)" aria-label="Nome"><input id="mE" type="email" placeholder="email@tekne.it" aria-label="Email"><select id="mR" aria-label="Ruolo">${opts(['Referente','Responsabile','Gestore','Supervisore'],'Referente')}</select><button class="btn" type="submit">Aggiungi</button></form>
   <p class="note">I referenti già presenti nelle schede importate dall'Excel: ${h([...new Set(S.d.condomini.map(c=>c.referente).filter(Boolean))].join(', ')||'—')}. Usa lo stesso nome per collegarli.</p>`:''}
   <h2>La mia password</h2><form class="bar" id="pw"><input type="password" id="pw1" placeholder="Nuova password (min. 8 caratteri)" autocomplete="new-password"><button class="btn ghost" type="submit">Cambia password</button></form>
   <h2>Orario di lavoro e ore per le task</h2><p class="note" style="margin-top:-4px">Ore al giorno lavorativo che ogni referente dedica alle task e orario di lavoro: "Ripianifica" colloca i blocchi solo in questi orari, attorno agli appuntamenti.</p>
@@ -2775,13 +2805,15 @@ views.impostazioni=()=>{
   ${gSetHTML()}
   ${aiSetHTML()}
   <h2>Dettatura</h2><p class="note">${SR?'Il riconoscimento vocale è disponibile in questo browser.':'Questo browser non offre il riconoscimento vocale: usa Chrome, Edge o Safari, oppure il microfono della tastiera del telefono.'} La voce viene trascritta dal browser stesso (in Chrome tramite i server di Google), senza costi.</p>
-  <h2>Collegamenti</h2><div class="grid g2"><div class="card"><h3>Gmail</h3><p class="note">Prossimo passo: dalle email degli amministratori (riconosciuti dal dominio) nasceranno task e promemoria. Nel frattempo usa "Da un'email" nella sezione Task.</p></div>
-  <div class="card"><h3>Google Calendar</h3><p class="note">Prossimo passo: gli appuntamenti creati qui finiranno nel calendario Google.</p></div></div>
+  ${S.vedeTutto&&!S.ro?`<h2>Cosa vede il supervisore</h2><p class="note" style="margin-top:-4px">Il supervisore vede il lavoro del team in sola lettura e può commentare task, eventi e condomini. Non vede mai la posta e i consumi dell'assistente, né le schede che segni con <b>Nascondi al supervisore</b> (nelle schede di condominio, evento, task e offerta; nascondendo un condominio si nascondono anche i suoi eventi, task e offerte).${hasSup()?'':' Per attivarlo aggiungi una persona con ruolo <b>Supervisore</b> qui sopra.'}</p>
+  <div class="card"><p class="note" style="margin-top:0">Sezioni da nascondere del tutto:</p><div class="checks" id="visSez">${[['offerte','Offerte'],['crediti','Crediti e incassi'],['partner','Fornitori']].map(([k,l])=>`<label><input type="checkbox" value="${k}" ${((S.cfg&&S.cfg.visibilita&&S.cfg.visibilita.nascondi)||[]).includes(k)?'checked':''}> ${l}</label>`).join('')}</div>
+  <p class="note">Schede nascoste adesso: ${['condomini','incontri','task','offerte'].map(c=>S.d[c].filter(o=>o.privato).length+' '+({condomini:'condomini',incontri:'eventi',task:'task',offerte:'offerte'})[c]).join(', ')}.</p>${S.gestore?'<button class="btn sm" id="visSave" type="button">Salva</button>':'<p class="note">Solo il Gestore può cambiare queste impostazioni.</p>'}</div>`:''}
   <h2>Glossario</h2><dl class="kv">${GLOSS.map(([k,v])=>`<dt>${h(k)}</dt><dd>${h(v)}</dd>`).join('')}</dl>
   <h2>Backup</h2><p class="note">Copia tutti i dati che vedi in formato JSON, da conservare.</p><button class="btn ghost" id="bk">Copia backup</button>`;
 };
 views.impostazioni.after=()=>{
   wireImport();wireCalSet();wireAiSet();wireGSet();
+  {const vb=$('#visSave');if(vb)vb.onclick=()=>save('config',{id:'visibilita',nascondi:[...document.querySelectorAll('#visSez input:checked')].map(i=>i.value)},'Visibilità salvata')}
   const cs=$('#capSave');if(cs)cs.onclick=async()=>{const c=JSON.parse(JSON.stringify((S.cfg&&S.cfg.pianificazione)||{predefinite:4,oreGiorno:{}}));c.oreGiorno=c.oreGiorno||{};document.querySelectorAll('[data-cap]').forEach(i=>{const v=+i.value;if(v>0)c.oreGiorno[i.dataset.cap]=v});c.orario={inizio:$('#oIni').value||'09:00',pausaDa:$('#oPa').value||'13:00',pausaA:$('#oPb').value||'14:00',fine:$('#oFin').value||'18:00'};await save('config',{...c,id:'pianificazione'},'Ore disponibili salvate')};
   const upd=async(m,patch)=>{const {error}=await sb.from('membri').update(patch).eq('email',m.email);if(error)toast('Modifica non riuscita: '+error.message);else{toast('Team aggiornato');loadTeam().then(render)}};
   document.querySelectorAll('[data-role]').forEach(s=>s.onchange=()=>upd(S.team.membri[+s.dataset.role],{ruolo:s.value}));
@@ -2834,6 +2866,55 @@ async function init(){
   const {data}=await sb.auth.getSession();await start(data.session);
 }
 
+// ---------- Supervisore: sola lettura, commenti, elementi nascosti ----------
+const LOCK_SVG='<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V8a3 3 0 0 0-6 0z"/></svg>';
+const CM_SVG='<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 5h16v11H9l-5 4z"/></svg>';
+const lockTag=o=>o&&o.privato&&!S.ro?`<span class="lock" title="Nascosto al supervisore">${LOCK_SVG}</span>`:'';
+const hasSup=()=>S.team.membri.some(m=>m.ruolo==='Supervisore');
+const PRIVF=()=>S.ro?null:{k:'privato',l:'Nascondi al supervisore',t:'check',w:1};
+const LETTI_K='tkb-letti';
+function lettiGet(){try{return JSON.parse(lsGet(LETTI_K)||'{}')}catch(e){return {}}}
+function cmOf(coll,id){return sortBy(S.d.commenti.filter(c=>c.tcoll===coll&&c.tid===id),c=>c.quando||'')}
+function cmUnread(c){const L=lettiGet();return (c.autoreEmail||'').toLowerCase()!==(S.email||'').toLowerCase()&&(!L[c.tcoll+':'+c.tid]||L[c.tcoll+':'+c.tid]<c.quando)}
+function cmMarkRead(coll,id){const L=lettiGet();L[coll+':'+id]=new Date().toISOString();lsSet(LETTI_K,JSON.stringify(L))}
+function cmLabel(coll,id){const o=S.by[id];if(!o)return 'scheda';return coll==='task'?'Task «'+o.titolo+'»':coll==='incontri'?o.tipo+' del '+fd(o.data)+(ammShort(o.amministratoreId)?' · '+ammShort(o.amministratoreId):''):coll==='condomini'?o.nome:coll==='amministratori'?ammName(id):(o.nome||o.titolo||'scheda')}
+function cmBtn(coll,id,big){const L=cmOf(coll,id),n=L.length,u=L.some(cmUnread);if(!n&&!S.ro&&!big)return '';return `<button type="button" class="cmb noopen ${u?'new':''} ${big?'btn ghost ro-ok':''}" data-cm="${coll}:${h(id)}" aria-label="Commenti${n?' ('+n+')':''}">${CM_SVG}<span>${big?(S.ro?'Commenta':'Commenti'):''}${n?(big?' · ':'')+n:''}</span></button>`}
+function commentDlg(coll,id){const o=S.by[id];if(!o){toast('Scheda non disponibile');return}
+  const paint=root=>{const L=cmOf(coll,id);root.querySelector('#cmList').innerHTML=L.length?L.map(c=>`<div class="cmi ${(c.autoreEmail||'').toLowerCase()===(S.email||'').toLowerCase()?'me':''}"><div class="cmh"><b>${h(c.autore||'')}</b><small>${h(c.quando?new Date(c.quando).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')}</small></div><p>${h(c.testo)}</p></div>`).join(''):'<p class="note">Nessun commento finora.</p>'};
+  const sum=coll==='task'?`<p class="note">${h([o.stato,o.scadenza?'scadenza '+fdl(o.scadenza):'senza scadenza',condName(o.condominioId),o.referente].filter(Boolean).join(' · '))}</p>${(o.aggiornamenti||[]).length?`<ul class="tl">${o.aggiornamenti.slice(-3).map(a=>`<li><span class="d">${h(fd(a.data))}</span><div class="x">${h(a.testo)}</div></li>`).join('')}</ul>`:''}`:'';
+  openDlg(`<h2>Commenti</h2><p class="cmt"><b>${h(cmLabel(coll,id))}</b></p>${sum}<div id="cmList" class="cml"></div>
+    <label class="note cmf">Scrivi un commento<textarea id="cmTxt" rows="3" placeholder="${S.ro?'Es. Come siamo messi con questa offerta?':'Rispondi…'}"></textarea></label>
+    <div class="acts">${coll!=='commenti'&&!S.ro&&['task','incontri','condomini','amministratori'].includes(coll)?`<a class="btn ghost l" href="#${coll==='task'?'task':coll==='incontri'?'inc-'+id:coll==='condomini'?'cond-'+id:'amm-'+id}" id="cmGo">Apri la scheda</a>`:''}<button class="btn ghost" type="button" id="cmClose">Chiudi</button><button class="btn" type="button" id="cmSend">Invia</button></div>`,root=>{
+    paint(root);cmMarkRead(coll,id);
+    root.querySelector('#cmClose').onclick=()=>{closeDlg();render()};const go=root.querySelector('#cmGo');if(go)go.onclick=()=>closeDlg();
+    root.querySelector('#cmSend').onclick=async()=>{const t=root.querySelector('#cmTxt').value.trim();if(!t){toast('Scrivi il commento');return}
+      const c={id:nid('k'),tcoll:coll,tid:id,titolo:cmLabel(coll,id),testo:t,autore:nomeCompleto()||S.myName||S.email,autoreEmail:(S.email||'').toLowerCase(),quando:new Date().toISOString(),referente:o.referente||(S.by[o.condominioId]||{}).referente||S.myName||''};
+      if(await save('commenti',c,'Commento inviato')){root.querySelector('#cmTxt').value='';cmMarkRead(coll,id);paint(root)}}})}
+function cmFeedMsgs(){const since=new Date(Date.now()-21*864e5).toISOString();
+  return sortBy(S.d.commenti.filter(c=>c.quando>=since&&cmUnread(c)),c=>c.quando).slice(-6)}
+async function cascadePrivato(c){const ids=new Set([c.id]);const link=o=>ids.has(o.condominioId)||(o.punti||[]).some(p=>ids.has(p.condominioId));
+  for(const coll of ['task','incontri','offerte','crediti'])for(const o of S.d[coll].filter(link))if(!!o.privato!==!!c.privato)await save(coll,{...o,privato:!!c.privato})}
+async function togglePrivato(coll,id){const o=S.by[id];if(!o)return;const n={...o,privato:!o.privato};if(await save(coll,n,n.privato?'Nascosto al supervisore':'Di nuovo visibile al supervisore')&&coll==='condomini')await cascadePrivato(n)}
+function portalHTML(){const td=today(),w7=addDays(td,7),T=V('task'),open=T.filter(t=>t.stato!=='Completata');
+  const late=sortBy(open.filter(t=>t.scadenza&&t.scadenza<td),t=>t.scadenza),week=sortBy(open.filter(t=>t.scadenza&&t.scadenza>=td&&t.scadenza<=w7),t=>t.scadenza);
+  const done30=T.filter(t=>t.stato==='Completata'&&t.completata&&t.completata>=addDays(td,-30)).length;
+  const next=sortBy(V('incontri').filter(m=>m.data>=td&&m.data<=addDays(td,14)&&m.stato==='Pianificato'),m=>m.data+(m.ora||''));
+  const ult=sortBy(V('incontri').filter(m=>m.stato==='Svolto'&&m.data<=td),m=>m.data+(m.ora||''),-1).slice(0,8);
+  const C=V('condomini');const per={};for(const c of C)per[c.stato]=(per[c.stato]||0)+1;
+  const CM=sortBy(S.d.commenti,c=>c.quando||'',-1).slice(0,6);
+  const lr=m=>`<div class="lrow" data-go="inc-${h(m.id)}" tabindex="0"><span class="lt">${h(fd(m.data).slice(0,5))}<small>${h(m.ora||TIPO_ICO[m.tipo]||'')}</small></span><span class="lbar inc ${m.stato==='Pianificato'?'pl':''}"></span><span class="lb"><b>${h(m.tipo)}${ammShort(m.amministratoreId)||m.partner?' · '+h(ammShort(m.amministratoreId)||m.partner):''}</b><small>${h(m.sintesi||(m.punti||[]).map(p=>condName(p.condominioId)).filter(Boolean).join(', ')||m.luogo||'')}</small></span>${cmBtn('incontri',m.id)}</div>`;
+  const nome=nomeBreve();
+  return `<div class="portal"><div class="hello"><p class="sub">${h(new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))} · sola lettura</p><h1>Ciao${nome?' '+h(nome):''}</h1><p class="note">Qui vedi lo stato delle attività${S.ref?' di '+h(S.ref):' del team'}. Tocca una task, un evento o un condominio per lasciare un commento.</p></div>
+  <div class="ptiles"><div class="pt"><b>${open.length}</b><small>task aperte</small></div><div class="pt ${late.length?'warn':''}"><b>${late.length}</b><small>scadute</small></div><div class="pt"><b>${done30}</b><small>completate negli ultimi 30 giorni</small></div><div class="pt"><b>${next.length}</b><small>appuntamenti nei prossimi 14 giorni</small></div></div>
+  <div class="ppipe" aria-label="Condomini per fase">${PIPE.filter(p=>per[p]).map(p=>`<a href="#clienti" data-cst2="${h(p)}"><i style="background:${MAP_COL[p]}"></i>${h(p)} <b>${per[p]}</b></a>`).join('')}</div>
+  <div class="pgrid">
+  <section><h2>Scadute${late.length?' · '+late.length:''}</h2>${late.length?`<div class="tlist">${late.slice(0,8).map(taskRow).join('')}</div>${late.length>8?`<p class="more"><a href="#task">Vedi tutte</a></p>`:''}`:'<div class="empty">Nessuna task scaduta.</div>'}
+  <h2>In scadenza nei prossimi 7 giorni</h2>${week.length?`<div class="tlist">${week.map(taskRow).join('')}</div>`:'<div class="empty">Niente in scadenza questa settimana.</div>'}</section>
+  <section><h2>Prossimi appuntamenti</h2>${next.length?`<div class="list">${next.slice(0,8).map(lr).join('')}</div>`:'<div class="empty">Nessun appuntamento in programma.</div>'}
+  <h2>Ultimi eventi</h2>${ult.length?`<div class="list">${ult.map(lr).join('')}</div>`:'<div class="empty">Nessun evento registrato.</div>'}
+  ${CM.length?`<h2>Commenti recenti</h2><div class="list">${CM.map(c=>`<div class="lrow" data-cm="${h(c.tcoll)}:${h(c.tid)}" tabindex="0"><span class="lt">${CM_SVG}</span><span class="lbar inc"></span><span class="lb"><b>${h(c.autore||'')} · ${h(c.titolo||'')}</b><small>${h(c.testo)}</small></span></div>`).join('')}</div>`:''}</section>
+  </div></div>`}
+
 // ---------- menù a tendina lunghi: scelta con ricerca ----------
 const PICK_MIN=16;
 function pickLabel(s){return s.getAttribute('aria-label')||(s.closest('label')&&s.closest('label').firstChild&&s.closest('label').firstChild.nodeType===3?s.closest('label').firstChild.textContent.trim():'')||'Scegli'}
@@ -2858,7 +2939,7 @@ new MutationObserver(()=>{if(enhanceSelects._t)return;enhanceSelects._t=requestA
 // ---------- routing e render ----------
 const GRP={home:'home',posta:'home',lista:'agenda',gantt:'agenda',calendario:'agenda',task:'agenda',piano:'agenda',inc:'agenda',mappa:'mappa',clienti:'clienti',amministratori:'clienti',partner:'clienti',cond:'clienti',amm:'clienti',andamento:'clienti',offerte:'clienti',crediti:'clienti',impostazioni:'impostazioni'};
 const SUBN={agenda:['Agenda',[['lista','Lista'],['gantt','Settimana'],['calendario','Mese'],['task','Task']]],clienti:['Clienti',[['clienti','Condomini'],['amministratori','Amministratori'],['partner','Fornitori'],['andamento','Numeri']]]};
-function route(){const r=(location.hash||'#home').slice(1);const m=r.match(/^(cond|amm|inc)-([A-Za-z0-9]+)$/);return m?{v:m[1],id:m[2]}:{v:views[r]?r:'home'}}
+function route(){let r=(location.hash||'#home').slice(1);if(S.ro&&/^(gantt|piano|posta|impostazioni)$/.test(r))r=r==='gantt'||r==='piano'?'lista':'home';const m=r.match(/^(cond|amm|inc)-([A-Za-z0-9]+)$/);return m?{v:m[1],id:m[2]}:{v:views[r]?r:'home'}}
 let lastRoute='';
 function render(){
   if(!S.session)return;
@@ -2869,7 +2950,7 @@ function render(){
   document.querySelectorAll('nav.side a').forEach(a=>a.classList.toggle('on',a.dataset.r===grp));
   document.querySelectorAll('.tabbar [data-t]').forEach(a=>a.classList.toggle('on',a.dataset.t===grp));const mw=$('#mWho');if(mw)mw.textContent=(S.ref&&S.ref!=='__nessuno__'?S.ref:(S.vedeTutto?'Tutti i referenti':''))||$('#whoName').textContent;
   const y=window.scrollY;
-  try{main.innerHTML=views[r.v](r.id);const sn=SUBN[grp];const h1=main.querySelector('h1');
+  try{main.innerHTML=views[r.v](r.id);let sn=SUBN[grp];if(sn&&S.ro)sn=[sn[0],sn[1].filter(x=>x[0]!=='gantt')];const h1=main.querySelector('h1');
     if(sn&&!r.id&&h1&&sn[1].some(x=>x[0]===r.v)){h1.textContent=sn[0];const seg=document.createElement('nav');seg.className='steps subnav';seg.setAttribute('aria-label','Viste di '+sn[0]);seg.innerHTML=sn[1].map(([k,l])=>`<a href="#${k}" class="${k===r.v?'on':''}">${l}</a>`).join('');if(h1.closest('.head'))h1.parentElement.appendChild(seg);else h1.after(seg)}
     views[r.v].after&&views[r.v].after(r.id)}catch(e){main.innerHTML='<p class="red">Errore nel disegnare la pagina: '+h(e.message)+'</p>';console.error(e)}
   if(key===lastRoute)window.scrollTo(0,y);else window.scrollTo(0,0);lastRoute=key;
@@ -2888,7 +2969,7 @@ $('#tMic').onclick=()=>recordDlg();$('#nav').addEventListener('click',e=>{if(e.t
 window.addEventListener('hashchange',menuOff);document.addEventListener('keydown',e=>{if(e.key==='Escape')menuOff()});
 $('#navRec').onclick=()=>recordDlg();$('#fab').onclick=()=>recordDlg();
 window.addEventListener('hashchange',render);
-document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g&&!e.target.closest('a[target=_blank]')){location.hash=g.dataset.go;return}const hr=e.target.closest('.lrow[data-href]');if(hr){if(hr.dataset.href)window.open(hr.dataset.href,'_blank','noopener');return}if(e.target.closest('.noopen'))return;const t=e.target.closest('[data-task]');if(t&&!e.target.closest('dialog'))editTask(S.by[t.dataset.task])});
+document.addEventListener('click',e=>{const cm=e.target.closest('[data-cm]');if(cm){const [c,i]=cm.dataset.cm.split(':');commentDlg(c,i);return}if(S.ro&&!e.target.closest('dialog')){const tr=e.target.closest('[data-task]');if(tr){e.preventDefault();commentDlg('task',tr.dataset.task);return}}const g=e.target.closest('[data-go]');if(g&&!e.target.closest('a[target=_blank]')){location.hash=g.dataset.go;return}const hr=e.target.closest('.lrow[data-href]');if(hr){if(hr.dataset.href)window.open(hr.dataset.href,'_blank','noopener');return}if(e.target.closest('.noopen'))return;const t=e.target.closest('[data-task]');if(t&&!e.target.closest('dialog'))editTask(S.by[t.dataset.task])});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'){const g=e.target.closest&&e.target.closest('.tk[data-go],.tk[data-task],.trow,.lrow');if(g)g.click()}});
 
 $('#refSel').onchange=e=>{S.ref=e.target.value;try{localStorage.setItem('tkRef',S.ref)}catch(x){}applyProfilo();render()};

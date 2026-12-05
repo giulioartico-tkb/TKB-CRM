@@ -150,6 +150,16 @@ La **Home** ha due parti:
 
 Sul computer il menu è una barra in alto, con **Racconta** a destra.
 
+## Il portale del supervisore (solo lettura)
+Per far vedere l'andamento al tuo responsabile senza che possa modificare nulla:
+1. una volta sola, in Supabase → **SQL Editor**, esegui `supabase/migrazione-supervisore.sql` (aggiunge il ruolo e i permessi);
+2. in Supabase → Authentication → **Add user** crea il suo accesso (email e password le scegli tu o lui);
+3. nel CRM → Impostazioni → Team aggiungilo con ruolo **Supervisore**.
+
+Lui vede una pagina iniziale con lo stato delle attività (task aperte e scadute, appuntamenti, condomini per fase, ultimi eventi) e può entrare in Agenda, Clienti e Mappa, ma senza pulsanti per modificare: il database stesso glielo impedisce. Su task, eventi, condomini e amministratori può lasciare **commenti**; tu li trovi nella conversazione della Home e rispondi da lì.
+
+**Cosa non vede**: la posta e i consumi dell'assistente, sempre; le schede che segni con **Nascondi al supervisore** (lucchetto nella scheda di condominio ed evento, casella nelle schede di task e offerta; nascondendo un condominio si nascondono anche i suoi eventi, task e offerte); le sezioni che escludi in Impostazioni → *Cosa vede il supervisore* (Offerte, Crediti, Fornitori).
+
 ## Sul telefono
 Niente barra in basso: dalla Home si entra nelle sezioni toccando i riquadri, e in alto a sinistra c'è sempre la freccia per tornare indietro. Nelle altre pagine il **microfono** fluttuante in basso a destra apre il racconto. L'Agenda si apre sulla **Lista**; nell'Agenda: tocca un blocco per aprirlo, **tienilo premuto e trascinalo** per spostarlo.
 
