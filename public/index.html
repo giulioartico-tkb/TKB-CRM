@@ -924,6 +924,25 @@ nav.side .prof{margin-top:auto;position:relative}
   .mplace{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
   body.fullmap .mv2 .leaflet-bottom.leaflet-left{bottom:calc(80px + env(safe-area-inset-bottom))!important}
 }
+/* scelta con ricerca per i menù lunghi */
+select.pkhid{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;overflow:hidden!important;padding:0!important;border:0!important;min-height:0!important}
+button.pick{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;box-sizing:border-box;padding:8px 12px;border-radius:12px;border:0;background:var(--fill);color:var(--ink);font:inherit;font-size:16px;text-align:left;cursor:pointer;box-shadow:inset 0 0 0 .5px var(--line)}
+button.pick span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}button.pick svg{flex:none;color:var(--muted)}
+button.pick.ph span{color:var(--muted)}button.pick:disabled{opacity:.6}
+.incerto>label>button.pick,.aicond.incerto>.aich button.pick{box-shadow:inset 0 0 0 2px var(--orange,#ff9f0a)}
+.aich button.pick{flex:1;font-weight:600}
+.pickdlg{border:0;padding:0;border-radius:20px;width:min(460px,94vw);max-height:min(76vh,640px);display:none;flex-direction:column;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.pickdlg[open]{display:flex}.pickdlg::backdrop{background:rgba(0,0,0,.35)}
+.pkh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px}.pkh b{font-size:17px}
+.pkx{border:0;background:var(--fill);width:34px;height:34px;border-radius:50%;cursor:pointer;color:var(--muted);font-size:14px}
+.pkq{margin:6px 16px 8px;width:auto!important;min-height:44px;border-radius:12px;font-size:16px}
+.pkl{overflow-y:auto;padding:0 8px 10px;display:flex;flex-direction:column;overscroll-behavior:contain}
+.pko{border:0;background:none;text-align:left;font:inherit;font-size:15.5px;color:var(--ink);padding:11px 12px;border-radius:10px;cursor:pointer;min-height:44px}
+.pko:hover,.pko:focus-visible{background:var(--fill);outline:none}.pko.on{background:var(--brandTint);color:var(--brandDk);font-weight:600}.pko.none{color:var(--muted)}
+@media (max-width:600px){.pickdlg{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:22px 22px 0 0;max-height:82vh;padding-bottom:env(safe-area-inset-bottom)}}
+/* menù corti: niente testo tagliato */
+#tTip,#pTip,#pSeg,#tSt,#oSt{min-width:11em}
+@media (max-width:600px){.stack td select{width:100%;min-width:9em}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1571,10 +1590,10 @@ function editCond(c={}){
 }
 function editImpianto(c,imp){
   const i=(c.impianti||[]).indexOf(imp);imp=imp||{tipo:'Centrale termica',combustibile:'Metano'};
-  const F=[{k:'tipo',l:'Tipo',t:'select',o:TIPI_IMP},{k:'combustibile',l:'Combustibile / vettore',t:'select',o:COMB,empty:'—'},{k:'potenza',l:'Potenza (kW)',t:'number'},{k:'anno',l:'Anno installazione',t:'number'},
-    {k:'manutentore',l:'Manutentore',t:'select',o:S.d.partner.filter(p=>/Manutentore|Tecnico/.test(p.tipo)).map(p=>p.nome),empty:'—'},{k:'contatori',l:'Contatori / PDR / POD'},
+  const F=[{k:'tipo',l:'Tipo',t:'select',o:TIPI_IMP},{k:'combustibile',l:'Combustibile / vettore',t:'select',o:COMB,empty:'— non indicato —'},{k:'potenza',l:'Potenza (kW)',t:'number'},{k:'anno',l:'Anno installazione',t:'number'},
+    {k:'manutentore',l:'Manutentore',t:'select',o:sortBy(S.d.partner.filter(p=>/Manutentore|Tecnico/.test(p.tipo)),p=>p.nome.toLowerCase()).map(p=>p.nome),empty:'— non indicato —'},{k:'contatori',l:'Contatori / PDR / POD'},
     {k:'contrattoEsistente',l:'Contratto in essere (operatore e servizio)'},{k:'scadenzaContratto',l:'Scadenza contratto',t:'date'},
-    {k:'ripartitori',l:'Ripartitori',t:'select',o:['Sì','No','Non so'],empty:'—'},{k:'descrizione',l:'Descrizione',w:1},{k:'note',l:'Note tecniche',t:'textarea',w:1,rows:3}];
+    {k:'ripartitori',l:'Ripartitori',t:'select',o:['Sì','No','Non so'],empty:'— non indicato —'},{k:'descrizione',l:'Descrizione',w:1},{k:'note',l:'Note tecniche',t:'textarea',w:1,rows:3}];
   const fn=async v=>{const list=[...(c.impianti||[])];const o={...imp,...v};if(i>=0)list[i]=o;else{list.push(o);evento(c,'Aggiunto impianto: '+o.tipo,'nota')}return save('condomini',{...c,impianti:list},'Impianto salvato')};
   if(i>=0)fn.del=()=>save('condomini',{...c,impianti:c.impianti.filter((_,j)=>j!==i)});
   formDlg(i>=0?'Impianto':'Nuovo impianto',F,imp,fn);
@@ -1618,7 +1637,7 @@ function editOfferta(o={}){
 }
 function editCredito(e={}){
   const isNew=!e.id;e={data:today(),tipo:'Scaduto',importo:null,amministratoreId:'',condominioId:'',scadenza:'',note:'',referente:S.ref||S.myName||refs()[0]||'',...clean(e)};
-  const F=[{k:'data',l:'Data',t:'date'},{k:'tipo',l:'Tipo',t:'select',o:TIPI_CRED},{k:'amministratoreId',l:'Amministratore',t:'select',o:ammOpts(),empty:'— scegli —'},{k:'condominioId',l:'Condominio (facoltativo)',t:'select',o:condOpts(),empty:'— tutti —'},
+  const F=[{k:'data',l:'Data',t:'date'},{k:'tipo',l:'Tipo',t:'select',o:TIPI_CRED},{k:'amministratoreId',l:'Amministratore',t:'select',o:ammOpts(),empty:'— scegli —'},{k:'condominioId',l:'Condominio (facoltativo)',t:'select',o:condOpts(),empty:'— nessuno —'},
     {k:'importo',l:'Importo (€)',t:'number'},{k:'scadenza',l:'Data promessa / scadenza rata',t:'date'},{k:'referente',l:'Referente',t:'select',o:refs()},{k:'note',l:'Note',t:'textarea',w:1,rows:3}];
   const fn=async v=>{if(!v.amministratoreId){toast('Scegli l\'amministratore');return false}const x={...e,...v};if(isNew)x.id=nid('e');return save('crediti',x,'Movimento salvato')};
   fn.del=()=>del('crediti',e.id);
@@ -1655,7 +1674,7 @@ function tlHTML(ev,max=200){if(!ev.length)return '<div class="empty">Ancora ness
 
 // ---------- componenti ----------
 function taskCard(t){const late=t.scadenza&&t.scadenza<today()&&t.stato!=='Completata';
-  return `<div class="tk" data-task="${h(t.id)}" tabindex="0"><div class="t">${h(t.titolo)}</div><div class="m"><span class="chip ${cls(t.stato)}">${h(t.stato)}</span>${t.scadenza?`<span class="${late?'red':''}">${h(fd(t.scadenza))}</span>`:''}<span>${h(t.tipologia)}</span>${t.condominioId?`<span>· ${h(condName(t.condominioId))}</span>`:''}${t.amministratoreId?`<span>· ${h(ammShort(t.amministratoreId))}</span>`:''}${!S.ref?`<span>· ${h(t.referente)}</span>`:''}</div></div>`}
+  return `<div class="tk" data-task="${h(t.id)}" tabindex="0"><div class="t">${h(t.titolo)}</div><div class="m"><span class="chip ${cls(t.stato)}">${h(t.stato)}</span>${t.scadenza?`<span class="${late?'red':''}">${h(fd(t.scadenza))}</span>`:''}<span>${h(t.tipologia)}</span>${t.condominioId?`<span>${h(condName(t.condominioId))}</span>`:''}${t.amministratoreId?`<span>${h(ammShort(t.amministratoreId))}</span>`:''}${!S.ref?`<span>${h(t.referente)}</span>`:''}</div></div>`}
 function taskTable(list){if(!list.length)return '<div class="empty">Nessuna attività.</div>';
   return `<div class="scroll"><table class="stack"><thead><tr><th>Attività</th><th>Stato</th><th>Scadenza</th><th>Tipologia</th><th>Condominio</th><th>Referente</th></tr></thead><tbody>${sortBy(list,t=>(t.stato==='Completata'?'1':'0')+(t.scadenza||'9'),1).map(t=>`<tr class="click" data-task="${h(t.id)}"><td>${h(t.titolo)}</td><td><span class="chip ${cls(t.stato)}">${h(t.stato)}</span></td><td class="nowrap ${t.scadenza&&t.scadenza<today()&&t.stato!=='Completata'?'red':''}">${h(fd(t.scadenza))}</td><td>${h(t.tipologia)}</td><td>${h(condName(t.condominioId))}</td><td>${h(t.referente)}</td></tr>`).join('')}</tbody></table></div>`}
 
@@ -2814,6 +2833,27 @@ async function init(){
   sb.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_IN'&&!S.session)start(session);if(ev==='SIGNED_OUT'){S.session=null;rtChan&&sb.removeChannel(rtChan);rtChan=null;loginView()}});
   const {data}=await sb.auth.getSession();await start(data.session);
 }
+
+// ---------- menù a tendina lunghi: scelta con ricerca ----------
+const PICK_MIN=16;
+function pickLabel(s){return s.getAttribute('aria-label')||(s.closest('label')&&s.closest('label').firstChild&&s.closest('label').firstChild.nodeType===3?s.closest('label').firstChild.textContent.trim():'')||'Scegli'}
+function pickSync(){for(const b of document.querySelectorAll('button.pick')){const s=b._sel;if(!s||!s.isConnected){b.remove();continue}const o=s.options[s.selectedIndex];const t=o?o.text:'';if(b.firstChild.textContent!==t)b.firstChild.textContent=t;b.classList.toggle('ph',!s.value);b.disabled=s.disabled}}
+function enhanceSelects(root){for(const s of (root||document).querySelectorAll('select:not([multiple]):not([data-pk])')){if(s.options.length<PICK_MIN)continue;s.dataset.pk='1';
+    const b=document.createElement('button');b.type='button';b.className='pick';b._sel=s;b.innerHTML='<span></span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m7 10 5 5 5-5"/></svg>';
+    b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-label',pickLabel(s));s.classList.add('pkhid');s.tabIndex=-1;s.setAttribute('aria-hidden','true');s.after(b);
+    s.addEventListener('change',pickSync);b.onclick=()=>pickOpen(s,b)}
+  pickSync()}
+function pickOpen(s,b){let pd=$('#pickDlg');if(!pd){pd=document.createElement('dialog');pd.id='pickDlg';pd.className='pickdlg';document.body.appendChild(pd);pd.addEventListener('click',e=>{if(e.target===pd)pd.close()})}
+  const all=[...s.options].map(o=>({v:o.value,t:o.text,n:nrm(o.text)}));
+  pd.innerHTML=`<div class="pkh"><b>${h(pickLabel(s))}</b><button type="button" class="pkx" aria-label="Chiudi">✕</button></div><input type="search" class="pkq" placeholder="Cerca…" aria-label="Cerca" autocomplete="off"><div class="pkl" role="listbox"></div>`;
+  const q=pd.querySelector('.pkq'),L=pd.querySelector('.pkl');
+  const paint=()=>{const tk=nrm(q.value).split(' ').filter(Boolean);const R=all.filter(x=>!tk.length||!x.v||tk.every(t=>x.n.includes(t)));
+    L.innerHTML=R.slice(0,200).map(x=>`<button type="button" role="option" class="pko ${x.v===s.value?'on':''} ${x.v?'':'none'}" data-v="${h(x.v)}">${h(x.t)}</button>`).join('')+(R.length>200?`<p class="note">Altri ${R.length-200}: scrivi per restringere</p>`:'')+(R.length?'':'<p class="note">Nessun risultato</p>');
+    L.querySelectorAll('.pko').forEach(o=>o.onclick=()=>{s.value=o.dataset.v;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}));pickSync();pd.close();b.focus()})};
+  q.oninput=paint;q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const f=L.querySelector('.pko:not(.none)')||L.querySelector('.pko');if(f)f.click()}};
+  pd.querySelector('.pkx').onclick=()=>pd.close();paint();pd.showModal();
+  const on=L.querySelector('.pko.on');if(on&&s.value)on.scrollIntoView({block:'center'});if(!matchMedia('(pointer:coarse)').matches)q.focus()}
+new MutationObserver(()=>{if(enhanceSelects._t)return;enhanceSelects._t=requestAnimationFrame(()=>{enhanceSelects._t=0;enhanceSelects(document)})}).observe(document.documentElement,{childList:true,subtree:true});
 
 // ---------- routing e render ----------
 const GRP={home:'home',posta:'home',lista:'agenda',gantt:'agenda',calendario:'agenda',task:'agenda',piano:'agenda',inc:'agenda',mappa:'mappa',clienti:'clienti',amministratori:'clienti',partner:'clienti',cond:'clienti',amm:'clienti',andamento:'clienti',offerte:'clienti',crediti:'clienti',impostazioni:'impostazioni'};
