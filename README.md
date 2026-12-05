@@ -8,7 +8,7 @@ Gira a **costo zero**:
 | Pagine dell'app | Cloudflare Pages (piano Free) | 0 € |
 | Database, accessi, aggiornamenti in tempo reale | Supabase (piano Free) | 0 € |
 | Dettatura | riconoscimento vocale del browser (Chrome, Edge, Safari) | 0 € |
-| Intelligenza artificiale | nessuna: nomi, date e servizi si riconoscono dentro l'app | 0 € |
+| Intelligenza artificiale | API Anthropic (facoltativa), con tetto di spesa mensile | pochi € al mese |
 
 Struttura del progetto:
 
@@ -135,8 +135,17 @@ La sezione **Pianificazione** è una settimana a orari, come Google Calendar:
 - **Efficacia del lavoro**: task completate, percentuale entro la scadenza e entro il primo piano, ritardo medio, ore smaltite rispetto a quelle disponibili.
 Nel **Calendario** mensile ogni giorno mostra le ore di task in programma.
 
+## Come è organizzata
+Quattro sezioni, uguali su computer e telefono:
+- **Assistente** — la pagina iniziale: racconti cosa è successo (scrivendo o a voce) e trovi *Da gestire* (proposte dalla posta, appuntamenti e task di oggi o in ritardo, eventi senza resoconto), i prossimi 7 giorni e gli ultimi eventi. La posta si apre da qui.
+- **Agenda** — Settimana, Mese e Task.
+- **Mappa** — condomini, amministratori e manutentori a schermo intero.
+- **Clienti** — Condomini, Amministratori, Fornitori e Numeri (andamento, offerte, crediti). Ogni condominio e amministratore ha la sua storia verticale.
+
+**Profilo**: al primo avvio su ogni dispositivo l'app chiede chi sei (nome e cognome); resta salvato sul dispositivo e l'assistente ti saluta per nome. Toccando l'avatar (in basso a sinistra su computer, in alto a destra sul telefono) trovi il filtro per referente, Impostazioni, **Cambia profilo** ed Esci.
+
 ## Sul telefono
-L'app è pensata anche per il telefono: barra in basso con Home, Task, **Registra** (il microfono al centro), Agenda e Altro (tutte le altre sezioni). Nell'agenda: tocca un blocco per aprirlo, **tienilo premuto e trascinalo** per spostarlo, tocca uno spazio vuoto per crearne uno, **scorri di lato** per cambiare giorno.
+Barra in basso con Assistente, Agenda, **Registra** (il microfono al centro), Mappa e Clienti. Nell'agenda: tocca un blocco per aprirlo, **tienilo premuto e trascinalo** per spostarlo, tocca uno spazio vuoto per crearne uno, **scorri di lato** per cambiare giorno.
 
 Per averla come un'app, con l'icona Tekne Bio:
 - **iPhone (Safari)**: apri l'indirizzo → tasto Condividi → "Aggiungi alla schermata Home";
