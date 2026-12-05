@@ -667,6 +667,7 @@ body.fullmap .leaflet-bottom.leaflet-left{margin-bottom:6px}
 .evopen{display:inline-block;margin-top:6px;font-size:13px;color:var(--brand);text-decoration:none}
 .ev.todo .tlist{margin-top:6px}
 @media (max-width:600px){.fasebar li{min-width:0}.fasebar b{font-size:10px;line-height:1.15;text-align:center}.fasebar small{font-size:9.5px}.story{padding-left:18px}.story::before{left:11px}.evdot{left:-18px;width:26px;height:26px;font-size:13px}.evb{margin-left:14px}.stm{margin-left:-18px;padding-left:32px}}
+.mprop{margin:6px 0 0;padding:6px 10px;border-radius:10px;background:light-dark(#eef6ff,rgba(10,132,255,.15));font-size:14px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1114,6 +1115,7 @@ function aiNorm(s,inc,testo,mail){
   return R}
 function aiRecordDlg(inc,O={}){
   let R=null,phase=O.mail?'elabora':'racconta',busy=false,usage=null;
+  if(O.scheda){R=aiNorm(O.scheda,null,O.mailTesto||'',O.mail);phase='scheda'}
   const draftKey=AI_DRAFT+(inc?'-'+inc.id:'');
   const B=()=>$('#aiw');
   function paint(){Voice.stop();const el=B();if(!el)return;if(phase==='racconta')paintRacconta(el);else if(phase==='elabora')paintAttesa(el);else paintScheda(el)}
@@ -1421,6 +1423,7 @@ views.home=()=>{
   ${late.length?`<h2>Scadute</h2><div class="tlist">${late.map(taskRow).join('')}</div>`:''}
   <h2>In scadenza questa settimana</h2>${due.length?`<div class="tlist">${due.map(taskRow).join('')}</div>`:'<div class="empty">Nessuna scadenza fino a domenica.</div>'}
   <h2>Prossimi appuntamenti</h2>${nextInc.length?`<div class="list">${nextInc.map(m=>lrow(`data-go="inc-${h(m.id)}"`,`${h(fd(m.data).slice(0,5))}<small>${h(m.ora||'')}</small>`,'inc',(m.tipo==='Incontro'?'':m.tipo+' · ')+(ammShort(m.amministratoreId)||m.partner||m.tipo),[m.luogo,!S.ref?m.referente:''].filter(Boolean).join(' · '))).join('')}</div>`:'<div class="empty">Nessun appuntamento in programma.</div>'}
+  ${(()=>{const P=sortBy(V('posta').filter(d=>d.stato==='Proposta'&&d.scheda),d=>d.data,-1);return P.length?`<h2>Proposte dell'assistente</h2><div class="list">${P.slice(0,8).map(d=>`<div class="lrow" data-prop="${h(d.id)}" tabindex="0"><span class="lt">${h(fd(d.data).slice(0,5))}<small>✉️</small></span><span class="lbar inc"></span><span class="lb"><b>${h(d.scheda.sintesi||d.oggetto)}</b><small>${h([d.nome,d.oggetto].filter(Boolean).join(' · '))}</small></span></div>`).join('')}</div>`:''})()}
   ${(()=>{const L=sortBy(V('incontri').filter(m=>m.stato==='Svolto'&&m.data<=td),m=>m.data+(m.ora||''),-1).slice(0,6);return L.length?`<h2>Ultimi eventi</h2><div class="list">${L.map(m=>{const ps=(m.punti||[]).map(p=>S.by[p.condominioId]).filter(Boolean);return lrow(ps.length===1?`data-go="cond-${h(ps[0].id)}"`:`data-go="inc-${h(m.id)}"`,`${h(fd(m.data).slice(0,5))}<small>${TIPO_ICO[m.tipo]||''}</small>`,m.area==='Gestione'?'uBassa':'inc',[m.tipo,ammShort(m.amministratoreId)||m.partner,ps.map(c=>c.nome).join(', ')].filter(Boolean).join(' · '),m.sintesi||String(m.temi||'').replace(/^[•\s]+/,'').split('\n')[0]||'')}).join('')}</div>`:''})()}
   ${noRes.length?`<h2>Resoconti da scrivere</h2><div class="list">${noRes.map(m=>lrow(`data-go="inc-${h(m.id)}"`,h(fd(m.data).slice(0,5)),'inc',ammShort(m.amministratoreId)||m.partner||m.tipo,'incontro svolto senza resoconto')).join('')}</div>`:''}
   ${scad.length?`<h2>Contratti concorrenti in scadenza</h2><div class="list">${sortBy(scad,x=>x.i.scadenzaContratto).map(x=>lrow(`data-go="cond-${h(x.c.id)}"`,h(fd(x.i.scadenzaContratto)),'uMedia',x.c.nome,x.i.contrattoEsistente||x.i.tipo)).join('')}</div>`:''}
@@ -1597,7 +1600,7 @@ async function mailLoad(interactive){
   S._mail={t:Date.now(),list:raw.map(m=>{const H={};for(const x of (m.payload&&m.payload.headers)||[])H[x.name.toLowerCase()]=x.value;const fr=H.from||'';
     const em=((fr.match(/<([^>]+)>/)||[])[1]||fr).trim().toLowerCase();const who=I.em[em]||I.dm[dom(em)]||null;
     return {id:m.id,thread:m.threadId,em,nome:fr.replace(/<[^>]+>/,'').replace(/"/g,'').trim()||em,oggetto:H.subject||'(senza oggetto)',data:+m.internalDate,snippet:decEnt(m.snippet||''),who}}).sort((a,b)=>b.data-a.data)};
-  return S._mail}
+  setTimeout(mailPropose,50);return S._mail}
 const mailStato=m=>S.by['m'+m.id];
 const b64u=s=>{const x=String(s||'').replace(/-/g,'+').replace(/_/g,'/');try{return new TextDecoder().decode(Uint8Array.from(atob(x),c=>c.charCodeAt(0)))}catch(e){return ''}};
 async function mailBody(m){try{const j=await gJ(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${m.id}?format=full`,{},true);
@@ -1608,6 +1611,16 @@ async function mailBody(m){try{const j=await gJ(`https://gmail.googleapis.com/gm
   return txt.slice(0,8000)||m.snippet}catch(e){return m.snippet}}
 const gmailLink=m=>`https://mail.google.com/mail/u/${encodeURIComponent(S.email||0)}/#all/${m.thread||m.id}`;
 const mailWhoName=w=>!w?'':w.k==='a'?ammShort(w.id):(S.by[w.id]||{}).nome||'';
+const mailFromDoc=d=>({id:d.gmailId,thread:d.thread,em:d.da,nome:d.nome,oggetto:d.oggetto,data:Date.parse((d.data||today())+'T12:00:00'),snippet:'',who:d.ammId?{k:'a',id:d.ammId}:d.partnerId?{k:'p',id:d.partnerId}:null});
+let propBusy=false;
+async function mailPropose(){if(propBusy||!gPref('prop')||!S._mail)return;propBusy=true;let n=0;
+  try{const since=Date.now()-7*864e5;const L=S._mail.list.filter(m=>m.who&&!mailStato(m)&&m.data>=since).slice(0,10);
+    for(const m of L){if(mailStato(m))continue;
+      try{const body=await mailBody(m);const r=await aiCall({email:{da:m.em,nome:m.nome,oggetto:m.oggetto,data:new Date(m.data).toISOString().slice(0,10),testo:body},oggi:today(),contesto:aiCtx(),modello:aiModello()});
+        if(!r||!r.scheda)continue;await mailSegna(m,r.scheda.rilevante===false?'Non rilevante':'Proposta',{scheda:r.scheda,testo:String(body||'').slice(0,4000)});n++}
+      catch(e){if(['tetto','chiave_mancante','non_installata','non_nel_team','offline'].includes(e.codice)||e.code==='serve_tocco')break}}}
+  finally{propBusy=false;if(n){toast(`L'assistente ha preparato ${n} ${n===1?'proposta':'proposte'} dalla posta`);schedule()}}}
+function rivediProposta(d){const m=mailFromDoc(d);const live=S._mail&&S._mail.list.find(x=>x.id===d.gmailId);aiRecordDlg(null,{mail:live||m,scheda:d.scheda,mailTesto:`Email di ${d.nome} <${d.da}>\nOggetto: ${d.oggetto}\n\n${d.testo||''}`,stay:true})}
 function mailSegna(m,stato,extra={}){return save('posta',{id:'m'+m.id,gmailId:m.id,thread:m.thread,da:m.em,nome:m.nome,oggetto:m.oggetto,data:new Date(m.data).toISOString().slice(0,10),ammId:m.who&&m.who.k==='a'?m.who.id:'',partnerId:m.who&&m.who.k==='p'?m.who.id:'',stato,referente:S.myName||'',...extra})}
 function mailTask(m){const ammId=m.who&&m.who.k==='a'?m.who.id:'';const pool=V('condomini').filter(c=>ammId&&c.amministratoreId===ammId);const cond=matchCond(m.oggetto+' '+m.snippet,pool)[0]||matchCond(m.oggetto,V('condomini'))[0];
   const base={titolo:oggettoTask(m.oggetto),descrizione:`Email di ${m.nome} <${m.em}> del ${fd(new Date(m.data).toISOString().slice(0,10))}:\n${m.snippet}\n\nApri in Gmail: ${gmailLink(m)}`,amministratoreId:ammId||(cond&&cond.amministratoreId)||'',condominioId:cond?cond.id:'',origine:'Email',scadenza:addWork(today(),3),complessita:'Piccola',referente:myRef()};
@@ -1627,14 +1640,15 @@ views.posta=()=>{const u=S.ui;u.mailF=u.mailF||'nuove';
   if(!gId())return head+`<div class="card"><h3>Collegamento con Google da completare</h3><p class="note">Manca la chiave dell'app Google del CRM (Impostazioni → Google).</p></div>`;
   if(!S._mail)return head+`<div class="card gconn">${GLOGO}<div><h3>${gOn()?'Aggiorna la posta':'Collega la tua casella Gmail'}</h3><p class="note">Il CRM legge la posta solo per mostrarti qui le email di amministratori e fornitori: non invia, non cancella e non salva il contenuto delle email (solo oggetto e mittente di quelle che gestisci).</p><button class="btn" id="mConn" type="button">${gOn()?'Leggi la posta':'Collega Google'}</button><p class="note red" id="mErr"></p></div></div>`;
   const L=S._mail.list,known=L.filter(m=>m.who),oth=L.filter(m=>!m.who);
-  const nuove=known.filter(m=>!mailStato(m)),gest=L.filter(m=>mailStato(m));
+  const nuove=known.filter(m=>!mailStato(m)||mailStato(m).stato==='Proposta'),gest=L.filter(m=>mailStato(m)&&mailStato(m).stato!=='Proposta');
   const show=u.mailF==='nuove'?nuove:u.mailF==='gestite'?gest:oth;
   const age=Math.round((Date.now()-S._mail.t)/60000);
   return head+`<div class="steps subnav" role="group" aria-label="Filtro posta" style="margin:4px 0 14px">${[['nuove','Da smistare',nuove.length],['gestite','Gestite',gest.length],['altri','Altri mittenti',oth.length]].map(([k,l,n])=>`<a href="#posta" data-mailf="${k}" class="${u.mailF===k?'on':''}">${l} ${n}</a>`).join('')}</div>
-  <p class="note">Letta ${age<1?'adesso':age+' minuti fa'} · ${L.length} email recenti, ${known.length} da contatti del CRM.</p>
+  <p class="note">Letta ${age<1?'adesso':age+' minuti fa'} · ${L.length} email recenti, ${known.length} da contatti del CRM.${gPref('prop')?' L\'assistente prepara le proposte per le email nuove degli ultimi 7 giorni (fino a 10 per volta).':''}${propBusy?' <b>Sto preparando le proposte…</b>':''}</p>
   ${show.length?`<div class="mlist">${show.map(m=>{const st=mailStato(m),dd=new Date(m.data),isT=dd.toDateString()===new Date().toDateString();return `<div class="mrow"><div class="mh"><b>${h(m.nome)}</b>${m.who?`<span class="chip">${h(mailWhoName(m.who))}</span>`:''}<span class="mt">${isT?dd.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):dd.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})}</span></div>
     <div class="mo">${h(m.oggetto)}</div><div class="ms">${h(m.snippet)}</div>
-    <div class="ma">${st?`<span class="chip ${st.stato==='Ignorata'?'':'ok'}">${h(st.stato)}</span>${st.taskId&&S.by[st.taskId]?`<button class="btn ghost sm" data-mtask="${h(st.taskId)}" type="button">Apri task</button>`:''}`:`<button class="btn sm" data-mai="${h(m.id)}" type="button">Registra con l'assistente</button><button class="btn ghost sm" data-mt="${h(m.id)}" type="button">Crea task</button><button class="btn ghost sm" data-mp="${h(m.id)}" type="button">Promemoria</button>`}<a class="btn ghost sm" href="${h(gmailLink(m))}" target="_blank" rel="noopener">Gmail</a>${st?(st.stato==='Ignorata'?`<button class="btn ghost sm" data-mr="${h(m.id)}" type="button">Ripristina</button>`:''):`<button class="btn ghost sm" data-mi="${h(m.id)}" type="button">Ignora</button>`}</div></div>`}).join('')}</div>`
+    ${st&&st.stato==='Proposta'&&st.scheda?`<p class="mprop">✨ ${h(st.scheda.sintesi||'Proposta pronta')}</p>`:''}
+    <div class="ma">${st&&st.stato==='Proposta'?`<button class="btn sm" data-mrev="${h(m.id)}" type="button">Rivedi e conferma</button><button class="btn ghost sm" data-mi="${h(m.id)}" type="button">Ignora</button>`:st?`<span class="chip ${st.stato==='Ignorata'||st.stato==='Non rilevante'?'':'ok'}">${h(st.stato)}</span>${st.taskId&&S.by[st.taskId]?`<button class="btn ghost sm" data-mtask="${h(st.taskId)}" type="button">Apri task</button>`:''}`:`<button class="btn sm" data-mai="${h(m.id)}" type="button">Registra con l'assistente</button><button class="btn ghost sm" data-mt="${h(m.id)}" type="button">Crea task</button><button class="btn ghost sm" data-mp="${h(m.id)}" type="button">Promemoria</button>`}<a class="btn ghost sm" href="${h(gmailLink(m))}" target="_blank" rel="noopener">Gmail</a>${st&&st.stato==='Proposta'?'':st?(st.stato==='Ignorata'||st.stato==='Non rilevante'?`<button class="btn ghost sm" data-mr="${h(m.id)}" type="button">Ripristina</button>`:''):`<button class="btn ghost sm" data-mi="${h(m.id)}" type="button">Ignora</button>`}</div></div>`}).join('')}</div>`
   :`<div class="empty">${u.mailF==='nuove'?'Nessuna email da smistare: tutto gestito.':u.mailF==='gestite'?'Nessuna email gestita negli ultimi 21 giorni.':'Nessuna email da altri mittenti.'}</div>`}
   ${u.mailF==='altri'&&oth.length?`<p class="note">Sono email di mittenti che il CRM non riconosce. Se uno è un amministratore, aggiungi il suo indirizzo (o il dominio dello studio) nella sua scheda.</p>`:''}`};
 views.posta.after=()=>{const byId=id=>S._mail&&S._mail.list.find(x=>x.id===id);
@@ -1643,6 +1657,7 @@ views.posta.after=()=>{const byId=id=>S._mail&&S._mail.list.find(x=>x.id===id);
   document.querySelectorAll('[data-mailf]').forEach(a=>a.onclick=e=>{e.preventDefault();S.ui.mailF=a.dataset.mailf;render()});
   document.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>mailTask(byId(b.dataset.mt)));
   document.querySelectorAll('[data-mai]').forEach(b=>b.onclick=()=>aiRecordDlg(null,{mail:byId(b.dataset.mai),stay:true}));
+  document.querySelectorAll('[data-mrev]').forEach(b=>b.onclick=()=>rivediProposta(S.by['m'+b.dataset.mrev]));
   document.querySelectorAll('[data-mp]').forEach(b=>b.onclick=()=>mailPromemoria(byId(b.dataset.mp)));
   document.querySelectorAll('[data-mi]').forEach(b=>b.onclick=()=>mailSegna(byId(b.dataset.mi),'Ignorata'));
   document.querySelectorAll('[data-mr]').forEach(b=>b.onclick=()=>del('posta','m'+b.dataset.mr));
@@ -1694,11 +1709,13 @@ function gSetHTML(){const on=gOn(),q=calQ().length;
   <div class="card calset">${!gId()?'<p class="note red" style="margin:0">Collegamento non ancora configurato: manca la chiave dell\'app Google (googleClientId in config.js).</p>':`
     <div class="row">${GLOGO}<span>${on?(gValid()?'<b>Collegato</b>':'<b>Collegato</b> · accesso da rinnovare con un tocco')+' come '+h(S.email||''):'Non collegato su questo dispositivo'}</span><span style="flex:1"></span>${on?`${gValid()?'':'<button class="btn sm" id="gConn" type="button">Rinnova accesso</button>'}<button class="btn ghost sm" id="gOff" type="button">Scollega</button>`:'<button class="btn sm" id="gConn" type="button">Collega Google</button>'}</div>
     <label class="row chk"><input type="checkbox" id="gCal" ${gPref('cal')?'checked':''}><span><b>Invia i miei appuntamenti a Google Calendar</b><small>Quelli in cui sei referente, da ieri in avanti; si aggiornano o si cancellano quando li modifichi nel CRM.</small></span></label>
+    <label class="row chk"><input type="checkbox" id="gProp" ${gPref('prop')?'checked':''}><span><b>L'assistente legge le email nuove e prepara le proposte</b><small>Per le email degli ultimi 7 giorni da amministratori e fornitori del CRM (fino a 10 per volta, entro il tetto di spesa): le trovi in Oggi e in Posta da rivedere e confermare.</small></span></label>
     <label class="row chk"><input type="checkbox" id="gBusy" ${gPref('busy')?'checked':''}><span><b>Mostra i miei impegni Google in Agenda</b><small>Compaiono in grigio e Ripianifica mette le task attorno a loro.</small></span></label>
     ${on?`<div class="row"><button class="btn ghost sm" id="gAll" type="button">Invia ora gli appuntamenti futuri</button><span class="note" id="gAllS">${q?q+' in attesa di invio':''}</span></div>`:''}`}</div>`}
 function wireGSet(){const c=$('#gConn');if(c)c.onclick=async()=>{try{await gToken(true);toast('Google collegato');render()}catch(e){toast(gErr(e))}};
   const o=$('#gOff');if(o)o.onclick=gScollega;
   const gc=$('#gCal');if(gc)gc.onchange=()=>lsSet('tkb-g-cal',gc.checked?'':'0');
+  const gp=$('#gProp');if(gp)gp.onchange=()=>lsSet('tkb-g-prop',gp.checked?'':'0');
   const gb=$('#gBusy');if(gb)gb.onchange=()=>{lsSet('tkb-g-busy',gb.checked?'':'0');S._gev=null};
   const ga=$('#gAll');if(ga)ga.onclick=async()=>{const n=calTutti();try{await gToken(true)}catch(e){return toast(gErr(e))}$('#gAllS').textContent=n?'Invio di '+n+' appuntamenti…':'Nessun appuntamento nuovo da inviare';await runCal();toast(n?'Appuntamenti inviati a Google Calendar':'Già tutto in Google Calendar');render()}}
 views.andamento=()=>{
@@ -1715,6 +1732,7 @@ views.andamento=()=>{
   ${efficaciaHTML()}`;
 };
 views.home.after=()=>{const r=$('#hRec'),ta=$('#hTxt');if(ta){ta.oninput=()=>{lsSet(AI_DRAFT,ta.value);ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,260)+'px'};micToField(document,'hMic','#hTxt',()=>lsSet(AI_DRAFT,ta.value))}
+  document.querySelectorAll('[data-prop]').forEach(x=>x.onclick=()=>rivediProposta(S.by[x.dataset.prop]));
   if(r)r.onclick=()=>{const v=ta?ta.value.trim():'';if(v.length>=15){aiRecordDlg(null,{testo:v})}else aiRecordDlg(null)};wireTaskRows()};
 
 function taskRow(t){const td=today();const late=t.scadenza&&t.scadenza<td&&t.stato!=='Completata';return `<div class="trow ${t.stato==='Completata'?'done':''}" data-task="${h(t.id)}" tabindex="0">
@@ -2340,7 +2358,7 @@ async function start(session){
   if(!session){loginView();return}
   document.body.classList.remove('nologin');
   $('#main').innerHTML='<p class="muted">Caricamento dei dati…</p>';
-  try{await loadTeam();await loadAll();S.loaded=true;if(gId())loadGIS().catch(()=>{});
+  try{await loadTeam();await loadAll();S.loaded=true;if(gId())loadGIS().catch(()=>{});if(gOn()&&gValid())mailLoad(false).then(()=>schedule()).catch(()=>{});
     try{if(S.vedeTutto){const r=localStorage.getItem('tkRef');if(r&&refs().includes(r)){S.ref=r;setupWho()}}}catch(e){}
     subscribeLive();render()}
   catch(e){$('#main').innerHTML='<div class="banner">Non riesco a leggere i dati: '+h(e.message||'')+'. Controlla di aver eseguito lo schema del database (README, passo 2).</div>'}
