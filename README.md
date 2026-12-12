@@ -8,7 +8,7 @@ Gira a **costo zero**:
 | Pagine dell'app | Cloudflare Pages (piano Free) | 0 € |
 | Database, accessi, aggiornamenti in tempo reale | Supabase (piano Free) | 0 € |
 | Dettatura | riconoscimento vocale del browser (Chrome, Edge, Safari) | 0 € |
-| Intelligenza artificiale | API Anthropic (facoltativa), con tetto di spesa mensile | pochi € al mese |
+| Intelligenza artificiale | NVIDIA Nemotron 3.5 Lightning (prova gratuita) oppure Claude di Anthropic con tetto di spesa | 0 € con NVIDIA |
 
 Struttura del progetto:
 
@@ -149,6 +149,13 @@ La **Home** ha due parti:
 **Profilo**: al primo avvio su ogni dispositivo l'app chiede chi sei (nome e cognome); resta salvato sul dispositivo. Toccando l'avatar trovi il filtro per referente, Impostazioni, **Cambia profilo** ed Esci.
 
 Sul computer il menu è una barra in alto, con **Racconta** a destra.
+
+## L'AI: NVIDIA gratuita o Claude
+La funzione `incontro-ai` (v3) può usare due motori:
+- **NVIDIA Nemotron 3.5 Lightning** (`nvidia/nemotron-3.5-lightning-30b-a3b` su `https://integrate.api.nvidia.com/v1`, compatibile OpenAI): gratuito nella prova di build.nvidia.com, circa 40 richieste al minuto, per sviluppo e prove. Serve il segreto **`NVIDIA_API_KEY`** (la chiave che inizia con `nvapi-`).
+- **Claude** di Anthropic: a consumo, segreto `ANTHROPIC_API_KEY`, con il tetto di spesa.
+
+I segreti si aggiungono in Supabase → Edge Functions → **Secrets**. Se c'è la chiave NVIDIA si usa NVIDIA; con entrambe si sceglie in Impostazioni → Registrazione con AI → *Motore*. "Ragiona di più" attiva il ragionamento del modello (più lento).
 
 ## Il portale del supervisore (solo lettura)
 Per far vedere l'andamento al tuo responsabile senza che possa modificare nulla:

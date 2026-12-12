@@ -1,7 +1,9 @@
-// Edge Function "incontro-ai" (v2): trasforma il racconto di un evento (incontro, chiamata, email, sopralluogo, intervento...)
+// Edge Function "incontro-ai" (v3): trasforma il racconto di un evento (incontro, chiamata, email, sopralluogo, intervento...)
 // o un'email ricevuta in dati strutturati per il CRM, da confermare nella scheda riepilogativa.
-// La chiave API resta qui (segreto ANTHROPIC_API_KEY), mai nel browser. Può chiamarla solo chi è nel team (tabella membri).
-// Tetto di spesa mensile: config "ai".tetto (dollari, stima sui prezzi qui sotto); consumi registrati in docs coll "aiuso".
+// Due motori possibili (v3): NVIDIA Nemotron 3.5 Lightning (API gratuita di prova, segreto NVIDIA_API_KEY, compatibile OpenAI)
+// e Anthropic Claude (a consumo, segreto ANTHROPIC_API_KEY). Si sceglie in config "ai".motore ("nvidia" | "anthropic");
+// senza scelta si usa NVIDIA se la sua chiave c'è. Le chiavi restano qui, mai nel browser. Solo chi è nel team può chiamarla.
+// Tetto di spesa mensile (solo Anthropic): config "ai".tetto; consumi registrati in docs coll "aiuso".
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 const MODELLI: Record<string, string> = { veloce: "claude-haiku-5-5", preciso: "claude-sonnet-5-5" };
@@ -11,6 +13,57 @@ const PREZZI: Record<string, { in: number; out: number }> = {
   "claude-sonnet-5-5": { in: 3, out: 15 },
 };
 const TETTO_DEFAULT = 10;
+const NV_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
+const NV_MODELLO = "nvidia/nemotron-3.5-lightning-30b-a3b";
+
+// Estrae l'oggetto JSON della scheda da una risposta OpenAI-compatibile (tool call o testo).
+function schedaDaOpenAI(out: any): any {
+  const msg = out?.choices?.[0]?.message || {};
+  const tc = (msg.tool_calls || []).find((t: any) => t?.function?.name === "registra_evento") || (msg.tool_calls || [])[0];
+  const prova = (t: string) => {
+    if (!t) return null;
+    t = String(t).replace(/<think>[\s\S]*?<\/think>/g, "").trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
+    try { return JSON.parse(t); } catch { /* cerca il primo oggetto completo */ }
+    const i = t.indexOf("{"), j = t.lastIndexOf("}");
+    if (i >= 0 && j > i) { try { return JSON.parse(t.slice(i, j + 1)); } catch { return null; } }
+    return null;
+  };
+  let o = tc ? (typeof tc.function.arguments === "string" ? prova(tc.function.arguments) : tc.function.arguments) : null;
+  if (!o) o = prova(msg.content || "");
+  if (o && o.registra_evento && typeof o.registra_evento === "object") o = o.registra_evento;
+  if (o && o.arguments && typeof o.arguments === "object" && !o.tipo) o = o.arguments;
+  return o && typeof o === "object" ? o : null;
+}
+
+async function chiamaNvidia(key: string, sistema: string, domanda: string, ragiona: boolean) {
+  const base: any = {
+    model: NV_MODELLO,
+    messages: [{ role: "system", content: sistema }, { role: "user", content: domanda }],
+    tools: [{ type: "function", function: { name: STRUMENTO.name, description: STRUMENTO.description, parameters: STRUMENTO.input_schema } }],
+    temperature: 0.3, top_p: 0.95, max_tokens: ragiona ? 12000 : 6000,
+    chat_template_kwargs: { enable_thinking: ragiona },
+  };
+  // prima chiede la funzione in modo esplicito; se il servizio non lo accetta riprova in modo più permissivo
+  const scelte: any[] = [{ type: "function", function: { name: "registra_evento" } }, "required", "auto"];
+  let ultimo: any = null;
+  for (const tool_choice of scelte) {
+    const r = await fetch(NV_URL, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ ...base, tool_choice }),
+    });
+    const testo = await r.text();
+    let out: any = null;
+    try { out = JSON.parse(testo); } catch { out = { error: { message: testo.slice(0, 300) } }; }
+    if (r.status === 429) return { errore: "limite", messaggio: "Troppe richieste al servizio gratuito NVIDIA (circa 40 al minuto): riprova tra un minuto.", status: 429 };
+    if (r.status === 401 || r.status === 403) return { errore: "chiave", messaggio: "La chiave NVIDIA non è valida o è scaduta: generane una nuova su build.nvidia.com.", status: 502 };
+    if (!r.ok) { ultimo = out; if (r.status === 400 || r.status === 422) continue; return { errore: "api", messaggio: out?.error?.message || out?.detail || `Errore NVIDIA ${r.status}`, status: 502 }; }
+    const scheda = schedaDaOpenAI(out);
+    if (scheda) return { scheda, uso: out.usage || null };
+    ultimo = { error: { message: "risposta senza scheda" } };
+  }
+  return { errore: "risposta_vuota", messaggio: "Il modello NVIDIA non ha restituito una scheda valida: riprova, o scegli Claude in Impostazioni. " + (ultimo?.error?.message || ""), status: 502 };
+}
 const ORIGINI = ["https://tkb-crm.pages.dev", "http://localhost:8788", "https://crm.test"];
 
 function cors(origin: string | null) {
@@ -161,7 +214,8 @@ Deno.serve(async (req) => {
     new Response(JSON.stringify(o), { status, headers: { ...h, "Content-Type": "application/json" } });
   try {
     const key = Deno.env.get("ANTHROPIC_API_KEY");
-    if (!key) return json({ errore: "chiave_mancante", messaggio: "Manca il segreto ANTHROPIC_API_KEY nelle Edge Functions di Supabase." }, 503);
+    const nvKey = Deno.env.get("NVIDIA_API_KEY");
+    if (!key && !nvKey) return json({ errore: "chiave_mancante", messaggio: "Manca la chiave dell'AI: aggiungi il segreto NVIDIA_API_KEY (gratuito) o ANTHROPIC_API_KEY nelle Edge Functions di Supabase." }, 503);
 
     // chi chiama deve essere un membro del team
     const url = Deno.env.get("SUPABASE_URL")!;
@@ -180,15 +234,18 @@ Deno.serve(async (req) => {
     // tetto di spesa (con la chiave di servizio, solo lato server)
     const svc = chiave("SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEYS");
     const adm = svc ? createClient(url, svc, { auth: { persistSession: false } }) : null;
-    let tetto = TETTO_DEFAULT, speso = 0;
+    let tetto = TETTO_DEFAULT, speso = 0, scelto = "";
     if (adm) {
       const { data: cfg } = await adm.from("docs").select("data").eq("coll", "config").eq("id", "ai").maybeSingle();
       if (cfg?.data?.tetto != null && cfg.data.tetto !== "") tetto = Number(cfg.data.tetto);
+      scelto = String(cfg?.data?.motore || "");
       const { data: righe } = await adm.from("docs").select("data").eq("coll", "aiuso").like("id", `u${mese}%`);
       speso = (righe || []).reduce((s: number, r: any) => s + (Number(r.data?.costo) || 0), 0);
     }
-    if (body.stato) return json({ ok: true, tetto, speso, mese, contabilita: !!adm });
-    if (tetto > 0 && speso >= tetto) return json({ errore: "tetto", messaggio: `Raggiunto il tetto di spesa di ${tetto} $ per questo mese (speso circa ${speso.toFixed(2)} $). Si può alzare in Impostazioni.`, tetto, speso }, 402);
+    const motore = scelto === "anthropic" && key ? "anthropic" : scelto === "nvidia" && nvKey ? "nvidia" : nvKey ? "nvidia" : "anthropic";
+    const disponibili = { nvidia: !!nvKey, anthropic: !!key };
+    if (body.stato) return json({ ok: true, tetto, speso, mese, contabilita: !!adm, motore, disponibili, scelto });
+    if (motore === "anthropic" && tetto > 0 && speso >= tetto) return json({ errore: "tetto", messaggio: `Raggiunto il tetto di spesa di ${tetto} $ per questo mese (speso circa ${speso.toFixed(2)} $). Si può alzare in Impostazioni.`, tetto, speso }, 402);
 
     const em = body.email;
     const testo = String(em ? (em.testo || "") : (body.testo || "")).slice(0, 20000).trim();
@@ -209,6 +266,17 @@ PARTNER (nome | tipo):\n${elenco(ctx.partner, (p) => `${p.nome} | ${p.tipo || ""
     const domanda = em
       ? `OGGI è ${giorno} (${oggi}). Referente Tekne destinatario: ${me.nome}.\n\nEmail ricevuta da ${em.nome || ""} <${em.da || ""}> il ${em.data || ""}.\nOggetto: ${em.oggetto || ""}\nTesto:\n"""\n${testo || "(vuoto)"}\n"""\n\nRegistrala come evento di tipo Email (rilevante=false se non riguarda clienti, condomini o impianti).`
       : `OGGI è ${giorno} (${oggi}). Referente Tekne che racconta: ${me.nome}.${pianificato}\n\nRacconto (trascrizione vocale o messaggio, può contenere errori):\n"""\n${testo}\n"""`;
+    if (motore === "nvidia") {
+      const ris: any = await chiamaNvidia(nvKey!, `${GLOSSARIO}\n\n${REGOLE}\n\nRispondi SOLO chiamando la funzione registra_evento, in italiano.\n\n${contesto}`, domanda, body.modello === "preciso");
+      if (adm) {
+        await adm.from("docs").upsert({
+          coll: "aiuso", id: `u${mese}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, referente: me.nome,
+          data: { giorno: oggi, modello: NV_MODELLO, motore, tipo: em ? "email" : "racconto", uso: ris.uso || null, costo: 0, esito: ris.errore || "ok" }, updated_by: u.user.email,
+        });
+      }
+      if (ris.errore) return json({ errore: ris.errore, messaggio: ris.messaggio }, ris.status || 502);
+      return json({ ok: true, scheda: ris.scheda, modello: NV_MODELLO, motore, uso: ris.uso, costo: 0, speso, tetto });
+    }
     const modello = MODELLI[body.modello] || MODELLI.veloce;
 
     const r = await fetch("https://api.anthropic.com/v1/messages", {
@@ -237,7 +305,7 @@ PARTNER (nome | tipo):\n${elenco(ctx.partner, (p) => `${p.nome} | ${p.tipo || ""
     }
     const tool = (out.content || []).find((x: any) => x.type === "tool_use");
     if (!tool) return json({ errore: "risposta_vuota", messaggio: "L'AI non ha restituito una scheda." }, 502);
-    return json({ ok: true, scheda: tool.input, modello, uso: out.usage, costo: c, speso: speso + c, tetto });
+    return json({ ok: true, scheda: tool.input, modello, motore, uso: out.usage, costo: c, speso: speso + c, tetto });
   } catch (e) {
     return json({ errore: "interno", messaggio: String((e as Error)?.message || e) }, 500);
   }
