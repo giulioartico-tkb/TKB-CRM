@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Tekne CRM">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>CRM Tekne Bio</title>
+<title>TEKnote · Tekne Bio</title>
 <link rel="icon" href="favicon.png">
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -32,6 +32,10 @@ a{color:inherit}
 button,input,select,textarea{font:inherit;color:inherit}
 .app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
 nav.side{border-right:1px solid var(--line);padding:20px 12px;position:sticky;top:0;height:100vh;overflow:auto;background:var(--bg)}
+.ctwrap{overflow-x:auto}.ctab{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}.ctab td{padding:9px 8px;border-top:1px solid var(--line);vertical-align:top}.ctab small{color:var(--muted)}.ctab tr.off td{color:var(--muted)}.chip.cok{background:var(--brandTint);color:var(--brandDk)}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:8px 0}.foto{aspect-ratio:1;border-radius:12px;overflow:hidden;padding:0;border:0;background:var(--fill);cursor:pointer}.foto img{width:100%;height:100%;object-fit:cover;display:block}.foto.nf::after{content:'foto non disponibile';font-size:11px;color:var(--muted)}
+.fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 14px}.fbar select{max-width:220px}
+.lbx{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:10px}.lbx img{max-width:100%;max-height:76vh;border-radius:10px;object-fit:contain}.lbx p{color:#fff;margin:0;text-align:center;font-size:14px}.lbx .bar{justify-content:center}
 .brand{padding:0 10px 14px}.brand img{display:block;width:150px;height:auto}
 .brand small{display:block;font-weight:500;font-size:13px;color:var(--grey);margin-top:6px}
 .recbtn{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 14px;justify-content:center}
@@ -1004,11 +1008,11 @@ body.ro #main .navb,body.ro #main #mdRoute,body.ro #main #cPrev,body.ro #main #c
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="mtop"><a href="#home" class="mlogo" aria-label="Home"><img src="logo.png" alt="Tekne Bio" width="109" height="24"></a><a href="#home" class="mback" id="mBack" aria-label="Indietro"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5 8 12l7 7"/></svg><span id="mTitle">Home</span></a><span class="mwho" id="mWho"></span><button class="mbtn mav" id="mMenu" type="button" aria-label="Profilo e impostazioni"><span class="av" id="mAv">?</span></button></header>
+<header class="mtop"><a href="#home" class="mlogo" aria-label="Home"><img src="logo.png" alt="TEKnote" width="110" height="26"></a><a href="#home" class="mback" id="mBack" aria-label="Indietro"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5 8 12l7 7"/></svg><span id="mTitle">Home</span></a><span class="mwho" id="mWho"></span><button class="mbtn mav" id="mMenu" type="button" aria-label="Profilo e impostazioni"><span class="av" id="mAv">?</span></button></header>
 <div class="scrim" id="scrim"></div>
 <div class="app">
   <nav class="side" id="nav">
-    <div class="brand"><img src="logo.png" alt="Tekne Bio" width="382" height="84"><small>Assistente clienti e impianti</small></div>
+    <div class="brand"><img src="logo.png" alt="TEKnote" width="355" height="84"><small>Assistente clienti e impianti</small></div>
     <button class="btn yl recbtn" type="button" id="navRec">Racconta</button>
     <a href="#home" data-r="home"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3.2 3 10.4V21h6.5v-6h5v6H21V10.4z"/></svg><span class="nl">Home</span></a>
     <a href="#calendario" data-r="agenda"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3zm12 7H5v10h14zM7 11h4v3H7zm6 3h4v3h-4z"/></svg><span class="nl">Agenda</span></a>
@@ -1041,7 +1045,8 @@ body.ro #main .navb,body.ro #main #mdRoute,body.ro #main #cPrev,body.ro #main #c
 // ---------- costanti ----------
 const STATI_T = ['Da fare','In corso','Completata'];
 const TIPI_T = ['Commerciale','Gestione'];
-const PIPE = ['Prospect','Sopralluogo','Offerta','In assemblea','Cliente','Perso'];
+const PIPE = ['Prospect','Sopralluogo','Offerta','In assemblea','Cliente','Ex cliente','Perso'];
+const CHIUSE=['Perso','Ex cliente'];
 const PIPE_COL = {Prospect:'#e3e3e3',Sopralluogo:'#bdbdbd',Offerta:'#8b8b8b','In assemblea':'#7fd3aa',Cliente:'#17af66',Perso:'#c2410c'};
 const PIPE_INK = {Prospect:'#1c1d1d',Sopralluogo:'#1c1d1d',Offerta:'#fff','In assemblea':'#062b18',Cliente:'#062b18',Perso:'#fff'};
 const SERVIZI = ['FC','SE','RQ','CT','PdC','C+M+III','L','Gasolio'];
@@ -1083,11 +1088,11 @@ const refs = ()=>S.team.membri.filter(m=>m.ruolo!=='Supervisore').map(m=>m.nome)
 function index(){S.by={};for(const c of COLLS)for(const x of S.d[c])S.by[x.id]=x}
 
 // visibilità per referente
-function mine(x){return !S.ref||x.referente===S.ref}
+function mine(x){return !S.ref||x.referente===S.ref||(x.referenti||[]).includes(S.ref)}
 function V(c){
   const all=S.d[c];
   if(!S.ref) return all;
-  if(c==='amministratori'){const ids=new Set(S.d.condomini.filter(mine).map(x=>x.amministratoreId));return all.filter(a=>a.referente===S.ref||ids.has(a.id)||(!a.referente&&!S.ui.ammMine))}
+  if(c==='amministratori'){const ids=new Set(S.d.condomini.filter(mine).map(x=>x.amministratoreId));return all.filter(a=>a.referente===S.ref||(a.referenti||[]).includes(S.ref)||ids.has(a.id)||(!a.referente&&!S.ui.ammMine))}
   if(c==='partner') return all;
   return all.filter(mine);
 }
@@ -1411,7 +1416,7 @@ const TIPI_APP=['Incontro','Sopralluogo','Videochiamata','Assemblea','Intervento
 const TIPO_ICO={Incontro:'👥',Sopralluogo:'🔎',Telefonata:'📞',Videochiamata:'💻',Email:'✉️',Messaggio:'💬',Assemblea:'🏛️',Intervento:'🔧',Offerta:'📄',Contratto:'✍️','Incontro partner':'🤝',Nota:'📝'};
 const impId=(c,i,k)=>i.id||(c.id+'-i'+k);
 function impList(c){return (c&&c.impianti||[]).map((i,k)=>({...i,id:impId(c,i,k)}))}
-const impDesc=i=>[i.tipo,i.combustibile,i.potenza?i.potenza+' kW':'',i.contrattoEsistente?'contratto '+i.contrattoEsistente:''].filter(Boolean).join(' · ')||'Impianto';
+const impDesc=i=>[i.tipo,i.marca,i.anno,i.combustibile,i.potenza?i.potenza+' kW':'',i.contrattoEsistente?'contratto '+i.contrattoEsistente:''].filter(Boolean).join(' · ')||'Impianto';
 function aiCtx(){const C=V('condomini');return {amministratori:V('amministratori').map(a=>({id:a.id,nome:ammName(a.id)})),
   condomini:C.map(c=>({id:c.id,nome:c.nome,indirizzo:c.indirizzo&&c.indirizzo!==c.nome?c.indirizzo:'',amm:c.amministratoreId||'',fase:c.stato})),
   impianti:C.flatMap(c=>impList(c).map(i=>({id:i.id,cond:c.id,desc:impDesc(i)}))),
@@ -1830,7 +1835,7 @@ views.home=()=>{
 // ---------- mappa: posizioni (OpenStreetMap / Nominatim) ----------
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const CITTA_DEF='Genova';
-const MAP_COL={Cliente:'#17af66','In assemblea':'#30b0c7',Offerta:'#ff9f0a',Sopralluogo:'#af52de',Prospect:'#8e8e93',Perso:'#c7c7cc'};
+const MAP_COL={Cliente:'#17af66','In assemblea':'#30b0c7',Offerta:'#ff9f0a',Sopralluogo:'#af52de',Prospect:'#8e8e93','Ex cliente':'#a2845e',Perso:'#c7c7cc'};
 const isConc=p=>/concorrent|esco/i.test(p.tipo||'');
 function geoKey(o){const a=(o.indirizzo||'').trim();return a?a.toLowerCase()+'|'+((o.citta||'').trim()||CITTA_DEF).toLowerCase():''}
 function geoOf(o){return o&&o.geo&&!o.geo.none&&o.geo.lat!=null?o.geo:null}
@@ -1865,7 +1870,7 @@ function incPos(m){for(const p of (m.punti||[])){const c=S.by[p.condominioId];if
   const pt=m.partner&&V('partner').find(p=>p.nome.toLowerCase()===m.partner.toLowerCase());if(geoOf(pt))return {g:pt.geo,o:pt,k:'p'};
   const a=S.by[m.amministratoreId];if(geoOf(a))return {g:a.geo,o:a,k:'a'};return null}
 function openTasksOf(kind,o){const T=V('task').filter(t=>t.stato!=='Completata');return kind==='c'?T.filter(t=>t.condominioId===o.id):kind==='a'?T.filter(t=>t.amministratoreId===o.id&&!t.condominioId):[]}
-function mapUI(){const u=S.ui;if(!u.map){const f={};for(const p of PIPE)f[p]=p!=='Perso';f.man=true;f.amm=false;u.map={f,soloTask:false}}if(!u.map.day)u.map.day=isWork(today())?today():nextWork(today());return u.map}
+function mapUI(){const u=S.ui;if(!u.map){const f={};for(const p of PIPE)f[p]=!CHIUSE.includes(p);f.man=true;f.amm=false;u.map={f,soloTask:false}}if(!u.map.day)u.map.day=isWork(today())?today():nextWork(today());return u.map}
 function dayStops(day){return sortBy(V('incontri').filter(m=>m.data===day&&m.stato!=='Annullato'),m=>m.ora||'99')}
 function mapsLink(pts){if(!pts.length)return '';const ll=g=>g.lat+','+g.lng;const dest=pts[pts.length-1],wp=pts.slice(0,-1);return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(ll(dest))+(wp.length?'&waypoints='+encodeURIComponent(wp.map(ll).join('|')):'')}
 function pianificaVisita(kind,o,day){const st=dayStops(day).filter(m=>m.ora);let ora='09:00';if(st.length){const l=st[st.length-1];ora=mh(Math.min(hm(l.ora)+(+l.durata||60)+30,17*60))}
@@ -1883,7 +1888,7 @@ views.mappa=()=>{const M=mapUI(),day=M.day,stops=dayStops(day);
   const notFound=[...C.map(o=>['condomini',o]),...P.map(o=>['partner',o])].filter(([c,o])=>o.geo&&o.geo.none&&!needsGeo(o));
   const ammNF=A.filter(o=>o.geo&&o.geo.none&&!needsGeo(o)).length;
   const lab=k=>({Prospect:'Prospect',Sopralluogo:'Sopralluogo',Offerta:'Offerta','In assemblea':'In assemblea',Cliente:'Clienti',Perso:'Persi'})[k];
-  const di=dayInfo(day);const nOff=PIPE.filter(k=>k!=='Perso'&&!M.f[k]).length+(M.f.Perso?1:0)+(M.f.man?0:1)+(M.f.amm?1:0)+(M.soloTask?1:0);
+  const di=dayInfo(day);const nOff=PIPE.filter(k=>!CHIUSE.includes(k)&&!M.f[k]).length+CHIUSE.filter(k=>M.f[k]).length+(M.f.man?0:1)+(M.f.amm?1:0)+(M.soloTask?1:0);
   const fix=notFound.length+noGeo.length;const gOpen=innerWidth>900?!M.dshut:!!M.open;
   const route=withP.length?mapsLink(withP.map(x=>x.p.g)):'';
   return `<h1 class="srh">Mappa</h1>
@@ -2626,10 +2631,11 @@ function storyData(sel){const td=today();const isC=!!sel.cond;const condSet=isC?
   const condList=[...condSet].map(id=>S.by[id]).filter(Boolean);
   for(const c of condList)for(const e of (c.eventi||[])){if(!e.data)continue;if(e.tipo==='nota'&&evDays.has(e.data))continue;if(/^Fase:/.test(e.testo||'')&&ev.some(m=>m.data===e.data&&(m.cambi||[]).some(x=>x.k==='fase'&&x.cond===c.id)))continue;if(!isC&&e.tipo==='nota')continue;items.push({k:'nota',d:e.data,t:'',e,c})}
   if(!isC){const a=S.by[sel.amm];for(const e of (a&&a.eventi||[]))if(e.data)items.push({k:'nota',d:e.data,t:'',e,c:null})}
+  for(const t of S.d.task)if(isC?t.condominioId===sel.cond:(t.amministratoreId===sel.amm||condSet.has(t.condominioId)))for(const a of (t.aggiornamenti||[]))if(a.data&&a.testo&&!/^Pianificazione:/.test(a.testo))items.push({k:'agg',d:a.data,t:'',a,task:t});
   for(const t of S.d.task)if(!t.incontroId&&(isC?t.condominioId===sel.cond:(t.amministratoreId===sel.amm||condSet.has(t.condominioId)))&&t.creata)items.push({k:'task',d:t.creata,t:'',task:t});
   items.sort((a,b)=>(b.d+b.t).localeCompare(a.d+a.t));
   return {items,condSet,ev}}
-function storyFilter(it,f,imp){if(it.k==='ev'){if(f&&f!=='tutto'&&(it.m.area||'Commerciale')!==f)return false;if(imp&&!(it.m.punti||[]).some(p=>p.impiantoId===imp))return false}else if(imp)return false;
+function storyFilter(it,f,imp){if(it.k==='agg'){if(imp)return false;if(f==='Gestione'&&it.task.tipologia!=='Gestione')return false;if(f==='Commerciale'&&it.task.tipologia==='Gestione')return false;return true}if(it.k==='ev'){if(f&&f!=='tutto'&&(it.m.area||'Commerciale')!==f)return false;if(imp&&!(it.m.punti||[]).some(p=>p.impiantoId===imp))return false}else if(imp)return false;
   if(f==='Gestione'&&it.k==='off')return false;if(f==='Gestione'&&it.k==='task'&&it.task.tipologia!=='Gestione')return false;if(f==='Commerciale'&&it.k==='task'&&it.task.tipologia==='Gestione')return false;return true}
 function evCard(m,sel){const isC=!!sel.cond;const p=isC?(m.punti||[]).find(x=>x.condominioId===sel.cond):null;
   const chi=[ammShort(m.amministratoreId),m.partner,m.partecipanti].filter(Boolean).join(' · ');
@@ -2655,7 +2661,8 @@ function evCard(m,sel){const isC=!!sel.cond;const p=isC?(m.punti||[]).find(x=>x.
 function storyItemHTML(it,sel){if(it.k==='ev')return evCard(it.m,sel);
   if(it.k==='off'){const o=it.o;const c=S.by[o.condominioId];return `<article class="ev key mini"><div class="evdot" aria-hidden="true">📄</div><div class="evb"><div class="evh"><b>Offerta ${h((o.servizi||[]).join('+'))}</b><span class="evd">${h(fdl(it.d))}</span></div><p class="evt">${h(o.stato)}${o.importo?' · '+h(eur(o.importo)):''}${!sel.cond&&c?' · '+h(c.nome):''}</p></div></article>`}
   if(it.k==='task'){const t=it.task;return `<article class="ev mini"><div class="evdot" aria-hidden="true">${t.origine==='Email'?'✉️':'☑️'}</div><div class="evb"><div class="evh"><b>Task</b><span class="evd">${h(fdl(it.d))}</span></div><div class="et ${t.stato==='Completata'?'done':''}" data-task="${h(t.id)}"><span>${t.stato==='Completata'?'✓':'○'}</span>${h(t.titolo)}</div></div></article>`}
-  const e=it.e,st=e.tipo==='stato';return `<article class="ev mini ${st?'key':''}"><div class="evdot" aria-hidden="true">${st?'🏁':'📝'}</div><div class="evb"><div class="evh"><b>${st?'Fase':'Nota'}</b><span class="evd">${h(fdl(it.d))}</span></div><p class="evt">${h(e.testo)}${!sel.cond&&it.c?' · '+h(it.c.nome):''}</p></div></article>`}
+  if(it.k==='agg'){const t=it.task,a=it.a;return `<article class="ev mini"><div class="evdot" aria-hidden="true">↻</div><div class="evb"><div class="evh"><b>Aggiornamento</b><span class="evd">${h(fdl(it.d))}${a.stimata?' <small class="muted">(data stimata)</small>':''}</span></div><p class="evt">${h(a.testo)}</p><div class="et ${t.stato==='Completata'?'done':''}" data-task="${h(t.id)}"><span>${t.stato==='Completata'?'✓':'○'}</span>${h(t.titolo)}</div></div></article>`}
+  const e=it.e,st=e.tipo==='stato',ct=e.tipo==='contratto',acc=/^Accensione/.test(e.testo||'');return `<article class="ev mini ${st||ct?'key':''}"><div class="evdot" aria-hidden="true">${st?'🏁':ct?'📑':acc?'🔥':'📝'}</div><div class="evb"><div class="evh"><b>${st?(/^Disdetta/.test(e.testo||'')?'Disdetta':'Fase'):ct?'Contratto':acc?'Impianto':'Nota'}</b><span class="evd">${h(fdl(it.d))}</span></div><p class="evt">${h(e.testo)}${!sel.cond&&it.c?' · '+h(it.c.nome):''}</p></div></article>`}
 function storyHTML(sel){const D=storyData(sel);const u=S.ui;const f=u.storyF||'tutto',imp=sel.cond?u.storyImp:'';
   const fut=D.items.filter(i=>i.fut&&storyFilter(i,f,imp)).sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t));
   const past=D.items.filter(i=>!i.fut&&storyFilter(i,f,imp));
@@ -2666,8 +2673,8 @@ function storyHTML(sel){const D=storyData(sel);const u=S.ui;const f=u.storyF||'t
   <h2 class="sth">La storia</h2>${past.length?`<div class="story">${past.map(i=>{const y=i.d.slice(0,7);let sep='';if(y!==lastY){lastY=y;sep=`<div class="stm">${h(new Date(i.d+'T12:00:00').toLocaleDateString('it-IT',{month:'long',year:'numeric'}))}</div>`}return sep+storyItemHTML(i,sel)}).join('')}</div>`:'<div class="empty">Ancora nessun evento. Racconta il primo con "Racconta".</div>'}`}
 function wireStory(){document.querySelectorAll('[data-sf]').forEach(b=>b.onclick=()=>{S.ui.storyF=b.dataset.sf;render()});const x=$('#sfImpX');if(x)x.onclick=()=>{S.ui.storyImp='';render()};wireTaskRows()}
 function faseDates(c){const out={};for(const x of (c.fasi||[]))out[x.fase]=out[x.fase]||x.data;for(const e of (c.eventi||[])){const m=/^Fase: .* → (.+?)( \(|$)/.exec(e.testo||'');if(m&&!out[m[1]])out[m[1]]=e.data}if(c.primoContatto)out.Prospect=out.Prospect||c.primoContatto;return out}
-function faseBar(c){const D=faseDates(c);const steps=PIPE.filter(p=>p!=='Perso');const cur=steps.indexOf(c.stato);const perso=c.stato==='Perso';
-  return `<ol class="fasebar ${perso?'lost':''}" aria-label="Iter di acquisizione">${steps.map((p,i)=>`<li class="${!perso&&i<cur?'done':''} ${!perso&&i===cur?'cur':''}"><button type="button" data-fs="${h(p)}"><span class="fdot"></span><b>${h(p)}</b><small>${D[p]?h(fd(D[p]).slice(0,5)+'/'+D[p].slice(2,4)):''}</small></button></li>`).join('')}<li class="${perso?'cur lost':''}"><button type="button" data-fs="Perso"><span class="fdot"></span><b>Perso</b><small>${D.Perso&&perso?h(fd(D.Perso).slice(0,5)+'/'+D.Perso.slice(2,4)):''}</small></button></li></ol>`}
+function faseBar(c){const D=faseDates(c);const steps=PIPE.filter(p=>!CHIUSE.includes(p));const ex=c.stato==='Ex cliente';const cur=ex?steps.length:steps.indexOf(c.stato);const perso=c.stato==='Perso';
+  return `<ol class="fasebar ${perso?'lost':''}" aria-label="Iter di acquisizione">${steps.map((p,i)=>`<li class="${!perso&&i<cur?'done':''} ${!perso&&i===cur?'cur':''}"><button type="button" data-fs="${h(p)}"><span class="fdot"></span><b>${h(p)}</b><small>${D[p]?h(fd(D[p]).slice(0,5)+'/'+D[p].slice(2,4)):''}</small></button></li>`).join('')}${ex?`<li class="cur lost"><button type="button" data-fs="Ex cliente"><span class="fdot"></span><b>Ex cliente</b><small>${D['Ex cliente']?h(fd(D['Ex cliente']).slice(0,5)+'/'+D['Ex cliente'].slice(2,4)):''}</small></button></li>`:''}<li class="${perso?'cur lost':''}"><button type="button" data-fs="Perso"><span class="fdot"></span><b>Perso</b><small>${D.Perso&&perso?h(fd(D.Perso).slice(0,5)+'/'+D.Perso.slice(2,4)):''}</small></button></li></ol>`}
 function aCheP(c){const td=today();const ev=S.d.incontri.filter(m=>(m.punti||[]).some(p=>p.condominioId===c.id)&&m.stato!=='Annullato');
   const last=sortBy(ev.filter(m=>m.stato==='Svolto'),m=>m.data+(m.ora||''),-1)[0];const next=sortBy(ev.filter(m=>m.stato==='Pianificato'&&m.data>=td),m=>m.data+(m.ora||''))[0];
   const open=S.d.task.filter(t=>t.condominioId===c.id&&t.stato!=='Completata');const late=open.filter(t=>t.scadenza&&t.scadenza<td);
@@ -2683,6 +2690,45 @@ function aCheP(c){const td=today();const ev=S.d.incontri.filter(m=>(m.punti||[])
   if(off.length)L.push(`<li>Offerte in corso: ${off.map(o=>h((o.servizi||[]).join('+')+' ('+o.stato.toLowerCase()+')')).join(', ')}</li>`);
   if(sc)L.push(`<li>Contratto ${h(sc.contrattoEsistente||'in essere')} in scadenza il ${h(fd(sc.scadenzaContratto))}</li>`);
   return `<ul class="acp">${L.join('')}</ul>`}
+
+// ---------- contratti (archivio commesse) ----------
+function commesseHTML(c){const L=c.commesse||[];if(!L.length)return '';const att=L.filter(x=>x.stato==='Attiva').length,chi=L.length-att;
+  return `<details class="card cdati comm" ${att?'open':''}><summary>Contratti · ${att} attiv${att===1?'o':'i'}${chi?` · ${chi} chius${chi===1?'o':'i'}`:''}</summary><div class="ctwrap"><table class="ctab"><tbody>${sortBy(L,x=>(x.stato==='Attiva'?'0':'1')+(x.inizio||'')).map(x=>`<tr class="${x.stato!=='Attiva'?'off':''}"><td><b>${h(x.codice)}</b></td><td>${h(x.servizio||'')}${x.voci?'<br><small>'+h(x.voci.join(' · '))+'</small>':''}${x.uso?'<br><small>'+h(x.uso)+'</small>':''}</td><td>${x.inizio?h(fd(x.inizio)):''}${x.fine?' → '+h(fd(x.fine)):''}${x.rinnovo?'<br><small>rinnovo '+h(String(x.rinnovo).toLowerCase())+'</small>':''}</td><td>${x.canone>10?h(eur(x.canone))+'<small>/anno</small>':''}</td><td><span class="chip ${x.stato==='Attiva'?'cok':''}">${h(x.stato||'')}</span>${x.disdetta&&x.stato==='Disdetta'?'<br><small>'+h(fd(x.disdetta))+'</small>':''}</td></tr>`).join('')}</tbody></table></div></details>`}
+
+// ---------- foto dei sopralluoghi ----------
+const FOTO_B='foto',fotoURL={};
+async function fotoSigned(paths){paths=[...new Set(paths)];const need=paths.filter(p=>!fotoURL[p]||fotoURL[p].exp<Date.now());
+  if(need.length&&sb&&sb.storage){try{const {data}=await sb.storage.from(FOTO_B).createSignedUrls(need,3600);for(const x of data||[])if(x&&x.signedUrl)fotoURL[x.path]={u:x.signedUrl,exp:Date.now()+3500e3}}catch(e){}}
+  return Object.fromEntries(paths.map(p=>[p,fotoURL[p]&&fotoURL[p].u]))}
+async function fotoResize(file){let bmp=null;try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){try{bmp=await createImageBitmap(file)}catch(e2){}}
+  if(!bmp)return file;const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*k);cv.height=Math.round(bmp.height*k);cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
+  return await new Promise(r=>cv.toBlob(b=>r(b||file),'image/jpeg',0.82))}
+async function fotoUpload(m,files,condId){files=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|webp)$/i.test(f.name));if(!files.length)return;
+  if(!sb||!sb.storage){toast('Le foto si caricano solo con il database collegato');return}
+  const add=[];let k=0;for(const f of files){toast(`Carico la foto ${++k} di ${files.length}…`);const b=await fotoResize(f);
+    const path=`incontri/${m.id}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}.jpg`;
+    const {error}=await sb.storage.from(FOTO_B).upload(path,b,{contentType:'image/jpeg',upsert:false});
+    if(error){toast('Foto non caricata: '+(/bucket|not found|policy|row-level/i.test(error.message||'')?'manca la migrazione di dicembre (Supabase → SQL Editor → Run)':(error.message||error)));continue}
+    add.push({path,data:today(),autore:S.myName||'',condominioId:condId||''})}
+  if(add.length){const cur=S.by[m.id]||m;await save('incontri',{...cur,foto:[...(cur.foto||[]),...add]},add.length===1?'Foto aggiunta':add.length+' foto aggiunte')}}
+function fotoThumbs(list){return `<div class="fotos">${list.map(x=>`<button type="button" class="foto" data-fi="${h(x.m.id)}" data-fk="${x.k}" aria-label="Apri foto"><img data-fp="${h(x.f.path)}" alt="" loading="lazy"></button>`).join('')}</div>`}
+function fotoAddHTML(m){if(S.ro)return '';const P=(m.punti||[]).filter(p=>p.condominioId);
+  return `<div class="fbar">${P.length>1?`<select id="fCond" aria-label="Condominio delle foto">${P.map(p=>`<option value="${h(p.condominioId)}">${h(condName(p.condominioId))}</option>`).join('')}</select>`:''}<label class="btn sm">📷 Scatta foto<input type="file" accept="image/*" capture="environment" multiple hidden data-fup></label><label class="btn ghost sm">Dalla galleria<input type="file" accept="image/*" multiple hidden data-fup></label></div>`}
+function fotoCondList(c){const out=[];for(const m of S.d.incontri){const inC=(m.punti||[]).some(p=>p.condominioId===c.id);(m.foto||[]).forEach((f,k)=>{if(f.condominioId?f.condominioId===c.id:inC)out.push({m,f,k})})}return out.sort((a,b)=>(b.f.data||'').localeCompare(a.f.data||''))}
+function fotoCondHTML(c){const L=fotoCondList(c);if(!L.length)return '';return `<details class="card cdati" open><summary>Foto dai sopralluoghi · ${L.length}</summary>${fotoThumbs(L.slice(0,24))}${L.length>24?`<p class="note">Le altre foto sono nei singoli sopralluoghi.</p>`:''}</details>`}
+async function wireFoto(m){
+  document.querySelectorAll('[data-fup]').forEach(inp=>inp.onchange=async()=>{const fs=[...inp.files];inp.value='';const P=(m.punti||[]).filter(p=>p.condominioId);const sel=$('#fCond');await fotoUpload(m,fs,sel?sel.value:(P[0]&&P[0].condominioId)||'')});
+  document.querySelectorAll('[data-fi]').forEach(b=>b.onclick=()=>fotoView(b.dataset.fi,+b.dataset.fk));
+  const imgs=[...document.querySelectorAll('img[data-fp]')];if(!imgs.length)return;const U=await fotoSigned(imgs.map(i=>i.dataset.fp));
+  for(const i of imgs){if(U[i.dataset.fp])i.src=U[i.dataset.fp];else i.closest('.foto').classList.add('nf')}}
+async function fotoView(mid,k){const m=S.by[mid];const f=m&&(m.foto||[])[k];if(!f)return;const U=await fotoSigned([f.path]);
+  const d=document.createElement('div');d.className='lbx';d.setAttribute('role','dialog');d.setAttribute('aria-label','Foto');
+  const canDel=!S.ro&&(f.autore===S.myName||S.gestore);
+  d.innerHTML=`<img src="${h(U[f.path]||'')}" alt="Foto"><p>${h([f.condominioId?condName(f.condominioId):'',m.tipo+' del '+fd(m.data),f.autore].filter(Boolean).join(' · '))}</p><div class="bar"><a class="btn ghost sm" href="#inc-${h(m.id)}" data-x>Apri ${h(m.tipo.toLowerCase())}</a>${U[f.path]?`<a class="btn ghost sm" href="${h(U[f.path])}" target="_blank" rel="noopener">Originale</a>`:''}${canDel?'<button class="btn ghost sm red" type="button" data-del>Elimina</button>':''}<button class="btn sm" type="button" data-x>Chiudi</button></div>`;
+  const close=()=>{d.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc);
+  d.onclick=e=>{if(e.target===d||e.target.closest('[data-x]'))close()};
+  const del=d.querySelector('[data-del]');if(del)del.onclick=async()=>{if(!confirm('Eliminare questa foto?'))return;try{await sb.storage.from(FOTO_B).remove([f.path])}catch(e){}const cur=S.by[mid];await save('incontri',{...cur,foto:(cur.foto||[]).filter(x=>x.path!==f.path)},'Foto eliminata');close()};
+  document.body.appendChild(d)}
 views.cond=id=>{const c=S.by[id];if(!c)return '<p>Condominio non trovato. <a href="#clienti">Torna all\'elenco</a></p>';
   const a=S.by[c.amministratoreId];const I=impList(c);
   return `<a class="back" href="#clienti">← Condomini</a>
@@ -2690,8 +2736,10 @@ views.cond=id=>{const c=S.by[id];if(!c)return '<p>Condominio non trovato. <a hre
     <div class="bar"><button class="btn" id="cRac" type="button">Racconta</button><button class="btn ghost ro-ok" id="cNav" type="button">Portami lì</button><button class="btn ghost" id="cEdit" type="button">Modifica</button>${cmBtn('condomini',c.id,true)}${S.vedeTutto&&!S.ro?`<button class="btn ghost sm lockb ${c.privato?'on':''}" id="cPriv" type="button" aria-pressed="${!!c.privato}">${LOCK_SVG}${c.privato?'Nascosto al supervisore':'Nascondi al supervisore'}</button>`:''}</div></div>
     ${faseBar(c)}
     <div class="card acpc"><h3>A che punto siamo</h3>${aCheP(c)}</div>
-    <div class="imps">${I.map(i=>`<button type="button" class="impc ${S.ui.storyImp===i.id?'on':''}" data-simp="${h(i.id)}"><b>🔥 ${h(i.tipo||'Impianto')}</b><small>${h([i.combustibile,i.potenza?i.potenza+' kW':'',i.manutentore?'manut. '+i.manutentore:'',i.contrattoEsistente?'contratto '+i.contrattoEsistente+(i.scadenzaContratto?' → '+fd(i.scadenzaContratto):''):''].filter(Boolean).join(' · '))}</small></button>`).join('')}<button type="button" class="impc add" id="iNew">＋ Impianto</button></div>
-    <details class="cdati"><summary>Dati del condominio</summary><dl class="kv"><dt>Amministratore</dt><dd>${a?`<a href="#amm-${h(a.id)}">${h(ammName(a.id))}</a>${(a.telefoni||[]).length?' · '+h(a.telefoni.map(t=>t.numero).join(' · ')):''}`:'—'}</dd><dt>Referente Tekne</dt><dd>${h(c.referente||'—')}</dd><dt>Segmento</dt><dd>${h(c.segmento||'—')}</dd><dt>Unità</dt><dd>${h(c.unita||'—')}</dd><dt>Primo contatto</dt><dd>${h(fd(c.primoContatto))||'—'}</dd>${(c.storicoAmministratori||[]).length?`<dt>Amm. precedenti</dt><dd>${h(c.storicoAmministratori.map(x=>ammName(x.id||x)).join(', '))}</dd>`:''}${c.note?`<dt>Note</dt><dd>${h(c.note)}</dd>`:''}</dl>
+    ${commesseHTML(c)}
+    ${fotoCondHTML(c)}
+    <div class="imps">${I.map(i=>`<button type="button" class="impc ${S.ui.storyImp===i.id?'on':''}" data-simp="${h(i.id)}"><b>🔥 ${h(i.tipo||'Impianto')}</b><small>${h([i.marca,i.anno,i.combustibile,i.potenza?i.potenza+' kW':'',i.manutentore?'manut. '+i.manutentore:'',i.commessa?i.commessa+(i.statoCommessa&&i.statoCommessa!=='Attiva'?' '+i.statoCommessa.toLowerCase():''):'',i.contrattoEsistente?'contratto '+i.contrattoEsistente+(i.scadenzaContratto?' → '+fd(i.scadenzaContratto):''):''].filter(Boolean).join(' · '))}</small></button>`).join('')}<button type="button" class="impc add" id="iNew">＋ Impianto</button></div>
+    <details class="cdati"><summary>Dati del condominio</summary><dl class="kv"><dt>Amministratore</dt><dd>${a?`<a href="#amm-${h(a.id)}">${h(ammName(a.id))}</a>${(a.telefoni||[]).length?' · '+h(a.telefoni.map(t=>t.numero).join(' · ')):''}`:'—'}</dd><dt>Indirizzo</dt><dd>${h([c.indirizzo,[c.cap,c.citta].filter(Boolean).join(' ')].filter(Boolean).join(', ')||'—')}</dd><dt>Capocommessa</dt><dd>${h(c.referente||'—')}${(c.referenti||[]).filter(r=>r!==c.referente).length?' <span class="muted">· vedono anche: '+h(c.referenti.filter(r=>r!==c.referente).join(', '))+'</span>':''}</dd>${c.tecnico?`<dt>Tecnico</dt><dd>${h(c.tecnico)}</dd>`:''}${c.fuochista?`<dt>Conduzione</dt><dd>${h(c.fuochista)}</dd>`:''}${c.cf?`<dt>C.F. condominio</dt><dd>${h(c.cf)}</dd>`:''}${(c.gas||[]).map(g=>`<dt>Gas ${h(g.commessa||'')}</dt><dd>PdR ${h(g.pdr||'—')}${g.remi?' · REMI '+h(g.remi):''}${g.distributore?' · '+h(g.distributore):''}${g.fornitore?' · fornitore '+h(g.fornitore):''}${g.classe?' · '+h(g.classe):''}${g.statoPdr?' · '+h(g.statoPdr):''}</dd>`).join('')}<dt>Segmento</dt><dd>${h(c.segmento||'—')}</dd><dt>Unità</dt><dd>${h(c.unita||'—')}</dd><dt>Primo contatto</dt><dd>${h(fd(c.primoContatto))||'—'}</dd>${(c.storicoAmministratori||[]).length?`<dt>Amm. precedenti</dt><dd>${h(c.storicoAmministratori.map(x=>ammName(x.id||x)).join(', '))}</dd>`:''}${c.note?`<dt>Note</dt><dd>${h(c.note)}</dd>`:''}</dl>
       <div class="bar"><button class="btn ghost sm" id="cTask" type="button">Nuova task</button><button class="btn ghost sm" id="oNew" type="button">Nuova offerta</button><button class="btn ghost sm" id="iEdit" type="button" ${I.length?'':'hidden'}>Modifica impianti</button><input class="grow" id="nNota" placeholder="Aggiungi una nota alla storia"><button class="btn ghost sm" id="nAdd" type="button">Aggiungi nota</button></div></details>
   </div>
   ${storyHTML({cond:id})}`};
@@ -2701,6 +2749,7 @@ views.cond.after=id=>{const c=S.by[id];if(!c)return;
   const ie=$('#iEdit');if(ie)ie.onclick=()=>{const I=c.impianti||[];if(I.length===1)return editImpianto(c,I[0]);const sel=S.ui.storyImp?impList(c).findIndex(i=>i.id===S.ui.storyImp):-1;editImpianto(c,I[sel>=0?sel:0])};
   document.querySelectorAll('[data-simp]').forEach(b=>b.onclick=()=>{S.ui.storyImp=S.ui.storyImp===b.dataset.simp?'':b.dataset.simp;render()});
   document.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>cambiaFase(c,b.dataset.fs));
+  wireFoto({punti:[]});
   $('#nAdd').onclick=async()=>{const v=$('#nNota').value.trim();if(!v)return;const o=JSON.parse(JSON.stringify(c));evento(o,v);await save('condomini',o,'Nota aggiunta')};
   wireStory()};
 function cambiaFase(c,st){if(st===c.stato)return;const go=async motivo=>{const o=JSON.parse(JSON.stringify(c));evento(o,`Fase: ${c.stato} → ${st}`+(motivo?` (${motivo})`:''),'stato');o.fasi=[...(o.fasi||[]),{fase:st,data:today(),motivo:motivo||''}];o.stato=st;if(st==='Cliente'){o.segmento='Contrattualizzato';if(motivo)o.motivoAcquisizione=motivo}if(st==='Perso'&&motivo)o.motivoPerdita=motivo;return save('condomini',o,'Fase aggiornata')};
@@ -2736,12 +2785,13 @@ views.inc=id=>{
    ${m.temi?`<h3>Temi</h3><p class="pre">${h(m.temi)}</p>`:''}
    <h2>Condomini trattati</h2>${(m.punti||[]).map((p,k)=>`<div class="tk" data-pt="${k}"><div class="t">${h(condName(p.condominioId))}</div><div class="m pre" style="color:var(--ink)">${h(p.note)||'<span class="muted">nessuna nota</span>'}</div></div>`).join('')||'<p class="note">Nessun condominio registrato.</p>'}
    <button class="btn ghost sm" id="pAdd">Aggiungi condominio trattato</button>
+   <h2>Foto${(m.foto||[]).length?' · '+m.foto.length:''}</h2>${(m.foto||[]).length?fotoThumbs(m.foto.map((f,k)=>({m,f,k}))):`<p class="note">${m.tipo==='Sopralluogo'?'Scatta le foto del sopralluogo direttamente dal telefono: restano qui e nella scheda del condominio.':'Nessuna foto.'}</p>`}${fotoAddHTML(m)}
   </div><div>
    <h2 style="margin-top:0">Resoconto</h2>${m.resoconto?`<div class="card p pre">${h(m.resoconto)}</div><p><button class="btn ghost sm" id="mCopy">Copia resoconto</button></p>`:'<div class="empty">Ancora nessun resoconto. Usa "Racconta l\'incontro" per registrarlo a voce in pochi passi.</div>'}
    <h2>Attività nate da questo incontro</h2>${taskTable(T)}<p><button class="btn ghost sm" id="mTask">Aggiungi attività</button></p>
   </div></div>`;
 };
-views.inc.after=id=>{const m=S.by[id];if(!m)return;{const pv=$('#mPriv');if(pv)pv.onclick=()=>togglePrivato('incontri',m.id)}$('#mEdit').onclick=()=>editIncontro(m);$('#mRes').onclick=()=>resocontoDlg(m);$('#pAdd').onclick=()=>addPunto(m);
+views.inc.after=id=>{const m=S.by[id];if(!m)return;wireFoto(m);{const pv=$('#mPriv');if(pv)pv.onclick=()=>togglePrivato('incontri',m.id)}$('#mEdit').onclick=()=>editIncontro(m);$('#mRes').onclick=()=>resocontoDlg(m);$('#pAdd').onclick=()=>addPunto(m);
   document.querySelectorAll('[data-pt]').forEach(el=>el.onclick=()=>addPunto(m,m.punti[+el.dataset.pt]));
   $('#mTask').onclick=()=>editTask({incontroId:id,amministratoreId:m.amministratoreId,referente:m.referente,origine:'Incontro'});
   const cp=$('#mCopy');if(cp)cp.onclick=()=>navigator.clipboard.writeText(m.resoconto).then(()=>toast('Resoconto copiato'),()=>toast('Copia non riuscita'))};
@@ -2804,7 +2854,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sb&&S.ses
 // ---------- accesso ----------
 function loginView(msg){
   document.body.classList.add('nologin');
-  $('#main').innerHTML=`<div class="login"><img src="logo.png" alt="Tekne Bio" width="382" height="84"><h1>Accedi al CRM</h1>
+  $('#main').innerHTML=`<div class="login"><img src="logo.png" alt="TEKnote" width="355" height="84"><h1>Accedi a TEKnote</h1>
   ${!sb?'<div class="banner">Il collegamento al database non è ancora configurato: compila <b>config.js</b> come spiegato nella guida (README).</div>':''}
   <form id="lf" class="form" style="grid-template-columns:minmax(0,1fr)"><label>Email<input id="le" type="email" autocomplete="username" required></label><label>Password<input id="lp" type="password" autocomplete="current-password" required></label>
   <button class="btn" type="submit" ${sb?'':'disabled'}>Entra</button></form><p class="note" id="lm">${h(msg||'')}</p>

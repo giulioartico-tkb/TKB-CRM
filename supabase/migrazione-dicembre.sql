@@ -122,3 +122,20 @@ grant execute on function public.mia_email(), public.puo_scrivere(), public.sezi
   public.e_mio(text, jsonb), public.posso_vedere(text, text, jsonb), public.posso_scrivere(text, text, jsonb) to authenticated;
 revoke execute on function public.condivisione_valida(text) from public, anon, authenticated;
 grant execute on function public.incontri_condivisi(text), public.osservazione_condivisa(text, text, text, text) to anon, authenticated;
+
+-- ---------- foto dei sopralluoghi (Storage, cartella privata "foto") ----------
+-- percorso: incontri/<id incontro>/<file>.jpg ; le vede chi può vedere l'incontro
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('foto', 'foto', false, 8388608, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+drop policy if exists foto_lettura on storage.objects;
+drop policy if exists foto_caricamento on storage.objects;
+drop policy if exists foto_cancellazione on storage.objects;
+create policy foto_lettura on storage.objects for select to authenticated using (
+  bucket_id = 'foto' and (public.mio_ruolo() = 'Gestore' or owner = auth.uid() or exists (
+    select 1 from public.docs d where d.coll = 'incontri' and d.id = (storage.foldername(name))[2]
+      and public.posso_vedere(d.coll, d.referente, d.data))));
+create policy foto_caricamento on storage.objects for insert to authenticated with check (
+  bucket_id = 'foto' and public.puo_scrivere() and (storage.foldername(name))[1] = 'incontri');
+create policy foto_cancellazione on storage.objects for delete to authenticated using (
+  bucket_id = 'foto' and (owner = auth.uid() or public.mio_ruolo() = 'Gestore'));
