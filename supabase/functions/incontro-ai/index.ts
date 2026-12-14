@@ -226,21 +226,34 @@ Deno.serve(async (req) => {
 
     // chi chiama deve essere un membro del team
     const url = Deno.env.get("SUPABASE_URL")!;
-    const auth = req.headers.get("Authorization") || "";
-    const pub = req.headers.get("apikey") || chiave("SUPABASE_ANON_KEY", "SUPABASE_PUBLISHABLE_KEYS");
-    const sb = createClient(url, pub, { global: { headers: { Authorization: auth } } });
-    const { data: u } = await sb.auth.getUser();
-    if (!u?.user) return json({ errore: "non_autenticato" }, 401);
-    const { data: me } = await sb.from("membri").select("nome,ruolo").eq("email", u.user.email!.toLowerCase()).maybeSingle();
-    if (!me) return json({ errore: "non_nel_team" }, 403);
+    const svc = chiave("SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEYS");
+    const adm = svc ? createClient(url, svc, { auth: { persistSession: false } }) : null;
+    let me: any = null, u: any = null;
+    const servizio = req.headers.get("x-tkb-servizio");
+    if (servizio) {
+      // chiamata dalla funzione "google" (lettura della posta lato server) per conto di un membro del team
+      if (!adm) return json({ errore: "non_autorizzato" }, 403);
+      const { data: c } = await adm.from("servizio_cfg").select("v").eq("k", "cron").maybeSingle();
+      if (!c?.v || c.v !== servizio) return json({ errore: "non_autorizzato" }, 403);
+      const em = String(req.headers.get("x-tkb-utente") || "").toLowerCase();
+      ({ data: me } = await adm.from("membri").select("nome,ruolo").eq("email", em).maybeSingle());
+      if (!me) return json({ errore: "non_nel_team" }, 403);
+      u = { user: { email: em } };
+    } else {
+      const auth = req.headers.get("Authorization") || "";
+      const pub = req.headers.get("apikey") || chiave("SUPABASE_ANON_KEY", "SUPABASE_PUBLISHABLE_KEYS");
+      const sb = createClient(url, pub, { global: { headers: { Authorization: auth } } });
+      ({ data: u } = await sb.auth.getUser());
+      if (!u?.user) return json({ errore: "non_autenticato" }, 401);
+      ({ data: me } = await sb.from("membri").select("nome,ruolo").eq("email", u.user.email!.toLowerCase()).maybeSingle());
+      if (!me) return json({ errore: "non_nel_team" }, 403);
+    }
 
     const body = await req.json();
     const oggi = String(body.oggi || new Date().toISOString().slice(0, 10));
     const mese = oggi.slice(0, 7);
 
     // tetto di spesa (con la chiave di servizio, solo lato server)
-    const svc = chiave("SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEYS");
-    const adm = svc ? createClient(url, svc, { auth: { persistSession: false } }) : null;
     let tetto = TETTO_DEFAULT, speso = 0, scelto = "";
     if (adm) {
       const { data: cfg } = await adm.from("docs").select("data").eq("coll", "config").eq("id", "ai").maybeSingle();
