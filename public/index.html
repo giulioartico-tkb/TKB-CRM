@@ -1911,7 +1911,9 @@ function incPos(m){for(const p of (m.punti||[])){const c=S.by[p.condominioId];if
   const pt=m.partner&&V('partner').find(p=>p.nome.toLowerCase()===m.partner.toLowerCase());if(geoOf(pt))return {g:pt.geo,o:pt,k:'p'};
   const a=S.by[m.amministratoreId];if(geoOf(a))return {g:a.geo,o:a,k:'a'};return null}
 function openTasksOf(kind,o){const T=V('task').filter(t=>t.stato!=='Completata');return kind==='c'?T.filter(t=>t.condominioId===o.id):kind==='a'?T.filter(t=>t.amministratoreId===o.id&&!t.condominioId):[]}
-function mapUI(){const u=S.ui;if(!u.map){const f={};for(const p of PIPE)f[p]=!CHIUSE.includes(p);f.man=true;f.amm=false;u.map={f,soloTask:false}}if(!u.map.day)u.map.day=isWork(today())?today():nextWork(today());return u.map}
+function mapUI(){const u=S.ui;if(!u.map){const f={};for(const p of PIPE)f[p]=p!=='Perso';f.man=true;f.amm=false;u.map={f,soloTask:false,v:2,noCapi:{}}}if(u.map.v!==2){u.map.f['Ex cliente']=true;u.map.noCapi={};u.map.v=2}if(!u.map.day)u.map.day=isWork(today())?today():nextWork(today());return u.map}
+// l'Administrator vede tutti gli impianti e può filtrarli per capocommessa; gli altri vedono solo i propri
+function capiMap(){if(!S.vedeTutto||S.ref)return null;const n={};for(const c of S.d.condomini){const r=c.referente||'—';n[r]=(n[r]||0)+1}const L=Object.entries(n).sort((a,b)=>b[1]-a[1]);return L.length>1?L:null}
 function dayStops(day){return sortBy(V('incontri').filter(m=>m.data===day&&m.stato!=='Annullato'),m=>m.ora||'99')}
 function mapsLink(pts){if(!pts.length)return '';const ll=g=>g.lat+','+g.lng;const dest=pts[pts.length-1],wp=pts.slice(0,-1);return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(ll(dest))+(wp.length?'&waypoints='+encodeURIComponent(wp.map(ll).join('|')):'')}
 function pianificaVisita(kind,o,day){const st=dayStops(day).filter(m=>m.ora);let ora='09:00';if(st.length){const l=st[st.length-1];ora=mh(Math.min(hm(l.ora)+(+l.durata||60)+30,17*60))}
@@ -1928,8 +1930,8 @@ views.mappa=()=>{const M=mapUI(),day=M.day,stops=dayStops(day);
   const noGeo=geoTargets();const cnt=x=>x.filter(o=>geoOf(o)).length;
   const notFound=[...C.map(o=>['condomini',o]),...P.map(o=>['partner',o])].filter(([c,o])=>o.geo&&o.geo.none&&!needsGeo(o));
   const ammNF=A.filter(o=>o.geo&&o.geo.none&&!needsGeo(o)).length;
-  const lab=k=>({Prospect:'Prospect',Sopralluogo:'Sopralluogo',Offerta:'Offerta','In assemblea':'In assemblea',Cliente:'Clienti',Perso:'Persi'})[k];
-  const di=dayInfo(day);const nOff=PIPE.filter(k=>!CHIUSE.includes(k)&&!M.f[k]).length+CHIUSE.filter(k=>M.f[k]).length+(M.f.man?0:1)+(M.f.amm?1:0)+(M.soloTask?1:0);
+  const lab=k=>({Prospect:'Prospect',Sopralluogo:'Sopralluogo',Offerta:'Offerta','In assemblea':'In assemblea',Cliente:'Clienti','Ex cliente':'Ex clienti',Perso:'Persi'})[k]||k;
+  const di=dayInfo(day);const nOff=PIPE.filter(k=>(k!=='Perso')!==!!M.f[k]).length+(M.f.man?0:1)+(M.f.amm?1:0)+(M.soloTask?1:0)+(capiMap()?Object.keys(M.noCapi||{}).length:0);const CAPI=capiMap();
   const fix=notFound.length+noGeo.length;const gOpen=innerWidth>900?!M.dshut:!!M.open;
   const route=withP.length?mapsLink(withP.map(x=>x.p.g)):'';
   return `<h1 class="srh">Mappa</h1>
@@ -1939,7 +1941,7 @@ views.mappa=()=>{const M=mapUI(),day=M.day,stops=dayStops(day);
     <div class="msbox">${MI.search}<input id="mQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="Cerca condominio, via, amministratore" value="${h(M.q||'')}" aria-label="Cerca sulla mappa" aria-controls="mRes"><button type="button" class="msx" id="mQx" aria-label="Cancella la ricerca" ${M.q?'':'hidden'}>${MI.x}</button><button type="button" class="mfbtn ${M.filt?'on':''}" id="mFilt" aria-expanded="${!!M.filt}" aria-label="Filtri">${MI.filt}${nOff?`<b>${nOff}</b>`:''}</button></div>
     <div class="mres" id="mRes" role="listbox" hidden></div>
     <div class="mfilt" id="mFiltP" ${M.filt?'':'hidden'}><h3>Cosa mostrare</h3>
-      <div class="mapchips" role="group" aria-label="Cosa mostrare">${PIPE.map(k=>`<button type="button" class="mchip ${M.f[k]?'on':''}" data-mf="${h(k)}" aria-pressed="${!!M.f[k]}"><i style="background:${MAP_COL[k]}"></i>${lab(k)} <small>${C.filter(c=>c.stato===k).length}</small></button>`).join('')}<button type="button" class="mchip ${M.f.man?'on':''}" data-mf="man" aria-pressed="${!!M.f.man}"><i class="dia"></i>Manutentori e fornitori <small>${P.length}</small></button><button type="button" class="mchip ${M.f.amm?'on':''}" data-mf="amm" aria-pressed="${!!M.f.amm}"><i class="sq"></i>Amministratori <small>${cnt(A)}</small></button><button type="button" class="mchip ${M.soloTask?'on':''}" id="mfTask" aria-pressed="${M.soloTask}"><i class="dot"></i>Solo con task aperte</button></div></div>
+      <div class="mapchips" role="group" aria-label="Cosa mostrare">${PIPE.map(k=>`<button type="button" class="mchip ${M.f[k]?'on':''}" data-mf="${h(k)}" aria-pressed="${!!M.f[k]}"><i style="background:${MAP_COL[k]}"></i>${lab(k)} <small>${C.filter(c=>c.stato===k).length}</small></button>`).join('')}<button type="button" class="mchip ${M.f.man?'on':''}" data-mf="man" aria-pressed="${!!M.f.man}"><i class="dia"></i>Manutentori e fornitori <small>${P.length}</small></button><button type="button" class="mchip ${M.f.amm?'on':''}" data-mf="amm" aria-pressed="${!!M.f.amm}"><i class="sq"></i>Amministratori <small>${cnt(A)}</small></button><button type="button" class="mchip ${M.soloTask?'on':''}" id="mfTask" aria-pressed="${M.soloTask}"><i class="dot"></i>Solo con task aperte</button></div>${CAPI?`<h3>Capocommessa</h3><div class="mapchips" role="group" aria-label="Capocommessa">${CAPI.map(([n,k])=>`<button type="button" class="mchip ${M.noCapi[n]?'':'on'}" data-mcapo="${h(n)}" aria-pressed="${!M.noCapi[n]}">${h(n==='—'?'Senza capocommessa':n)} <small>${k}</small></button>`).join('')}</div>`:''}</div>
   </div>
   <div class="mfab"><button type="button" id="mMe" class="${S._me?'on':''}" aria-label="La mia posizione" title="La mia posizione">${MI.loc}</button></div>
   <aside class="mplace" id="mPlace" aria-label="Luogo selezionato" hidden></aside>
@@ -2058,7 +2060,7 @@ function impSub(kind,o){if(kind==='c'){const i=(o.impianti||[]).slice(-1)[0];con
 function drawMap(){const MP=S._map;if(!MP)return;const L=window.L,M=mapUI(),map=MP.map;MP.layer.clearLayers();if(MP.clu)MP.clu.clearLayers();MP.marks={};
   const add=(kind,o,col)=>{const g=geoOf(o);if(!g)return;const T=openTasksOf(kind,o);if(M.soloTask&&!T.length)return;
     const mk=L.marker([g.lat,g.lng],{icon:mkIcon(kind,col,T.length>0,0,kind==='a'?titleOf('a',o):o.nome,impSub(kind,o)),title:titleOf(kind,o),riseOnHover:true,col}).addTo(MP.clu||MP.layer);mk.on('click',()=>selectPlace(kind,o.id,{pan:false}));MP.marks[o.id]=mk};
-  for(const c of V('condomini'))if(M.f[c.stato])add('c',c,MAP_COL[c.stato]||'#8e8e93');
+  const noC=capiMap()?(M.noCapi||{}):{};for(const c of V('condomini'))if(M.f[c.stato]&&!noC[c.referente||'—'])add('c',c,MAP_COL[c.stato]||'#8e8e93');
   if(M.f.man)for(const p of V('partner'))if(!isConc(p))add('p',p,COL_MAN);
   if(M.f.amm)for(const a of V('amministratori'))add('a',a,COL_AMM);
   const pts=[];dayStops(M.day).forEach((m,i)=>{const p=incPos(m);if(!p)return;pts.push([p.g.lat,p.g.lng]);const mk=L.marker([p.g.lat,p.g.lng],{icon:mkIcon('',0,0,i+1),zIndexOffset:1000,title:(m.ora||'')+' '+m.tipo}).addTo(MP.layer);mk.on('click',()=>selectPlace(p.k,p.o.id,{inc:m.id,pan:false}));MP.marks['inc'+m.id]=mk});
@@ -2080,6 +2082,7 @@ views.mappa.after=()=>{const M=mapUI();
   $('#mQx').onclick=()=>{q.value='';M.q='';$('#mQx').hidden=true;q.focus();paintRes(true)};
   $('#mFilt').onclick=()=>{M.filt=!M.filt;$('#mFiltP').hidden=!M.filt;document.querySelector('.mapwrap').classList.toggle('filtopen',M.filt);$('#mFilt').classList.toggle('on',M.filt);$('#mFilt').setAttribute('aria-expanded',M.filt);paintRes(false)};
   document.querySelectorAll('[data-mf]').forEach(b=>b.onclick=()=>{M.f[b.dataset.mf]=!M.f[b.dataset.mf];render()});
+  document.querySelectorAll('[data-mcapo]').forEach(b=>b.onclick=()=>{const n=b.dataset.mcapo;M.noCapi=M.noCapi||{};if(M.noCapi[n])delete M.noCapi[n];else M.noCapi[n]=1;render()});
   $('#mfTask').onclick=()=>{M.soloTask=!M.soloTask;render()};
   $('#mMe').onclick=locateMe;
   $('#mdPrev').onclick=()=>{let d=addDays(M.day,-1),g=0;while(isRiposo(d)&&g++<14)d=addDays(d,-1);M.day=d;render()};
@@ -2643,6 +2646,22 @@ function shareDlg(){const c=shareCfg()||{};const on=c.token&&c.attivo!==false;
     const nwb=root.querySelector('#shNew');if(nwb)nwb.onclick=()=>{if(confirm('Il link attuale smetterà di funzionare. Continuare?'))sv(val(newToken()),'Nuovo link creato: quello vecchio non funziona più')};
     const off=root.querySelector('#shOff');if(off)off.onclick=()=>sv({...val(c.token),attivo:false},'Link disattivato')})}
 
+// ---------- link permanente per il capo (solo Administrator) ----------
+const capoCfg=()=>S.cfg&&S.cfg.capo||null;
+const capoUrl=tok=>location.origin+'/capo.html#'+tok;
+function capoCardHTML(){const c=capoCfg()||{};const on=c.token&&c.attivo!==false;
+  return `<h2>Link per il capo</h2><p class="note" style="margin-top:-4px">Una pagina in sola lettura, sempre aggiornata, con gli incontri e i resoconti di tutto il team, le task da fare e la storia di ogni amministratore e condominio. Non mostra crediti, posta, impostazioni né le schede nascoste. Chi ha il link la vede senza entrare nel CRM: mandalo solo a chi deve vederla.</p>
+  <div class="card">${on?`<div class="bar" style="margin:0 0 10px"><input id="capoU" readonly value="${h(capoUrl(c.token))}" style="flex:1;min-width:0" aria-label="Link per il capo"><button class="btn sm" type="button" id="capoC">Copia</button><a class="btn ghost sm" href="${h(capoUrl(c.token))}" target="_blank" rel="noopener">Apri</a></div>`:''}
+  <div class="form"><label class="w">Titolo della pagina<input id="capoT" value="${h(c.titolo||'Aggiornamenti Tekne Bio')}"></label><label>Mostra gli incontri degli ultimi giorni<input type="number" id="capoG" min="7" max="3650" value="${h(c.giorni||365)}"></label></div>
+  <div class="acts" style="margin-top:10px">${on?'<button class="btn ghost l" type="button" id="capoOff">Disattiva</button><button class="btn ghost" type="button" id="capoNew">Cambia link</button>':''}<button class="btn" type="button" id="capoOk">${on?'Salva':'Crea il link'}</button></div></div>`}
+function wireCapo(){if(!$('#capoOk'))return;const c=capoCfg()||{};const on=c.token&&c.attivo!==false;
+  const val=tok=>({id:'capo',token:tok,attivo:true,titolo:$('#capoT').value.trim()||'Aggiornamenti Tekne Bio',giorni:Math.min(3650,Math.max(7,+$('#capoG').value||365))});
+  const sv=async(o,msg)=>{if(await save('config',o,msg))render()};
+  $('#capoOk').onclick=()=>sv(val(on?c.token:newToken()),on?'Impostazioni del link salvate':'Link per il capo creato');
+  const cp=$('#capoC');if(cp)cp.onclick=async()=>{const i=$('#capoU');try{await navigator.clipboard.writeText(i.value)}catch(e){i.select();document.execCommand('copy')}toast('Link copiato')};
+  const nw=$('#capoNew');if(nw)nw.onclick=()=>{if(confirm('Il link attuale smetterà di funzionare. Continuare?'))sv(val(newToken()),'Nuovo link creato: quello vecchio non funziona più')};
+  const off=$('#capoOff');if(off)off.onclick=()=>sv({...val(c.token),attivo:false},'Link per il capo disattivato')}
+
 views.clienti=()=>{
   const u=S.ui;let C=V('condomini');const all=C;
   if(u.cliStato)C=C.filter(c=>c.stato===u.cliStato);
@@ -2883,7 +2902,7 @@ async function save(coll,obj,msg){
   if(S.ro&&coll!=='commenti'){toast('Sei in sola lettura: puoi lasciare un commento');return false}
   const o=JSON.parse(JSON.stringify(obj));
   if(['task','incontri','offerte','crediti'].includes(coll)&&o.privato===undefined&&[o.condominioId,...(o.punti||[]).map(p=>p.condominioId)].some(id=>id&&S.by[id]&&S.by[id].privato))o.privato=true;
-  const row={coll,id:o.id,referente:coll==='config'&&o.id!=='condivisione'?null:(o.referente||null),data:o};
+  const row={coll,id:o.id,referente:coll==='config'?(o.id==='condivisione'?(o.referente||null):o.id==='capo'?'__admin__':null):(o.referente||null),data:o};
   const {error}=await sb.from('docs').upsert(row);
   if(error){toast(/row-level security|permission/i.test(error.message)?'Non hai i permessi per modificare questa scheda':'Salvataggio non riuscito: '+error.message);return false}
   const prevP=coll==='condomini'&&S.by[o.id]?!!S.by[o.id].privato:!!o.privato;
@@ -3005,11 +3024,12 @@ views.impostazioni=()=>{
   ${S.vedeTutto&&!S.ro?`<h2>Cosa vede il supervisore</h2><p class="note" style="margin-top:-4px">Il supervisore vede il lavoro del team in sola lettura e può commentare task, eventi e condomini. Non vede mai la posta e i consumi dell'assistente, né le schede che segni con <b>Nascondi al supervisore</b> (nelle schede di condominio, evento, task e offerta; nascondendo un condominio si nascondono anche i suoi eventi, task e offerte).${hasSup()?'':' Per attivarlo aggiungi una persona con ruolo <b>Supervisore</b> qui sopra.'}</p>
   <div class="card"><p class="note" style="margin-top:0">Sezioni da nascondere del tutto:</p><div class="checks" id="visSez">${[['offerte','Offerte'],['crediti','Crediti e incassi'],['partner','Fornitori']].map(([k,l])=>`<label><input type="checkbox" value="${k}" ${((S.cfg&&S.cfg.visibilita&&S.cfg.visibilita.nascondi)||[]).includes(k)?'checked':''}> ${l}</label>`).join('')}</div>
   <p class="note">Schede nascoste adesso: ${['condomini','incontri','task','offerte'].map(c=>S.d[c].filter(o=>o.privato).length+' '+({condomini:'condomini',incontri:'eventi',task:'task',offerte:'offerte'})[c]).join(', ')}.</p>${S.gestore?'<button class="btn sm" id="visSave" type="button">Salva</button>':'<p class="note">Solo l\'Administrator può cambiare queste impostazioni.</p>'}</div>`:''}
+  ${S.gestore?capoCardHTML():''}
   <h2>Glossario</h2><dl class="kv">${GLOSS.map(([k,v])=>`<dt>${h(k)}</dt><dd>${h(v)}</dd>`).join('')}</dl>
   <h2>Backup</h2><p class="note">Copia tutti i dati che vedi in formato JSON, da conservare.</p><button class="btn ghost" id="bk">Copia backup</button>`;
 };
 views.impostazioni.after=()=>{
-  wireImport();wireCalSet();wireAiSet();wireGSet();
+  wireImport();wireCalSet();wireAiSet();wireGSet();wireCapo();
   {const vb=$('#visSave');if(vb)vb.onclick=()=>save('config',{id:'visibilita',nascondi:[...document.querySelectorAll('#visSez input:checked')].map(i=>i.value)},'Visibilità salvata')}
   const cs=$('#capSave');if(cs)cs.onclick=async()=>{const c=JSON.parse(JSON.stringify((S.cfg&&S.cfg.pianificazione)||{predefinite:4,oreGiorno:{}}));c.oreGiorno=c.oreGiorno||{};document.querySelectorAll('[data-cap]').forEach(i=>{const v=+i.value;if(v>0)c.oreGiorno[i.dataset.cap]=v});c.orario={inizio:$('#oIni').value||'09:00',pausaDa:$('#oPa').value||'13:00',pausaA:$('#oPb').value||'14:00',fine:$('#oFin').value||'18:00'};await save('config',{...c,id:'pianificazione'},'Ore disponibili salvate')};
   const upd=async(m,patch)=>{const {error}=await sb.from('membri').update(patch).eq('email',m.email);if(error)toast('Modifica non riuscita: '+error.message);else{toast('Team aggiornato');loadTeam().then(render)}};
