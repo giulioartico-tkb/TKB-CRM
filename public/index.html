@@ -887,7 +887,10 @@ nav.side .prof{margin-top:auto;position:relative}
 .tile.wide{min-height:0;flex-direction:row;align-items:center;gap:12px;padding:12px 16px}.tile.wide .ti{margin:0}.tile.wide small{margin:0 0 0 auto}.tile.wide .chev{color:var(--muted);font-size:20px}
 .hubnext h2{font-size:17px;margin:10px 0 8px}
 .chat{display:flex;flex-direction:column;border-radius:24px;background:var(--glassBg,var(--bg));box-shadow:0 0 0 .5px var(--line),0 8px 28px rgba(0,0,0,.07);overflow:hidden;position:sticky;top:84px;max-height:calc(100vh - 110px);min-height:520px}
-.chath{display:flex;flex-direction:column;padding:14px 18px;border-bottom:.5px solid var(--line)}.chath b{font-size:16px}.chath small{color:var(--muted);font-size:13px}
+.chath{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:14px 18px;border-bottom:.5px solid var(--line)}.chath .chtx{display:flex;flex-direction:column;flex:1;min-width:0}.chath b{font-size:16px}.chath small{color:var(--muted);font-size:13px}
+.chath .chev{width:30px;height:30px;border-radius:50%;background:var(--fill);flex:none;position:relative;transition:transform .2s}.chath .chev::before{content:'';position:absolute;left:11px;top:9px;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg)}
+.chat:not(.closed) .chath .chev{transform:rotate(180deg)}
+.chat.closed{min-height:0;max-height:none}.chat.closed .feed{display:none}.chat.closed .chath{border-bottom:0}
 .feed{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:light-dark(rgba(0,0,0,.025),rgba(255,255,255,.03));overscroll-behavior:contain}
 .msg{max-width:88%;padding:10px 14px;border-radius:18px;font-size:15px;line-height:1.45;box-sizing:border-box}
 .msg.ai{align-self:flex-start;background:var(--bg);border-bottom-left-radius:6px;box-shadow:0 0 0 .5px var(--line)}
@@ -1839,8 +1842,8 @@ views.home=()=>{
     ${nextInc.length?`<div class="hubnext"><h2>Prossimi giorni</h2><div class="list">${nextInc.slice(0,5).map(m=>`<div class="lrow" data-go="inc-${h(m.id)}" tabindex="0"><span class="lt">${h(fd(m.data).slice(0,5))}<small>${h(m.ora||'')}</small></span><span class="lbar inc pl"></span><span class="lb"><b>${h(m.tipo)}${ammShort(m.amministratoreId)||m.partner?' · '+h(ammShort(m.amministratoreId)||m.partner):''}</b><small>${h((m.punti||[]).map(p=>condName(p.condominioId)).filter(Boolean).join(', ')||m.luogo||'')}</small></span></div>`).join('')}</div></div>`:''}
     <p class="more hubmore"><a href="#andamento">Numeri</a></p>
   </div>
-  <section class="chat" aria-label="Conversazione con l'assistente">
-    <div class="chath"><b>Assistente</b><small>Raccontami cosa è successo: registro eventi, task e appuntamenti</small></div>
+  <section class="chat ${chatChiusa()?'closed':''}" aria-label="Conversazione con l'assistente">
+    <button class="chath" id="hChatT" type="button" aria-expanded="${!chatChiusa()}" aria-controls="hFeed"><span class="chtx"><b>Assistente</b><small>${chatChiusa()?`${(feed.match(/class="msg /g)||[]).length} messaggi · tocca per aprire`:'Raccontami cosa è successo: registro eventi, task e appuntamenti'}</small></span><span class="chev" aria-hidden="true"></span></button>
     <div class="feed" id="hFeed">${feed}</div>
     <div class="composer">
       <div class="qchips" role="group" aria-label="Inizia con">${[['Telefonata','Telefonata con '],['Incontro','Incontro con '],['Sopralluogo','Sopralluogo a '],['Email','Email da '],['Intervento','Intervento a ']].map(([l,t])=>`<button type="button" data-qc="${h(t)}">${l}</button>`).join('')}</div>
@@ -2258,7 +2261,8 @@ views.andamento=()=>{
   <h2>Attività per segmento</h2><div class="grid g2">${grid('Contrattualizzato')}${grid('Acquisizione')}</div>
   ${efficaciaHTML()}`;
 };
-views.home.after=()=>{document.querySelectorAll('[data-cst2]').forEach(a=>a.onclick=()=>{S.ui.cliStato=a.dataset.cst2});const r=$('#hRec'),ta=$('#hTxt');document.querySelectorAll('[data-qc]').forEach(c=>c.onclick=()=>{if(!ta)return;const t=c.dataset.qc;ta.value=ta.value.trim()?ta.value.replace(/\s*$/,'\n')+t:t;lsSet(AI_DRAFT,ta.value);ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);ta.dispatchEvent(new Event('input'))});if(ta){ta.oninput=()=>{lsSet(AI_DRAFT,ta.value);ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,260)+'px'};micToField(document,'hMic','#hTxt',()=>lsSet(AI_DRAFT,ta.value))}
+const CHAT_K='tkb-chat-chiusa';const chatChiusa=()=>lsGet(CHAT_K)==='1';
+views.home.after=()=>{{const t=$('#hChatT');if(t)t.onclick=()=>{lsSet(CHAT_K,chatChiusa()?'':'1');render();if(!chatChiusa()){const f=$('#hFeed');if(f)f.scrollTop=f.scrollHeight}}}document.querySelectorAll('[data-cst2]').forEach(a=>a.onclick=()=>{S.ui.cliStato=a.dataset.cst2});const r=$('#hRec'),ta=$('#hTxt');document.querySelectorAll('[data-qc]').forEach(c=>c.onclick=()=>{if(!ta)return;const t=c.dataset.qc;ta.value=ta.value.trim()?ta.value.replace(/\s*$/,'\n')+t:t;lsSet(AI_DRAFT,ta.value);ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);ta.dispatchEvent(new Event('input'))});if(ta){ta.oninput=()=>{lsSet(AI_DRAFT,ta.value);ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,260)+'px'};micToField(document,'hMic','#hTxt',()=>lsSet(AI_DRAFT,ta.value))}
   document.querySelectorAll('[data-prop]').forEach(x=>x.onclick=()=>rivediProposta(S.by[x.dataset.prop]));
   document.querySelectorAll('[data-res]').forEach(x=>x.onclick=()=>recordDlg(S.by[x.dataset.res]));
   if(r)r.onclick=()=>{const v=ta?ta.value.trim():'';if(v.length>=15){aiRecordDlg(null,{testo:v})}else aiRecordDlg(null)};wireTaskRows();
