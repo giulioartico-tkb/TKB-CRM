@@ -965,6 +965,41 @@ body.ro #navRec,body.ro #fab,body.ro .composer,body.ro .qchips,body.ro #main .bt
 body.ro .fasebar *{pointer-events:none}
 body.ro #main .navb,body.ro #main #mdRoute,body.ro #main #cPrev,body.ro #main #cNext,body.ro #main #cToday{display:inline-flex!important}
 @media (max-width:900px){.ptiles{grid-template-columns:repeat(2,minmax(0,1fr))}.pgrid{grid-template-columns:minmax(0,1fr);gap:0}}
+/* agenda: calendario con incontri e task */
+.calbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:4px 0 12px}
+.calnav{display:flex;align-items:center;gap:6px}.calnav strong{min-width:150px;text-align:center;text-transform:capitalize;font-size:17px}
+.calbar .legend{display:flex;gap:12px;font-size:12.5px;color:var(--muted);margin-left:auto}.calbar .legend span{display:inline-flex;align-items:center;gap:5px}
+.lgs{width:10px;height:10px;border-radius:3px;display:inline-block}.linc{background:var(--blue,#0a84ff)}.ltk{background:var(--brand)}.lgc{background:#8e8e93}
+.calwrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:18px;align-items:start}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;background:var(--glassBg,var(--bg));border-radius:20px;padding:8px;box-shadow:0 0 0 .5px var(--line)}
+.calg .h{font-size:12px;font-weight:600;color:var(--muted);text-align:center;padding:4px 0}
+.cd{display:flex;flex-direction:column;align-items:stretch;gap:2px;min-height:96px;border:0;border-radius:12px;background:transparent;padding:5px;text-align:left;font:inherit;color:var(--ink);cursor:pointer;min-width:0;position:relative}
+.cd:hover{background:var(--fill)}.cd.out{opacity:.45}.cd.hol .dn,.cd.rip .dn{color:var(--red)}.cd.rip{background:light-dark(rgba(0,0,0,.025),rgba(255,255,255,.025))}
+.cd .dn{font-weight:600;font-size:14px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%}
+.cd.today .dn{background:var(--brand);color:#fff}.cd.sel{box-shadow:inset 0 0 0 2px var(--brand);background:var(--brandTint)}
+.cd .holn{font-size:10px;color:var(--red);line-height:1.1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ccs{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cc{font-size:11px;line-height:1.25;padding:2px 5px;border-radius:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cc.inc{background:var(--blue,#0a84ff);color:#fff}.cc.inc.pl{background:transparent;color:var(--blue,#0a84ff);box-shadow:inset 0 0 0 1px var(--blue,#0a84ff)}
+.cc.ctk{background:var(--brandTint);color:var(--brandDk)}.cc.ctk.late{background:light-dark(#ffe9e7,rgba(255,69,58,.2));color:var(--red)}.cc.ctk.done{text-decoration:line-through;opacity:.6}
+.cc.gcal{background:var(--fill);color:var(--muted)}.cd .more{font-size:11px;color:var(--muted);padding-left:4px}
+.cd .dots{display:none}
+.calday{background:var(--glassBg,var(--bg));border-radius:20px;padding:14px 16px;box-shadow:0 0 0 .5px var(--line);position:sticky;top:84px}
+.calday h2{font-size:18px;margin:0 0 10px}.calday h2 span{color:var(--brand)}.calday h3{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px}
+.calday .bar{margin-top:12px}.calday .list,.calday .tlist{box-shadow:none}
+.pubt{background:var(--brandTint);color:var(--brandDk);border-radius:999px;padding:1px 7px;font-size:11px;font-weight:600}
+@media (max-width:900px){
+  .calwrap{grid-template-columns:minmax(0,1fr);gap:12px}
+  .calg{padding:6px;gap:2px;border-radius:18px}
+  .cd{min-height:50px;align-items:center;padding:4px 2px;border-radius:10px}
+  .cd .ccs,.cd .holn{display:none}
+  .cd .dots{display:flex;gap:3px;height:6px}.cd .dots .d{width:6px;height:6px;border-radius:50%}
+  .d.inc{background:var(--blue,#0a84ff)}.d.ctk{background:var(--brand)}.d.ctk.late{background:var(--red)}.d.gcal{background:#8e8e93}
+  .calday{position:static;border-radius:18px}
+  .calbar .legend{margin-left:0;order:3;width:100%}
+  .calnav{width:100%}.calnav strong{min-width:0;flex:1;white-space:nowrap;font-size:16px}
+  .calbar #cShare{margin-left:auto}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -976,7 +1011,7 @@ body.ro #main .navb,body.ro #main #mdRoute,body.ro #main #cPrev,body.ro #main #c
     <div class="brand"><img src="logo.png" alt="Tekne Bio" width="382" height="84"><small>Assistente clienti e impianti</small></div>
     <button class="btn yl recbtn" type="button" id="navRec">Racconta</button>
     <a href="#home" data-r="home"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3.2 3 10.4V21h6.5v-6h5v6H21V10.4z"/></svg><span class="nl">Home</span></a>
-    <a href="#lista" data-r="agenda"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3zm12 7H5v10h14zM7 11h4v3H7zm6 3h4v3h-4z"/></svg><span class="nl">Agenda</span></a>
+    <a href="#calendario" data-r="agenda"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3zm12 7H5v10h14zM7 11h4v3H7zm6 3h4v3h-4z"/></svg><span class="nl">Agenda</span></a>
     <a href="#clienti" data-r="clienti"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v4h5a1 1 0 0 1 1 1v11h-6v-4h-4v4zm3-14v2h2V7zm4 0v2h2V7zm-4 4v2h2v-2zm4 0v2h2v-2zm5 2v2h2v-2zm0 4v2h2v-2z"/></svg><span class="nl">Clienti</span></a>
     <a href="#mappa" data-r="mappa"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span class="nl">Mappa</span></a>
     <div class="prof">
@@ -994,7 +1029,7 @@ body.ro #main .navb,body.ro #main #mdRoute,body.ro #main #cPrev,body.ro #main #c
 <button class="fab" id="fab" type="button" aria-label="Registra incontro"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15Zm6-3.5a1 1 0 1 1 2 0 8 8 0 0 1-7 7.94V21h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-1.56A8 8 0 0 1 4 11.5a1 1 0 1 1 2 0 6 6 0 0 0 12 0Z"/></svg></button>
 <nav class="tabbar" aria-label="Navigazione principale">
   <a href="#home" data-t="home"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5 14.1 8l5.9.4-4.6 3.8 1.5 5.8L12 14.8 7.1 18l1.5-5.8L4 8.4 9.9 8z"/></svg><span>Assistente</span></a>
-  <a href="#lista" data-t="agenda"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3zm12 7H5v10h14zM7 11h4v3H7zm6 3h4v3h-4z"/></svg><span>Agenda</span></a>
+  <a href="#calendario" data-t="agenda"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3zm12 7H5v10h14zM7 11h4v3H7zm6 3h4v3h-4z"/></svg><span>Agenda</span></a>
   <button class="tmic" id="tMic" type="button" aria-label="Registra incontro"><span class="c"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15Zm6-3.5a1 1 0 1 1 2 0 8 8 0 0 1-7 7.94V21h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-1.56A8 8 0 0 1 4 11.5a1 1 0 1 1 2 0 6 6 0 0 0 12 0Z"/></svg></span><span>Registra</span></button>
   <a href="#mappa" data-t="mappa"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span>Mappa</span></a>
   <a href="#clienti" data-t="clienti"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v4h5a1 1 0 0 1 1 1v11h-6v-4h-4v4zm3-14v2h2V7zm4 0v2h2V7zm-4 4v2h2v-2zm4 0v2h2v-2zm5 2v2h2v-2zm0 4v2h2v-2z"/></svg><span>Clienti</span></a>
@@ -1773,14 +1808,14 @@ views.home=()=>{
   <div class="hubl">
     <div class="hello"><p class="sub">${h(new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))}${S.vedeTutto&&!S.ref?' · tutto il team':''}</p><h1>Ciao${nome?' '+h(nome):''}</h1></div>
     <div class="tiles">
-      ${tile('#lista',I.ag,'#1f5fbf','Agenda',agSub)}
+      ${tile('#calendario',I.ag,'#1f5fbf','Agenda',agSub)}
       ${tile('#task',I.tk,late.length?'#c4281c':'#0f7a47','Task',late.length?late.length+' scadute':open.length+' aperte',late.length?'warn':'','id="hTaskTile"')}
       ${tile('#clienti',I.cl,'#0f7a47','Clienti',`${C.length} condomini · ${nCli} clienti`)}
       ${tile('#mappa',I.mp,'#b45309','Mappa',stops?`Giro di oggi · ${stops} ${stops===1?'tappa':'tappe'}`:'Condomini vicini a te')}
     </div>
     ${gOn()?`<a class="tile wide" href="#posta"><span class="ti">${ico(I.ml)}</span><b>Posta</b><small>${P.length?P.length+' da rivedere':'Nessuna mail da rivedere'}</small><span class="chev">›</span></a>`:''}
     ${nextInc.length?`<div class="hubnext"><h2>Prossimi giorni</h2><div class="list">${nextInc.slice(0,5).map(m=>`<div class="lrow" data-go="inc-${h(m.id)}" tabindex="0"><span class="lt">${h(fd(m.data).slice(0,5))}<small>${h(m.ora||'')}</small></span><span class="lbar inc pl"></span><span class="lb"><b>${h(m.tipo)}${ammShort(m.amministratoreId)||m.partner?' · '+h(ammShort(m.amministratoreId)||m.partner):''}</b><small>${h((m.punti||[]).map(p=>condName(p.condominioId)).filter(Boolean).join(', ')||m.luogo||'')}</small></span></div>`).join('')}</div></div>`:''}
-    <p class="more hubmore"><a href="#andamento">Numeri</a> · <a href="#piano">Piano per settimana</a></p>
+    <p class="more hubmore"><a href="#andamento">Numeri</a></p>
   </div>
   <section class="chat" aria-label="Conversazione con l'assistente">
     <div class="chath"><b>Assistente</b><small>Raccontami cosa è successo: registro eventi, task e appuntamenti</small></div>
@@ -2497,26 +2532,62 @@ views.piano.after=()=>{const u=S.ui;$('#pNew').onclick=()=>editTask();$('#pEmail
 
 views.calendario=()=>{
   const u=S.ui,now=new Date();if(u.calY==null){u.calY=now.getFullYear();u.calM=now.getMonth()}
-  const first=new Date(u.calY,u.calM,1),start=monday(iso(first)),td=today();
-  const I=V('incontri').filter(m=>m.stato!=='Annullato'),T=V('task').filter(t=>t.scadenza&&t.stato!=='Completata');
-  const PL={};for(const t of V('task'))if(t.stato!=='Completata')for(const b of blk(t)){const x=(PL[b.d]=PL[b.d]||{ore:0,t:[]});x.ore+=(hm(b.e)-hm(b.s))/60;if(!x.t.includes(t))x.t.push(t)}
-  S._PL=PL;
-  let cells='';for(let i=0;i<42;i++){const d=addDays(start,i);const inM=+d.slice(5,7)-1===u.calM;
-    const ii=sortBy(I.filter(m=>m.data===d),m=>m.ora||'');const tt=T.filter(t=>t.scadenza===d);
-    if(i%7===0&&i>=28&&+d.slice(5,7)-1!==u.calM)break;
-    const di=dayInfo(d);cells+=`<div class="c ${inM?'':'out'} ${d===td?'today':''} ${!di.work?(di.tipo==='riposo'?'rip':'hol'):''}"><span class="dn">${+d.slice(8)}</span>${di.nome?`<span class="holn">${h(di.nome)}</span>`:''}${ii.map(m=>`<button class="ev ${m.stato==='Pianificato'?'pl':''}" data-go="inc-${h(m.id)}" title="${h(m.tipo)}">${h(m.ora?m.ora+' ':'')}${h(ammShort(m.amministratoreId)||m.partner||m.tipo)}</button>`).join('')}${PL[d]?`<button class="ev pln" data-pday="${d}" title="Lavoro pianificato">${PL[d].ore.toFixed(1).replace('.0','')} h di task</button>`:''}${tt.length?`<button class="ev tsk" data-day="${d}">${tt.length} scadenz${tt.length>1?'e':'a'}</button>`:''}</div>`}
-  const mon=monday(td),wk=sortBy(I.filter(m=>m.data>=mon&&m.data<=addDays(mon,13)),m=>m.data+m.ora);
-  return `<div class="head"><div><h1>Calendario</h1><p class="sub">Appuntamenti, sopralluoghi e scadenze delle attività</p></div><button class="btn" id="cNew">Appuntamento</button></div>
-  <div class="bar"><button class="btn ghost sm" id="cPrev" aria-label="Mese precedente">‹</button><strong style="min-width:150px;text-align:center">${h(first.toLocaleDateString('it-IT',{month:'long',year:'numeric'}))}</strong><button class="btn ghost sm" id="cNext" aria-label="Mese successivo">›</button><button class="btn ghost sm" id="cToday">Oggi</button>
-  <span class="legend" style="margin:0 0 0 auto"><span><i style="background:var(--ink)"></i>svolto</span><span><i style="border:1px solid var(--blue)"></i>pianificato</span><span><i style="border:1px dashed var(--muted)"></i>scadenze</span></span></div>
-  <div class="cal">${['Lun','Mar','Mer','Gio','Ven','Sab','Dom'].map(d=>`<div class="h">${d}</div>`).join('')}${cells}</div>
-  <h2>Queste due settimane</h2>${wk.length?`<div class="list">${wk.map(m=>`<div class="lrow" data-go="inc-${h(m.id)}" tabindex="0"><span class="lt">${h(fd(m.data).slice(0,5))}<small>${h(m.ora||'')}</small></span><span class="lbar inc ${m.stato==='Pianificato'?'pl':''}"></span><span class="lb"><b>${h(m.tipo)} · ${h(ammShort(m.amministratoreId)||m.partner||'')}</b><small>${h([(m.punti||[]).map(p=>condName(p.condominioId)).filter(Boolean).join(', '),!S.ref?m.referente:'',m.stato].filter(Boolean).join(' · '))}</small></span></div>`).join('')}</div>`:'<div class="empty">Nessun appuntamento in queste due settimane.</div>'}
-  <p class="note">${gOn()?'Gli appuntamenti pianificati vanno anche nel tuo Google Calendar; gli impegni di Google compaiono in Agenda.':'Collega Google in <a href="#impostazioni">Impostazioni</a> per vedere qui anche gli impegni di Google Calendar.'}</p>`;
+  const td=today(),sel=u.calSel||td;
+  const first=new Date(u.calY,u.calM,1),start=monday(iso(first));
+  const nGiorni=(()=>{let n=35;if(+addDays(start,35).slice(5,7)-1===u.calM)n=42;return n})();
+  const days=[...Array(nGiorni)].map((_,i)=>addDays(start,i));gevEnsure(days[0],days[days.length-1]);
+  const I=V('incontri').filter(m=>m.stato!=='Annullato'),T=myTasks().filter(t=>t.scadenza);
+  const G=gOn()&&gPref('busy')?gevFor(days):[];
+  const itemsOf=d=>{const inc=sortBy(I.filter(m=>m.data===d),m=>m.ora||'99'),gg=G.filter(x=>x.d===d).sort((a,b)=>a.s-b.s),tt=sortBy(T.filter(t=>t.scadenza===d),t=>(t.stato==='Completata'?'1':'0')+t.titolo);return {inc,gg,tt}};
+  const who=m=>ammShort(m.amministratoreId)||m.partner||(m.punti||[]).map(p=>condName(p.condominioId)).filter(Boolean)[0]||m.luogo||'';
+  let cells='';for(const d of days){const inM=+d.slice(5,7)-1===u.calM,di=dayInfo(d),{inc,gg,tt}=itemsOf(d);
+    const chips=[...inc.map(m=>`<span class="cc inc ${m.stato==='Pianificato'?'pl':''}">${h(m.ora||'')} ${h(m.tipo)}${who(m)?' · '+h(who(m)):''}</span>`),...gg.map(x=>`<span class="cc gcal">${mh(x.s)} ${h(x.tit)}</span>`),...tt.map(t=>`<span class="cc ctk ${t.stato==='Completata'?'done':d<td?'late':''}">${h(t.titolo)}</span>`)];
+    const dots=[inc.length?'<i class="d inc"></i>':'',gg.length?'<i class="d gcal"></i>':'',tt.some(t=>t.stato!=='Completata')?`<i class="d ctk ${d<td?'late':''}"></i>`:''].join('');
+    cells+=`<button type="button" class="cd ${inM?'':'out'} ${d===td?'today':''} ${d===sel?'sel':''} ${!di.work?(di.tipo==='riposo'?'rip':'hol'):''}" data-csel="${d}" aria-label="${h(fdl(d))}${inc.length?', '+inc.length+' incontri':''}${tt.length?', '+tt.length+' task':''}" aria-pressed="${d===sel}"><span class="dn">${+d.slice(8)}</span>${di.nome?`<span class="holn">${h(di.nome)}</span>`:''}<span class="ccs">${chips.slice(0,3).join('')}${chips.length>3?`<span class="more">+${chips.length-3}</span>`:''}</span><span class="dots">${dots}</span></button>`}
+  const {inc,gg,tt}=itemsOf(sel);const dsel=new Date(sel+'T12:00:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
+  const di=dayInfo(sel);const late=myTasks().filter(t=>t.scadenza&&t.scadenza<td&&t.stato!=='Completata').length;
+  const sh=shareCfg();
+  return `<div class="head"><div><h1>Agenda</h1></div><button class="btn" id="cNew" type="button">Appuntamento</button></div>
+  <div class="calbar"><div class="calnav"><button class="btn ghost sm ro-ok" id="cPrev" type="button" aria-label="Mese precedente">‹</button><strong>${h(first.toLocaleDateString('it-IT',{month:'long',year:'numeric'}))}</strong><button class="btn ghost sm ro-ok" id="cNext" type="button" aria-label="Mese successivo">›</button><button class="btn ghost sm ro-ok" id="cToday" type="button">Oggi</button></div>
+  <span class="legend"><span><b class="lgs linc"></b>incontri</span><span><b class="lgs ltk"></b>task</span>${gOn()?'<span><b class="lgs lgc"></b>Google</span>':''}</span>${S.ro?'':`<button class="btn ghost sm" id="cShare" type="button">${sh&&sh.attivo!==false&&sh.token?'Link condiviso attivo':'Condividi gli incontri'}</button>`}</div>
+  <div class="calwrap"><div class="calg" role="grid" aria-label="Calendario del mese">${['Lun','Mar','Mer','Gio','Ven','Sab','Dom'].map(d=>`<div class="h">${d}</div>`).join('')}${cells}</div>
+  <section class="calday" aria-live="polite"><h2><span>${sel===td?'Oggi · ':''}</span>${h(dsel.charAt(0).toUpperCase()+dsel.slice(1))}${di.nome?` <small class="red">${h(di.nome)}</small>`:''}</h2>
+    ${inc.length||gg.length?`<div class="list">${[...inc.map(m=>{const p=incPos(m);return {s:m.ora?hm(m.ora):9999,html:`<div class="lrow" data-go="inc-${h(m.id)}" tabindex="0"><span class="lt">${m.ora?h(m.ora):(TIPO_ICO[m.tipo]||'•')}<small>${m.ora?((+m.durata||60)>=60?((+m.durata||60)/60).toString().replace('.',',')+' h':(+m.durata)+' min'):''}</small></span><span class="lbar inc ${m.stato==='Pianificato'?'pl':''}"></span><span class="lb"><b>${lockTag(m)}${h(m.tipo)}${who(m)?' · '+h(who(m)):''}</b><small>${h([(m.punti||[]).map(x=>condName(x.condominioId)).filter(Boolean).join(', ')||m.luogo,m.stato==='Svolto'?'svolto':''].filter(Boolean).join(' · '))}</small></span>${cmBtn('incontri',m.id)}${p?`<a class="anav" href="${h(navLinks(p.o).gm)}" target="_blank" rel="noopener" aria-label="Portami lì">${MI.nav}</a>`:''}</div>`}}),...gg.map(x=>({s:x.s,html:`<div class="lrow" data-href="${h(x.href||'')}" tabindex="0"><span class="lt">${mh(x.s)}<small>${mh(x.e)}</small></span><span class="lbar gcal"></span><span class="lb"><b>${h(x.tit)}</b><small>Google Calendar</small></span></div>`}))].sort((a,b)=>a.s-b.s).map(x=>x.html).join('')}</div>`:''}
+    ${tt.length?`<h3>Task in scadenza</h3><div class="tlist">${tt.map(taskRow).join('')}</div>`:''}
+    ${!inc.length&&!gg.length&&!tt.length?`<p class="note anone">Niente in programma.</p>`:''}
+    ${S.ro?'':`<div class="bar"><button class="btn ghost sm" type="button" id="cNewDay">＋ Appuntamento in questo giorno</button><button class="btn ghost sm" type="button" id="cTaskDay">＋ Task in questo giorno</button></div>`}
+    ${late&&!S.ro?`<a class="alate" href="#task" id="cLate"><b>${late}</b> task scadute da sistemare <span>›</span></a>`:''}
+  </section></div>
+  <p class="note">${gOn()?'Gli appuntamenti pianificati vanno anche nel tuo Google Calendar; gli impegni di Google compaiono qui.':'Collega Google in Impostazioni per vedere qui anche gli impegni di Google Calendar.'} Le task sono visibili solo a te; con il link condiviso altre persone vedono solo gli incontri.</p>`;
 };
-views.calendario.after=()=>{const u=S.ui;$('#cNew').onclick=()=>editIncontro();
-  document.querySelectorAll('[data-pday]').forEach(b=>b.onclick=()=>{const d=b.dataset.pday,x=S._PL[d];openDlg(`<h2>Lavoro pianificato · ${h(fdl(d))}</h2><p class="note">${h(x.ore.toFixed(1))} ore di task in calendario.</p>${[...new Set(x.t)].map(taskCard).join('')}<div class="acts"><a class="btn ghost" href="#gantt" id="toG">Apri la settimana</a><button class="btn ghost" id="cx">Chiudi</button></div>`,r=>{r.querySelector('#cx').onclick=closeDlg;r.querySelector('#toG').onclick=()=>closeDlg();r.querySelectorAll('[data-task]').forEach(el=>el.onclick=()=>{closeDlg();editTask(S.by[el.dataset.task])})})});
-  $('#cPrev').onclick=()=>{u.calM--;if(u.calM<0){u.calM=11;u.calY--}render()};$('#cNext').onclick=()=>{u.calM++;if(u.calM>11){u.calM=0;u.calY++}render()};$('#cToday').onclick=()=>{u.calY=null;render()};
-  document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const d=b.dataset.day;const L=V('task').filter(t=>t.scadenza===d&&t.stato!=='Completata');openDlg(`<h2>Scadenze del ${h(fdl(d))}</h2>${L.map(taskCard).join('')}<div class="acts"><button class="btn ghost" id="cx">Chiudi</button></div>`,r=>{r.querySelector('#cx').onclick=closeDlg;r.querySelectorAll('[data-task]').forEach(x=>x.onclick=()=>{closeDlg();editTask(S.by[x.dataset.task])})})})};
+views.calendario.after=()=>{const u=S.ui;
+  const nw=d=>editIncontro({stato:'Pianificato',data:d||today(),referente:S.ref||S.myName||refs()[0]});
+  $('#cNew').onclick=()=>nw(u.calSel||today());
+  $('#cPrev').onclick=()=>{u.calM--;if(u.calM<0){u.calM=11;u.calY--}render()};$('#cNext').onclick=()=>{u.calM++;if(u.calM>11){u.calM=0;u.calY++}render()};$('#cToday').onclick=()=>{u.calY=null;u.calSel=today();render()};
+  document.querySelectorAll('[data-csel]').forEach(b=>b.onclick=()=>{u.calSel=b.dataset.csel;const m=+u.calSel.slice(5,7)-1;if(m!==u.calM){u.calM=m;u.calY=+u.calSel.slice(0,4)}rerenderKeep();const p=document.querySelector('.calday');if(p&&innerWidth<=900)p.scrollIntoView({behavior:'smooth',block:'start'})});
+  const a=$('#cNewDay');if(a)a.onclick=()=>nw(u.calSel||today());
+  const t=$('#cTaskDay');if(t)t.onclick=()=>editTask({scadenza:u.calSel||today()});
+  const l=$('#cLate');if(l)l.onclick=()=>{S.ui.tQuando='Scadute'};
+  const s=$('#cShare');if(s)s.onclick=shareDlg;wireTaskRows()};
+// le task in Agenda sono sempre le tue (o del referente scelto dal menu)
+function myTasks(){const r=S.ref||myRef();return S.d.task.filter(t=>!r||t.referente===r)}
+// ---------- link condiviso degli incontri ----------
+const shareCfg=()=>S.cfg&&S.cfg.condivisione||null;
+const shareUrl=tok=>location.origin+'/incontri.html#'+tok;
+function newToken(){const a=new Uint8Array(28);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('')}
+function shareDlg(){const c=shareCfg()||{};const on=c.token&&c.attivo!==false;
+  openDlg(`<h2>Condividi gli incontri</h2><p class="note">Chi ha il link vede i tuoi incontri (giorno, ora, tipo, condominio, amministratore) e può lasciarti un'osservazione su ciascuno, senza entrare nel CRM. Non vede task, note interne, resoconti, offerte né le schede che hai nascosto. Le osservazioni ti arrivano nella Home.</p>
+  ${on?`<label class="w">Link<div class="bar" style="margin:4px 0 0"><input id="shU" readonly value="${h(shareUrl(c.token))}" style="flex:1;min-width:0"><button class="btn sm" type="button" id="shC">Copia</button></div></label>`:''}
+  <div class="form"><label>Mostra gli incontri dei giorni passati<input type="number" id="shP" min="0" max="365" value="${h(c.giorniPassati!=null?c.giorniPassati:30)}"></label><label>e dei giorni futuri<input type="number" id="shF" min="1" max="365" value="${h(c.giorniFuturi!=null?c.giorniFuturi:120)}"></label><label class="w">Titolo della pagina<input id="shT" value="${h(c.titolo||('Incontri di '+(nomeCompleto()||S.myName||'Tekne Bio')))}"></label></div>
+  <p class="note">Il link funziona dopo aver eseguito in Supabase la migrazione <code>supabase/migrazione-dicembre.sql</code>.</p>
+  <div class="acts">${on?'<button class="btn ghost l" type="button" id="shOff">Disattiva</button><button class="btn ghost" type="button" id="shNew">Cambia link</button>':''}<button class="btn ghost" type="button" id="shX">Chiudi</button><button class="btn" type="button" id="shOk">${on?'Salva':'Crea il link'}</button></div>`,root=>{
+    const val=tok=>({id:'condivisione',token:tok,attivo:true,referente:myRef(),titolo:root.querySelector('#shT').value.trim()||'Incontri',giorniPassati:Math.max(0,+root.querySelector('#shP').value||0),giorniFuturi:Math.max(1,+root.querySelector('#shF').value||120)});
+    const sv=async(o,msg)=>{if(await save('config',o,msg)){closeDlg();render();setTimeout(shareDlg,50)}};
+    root.querySelector('#shX').onclick=closeDlg;
+    root.querySelector('#shOk').onclick=()=>sv(val(c.token&&c.attivo!==false?c.token:newToken()),on?'Impostazioni del link salvate':'Link creato');
+    const cp=root.querySelector('#shC');if(cp)cp.onclick=async()=>{const i=root.querySelector('#shU');try{await navigator.clipboard.writeText(i.value);toast('Link copiato')}catch(e){i.select();document.execCommand('copy');toast('Link copiato')}};
+    const nwb=root.querySelector('#shNew');if(nwb)nwb.onclick=()=>{if(confirm('Il link attuale smetterà di funzionare. Continuare?'))sv(val(newToken()),'Nuovo link creato: quello vecchio non funziona più')};
+    const off=root.querySelector('#shOff');if(off)off.onclick=()=>sv({...val(c.token),attivo:false},'Link disattivato')})}
 
 views.clienti=()=>{
   const u=S.ui;let C=V('condomini');const all=C;
@@ -2658,7 +2729,7 @@ views.amm.after=id=>{const a=S.by[id];if(!a)return;const an=$('#aNav');if(an)an.
 views.inc=id=>{
   const m=S.by[id];if(!m)return '<p>Incontro non trovato. <a href="#calendario">Calendario</a></p>';
   const T=S.d.task.filter(t=>t.incontroId===id);
-  return `<a class="back" href="#lista">← Agenda</a><div class="head"><div><h1>${h(m.tipo)} · ${h(ammShort(m.amministratoreId)||m.partner||'—')}</h1><p class="sub">${h(fdl(m.data))} ${h(m.ora)} ${m.luogo?'· '+h(m.luogo):''} · ${h(m.referente)} · <span class="chip ${cls(m.stato)}">${h(m.stato)}</span></p></div>
+  return `<a class="back" href="#calendario">← Agenda</a><div class="head"><div><h1>${h(m.tipo)} · ${h(ammShort(m.amministratoreId)||m.partner||'—')}</h1><p class="sub">${h(fdl(m.data))} ${h(m.ora)} ${m.luogo?'· '+h(m.luogo):''} · ${h(m.referente)} · <span class="chip ${cls(m.stato)}">${h(m.stato)}</span></p></div>
   <div class="bar"><button class="btn ghost" id="mEdit">Modifica</button><button class="btn yl" id="mRes">${m.resoconto?'Rifai resoconto':'Racconta l\'incontro'}</button>${cmBtn('incontri',m.id,true)}${S.vedeTutto&&!S.ro?`<button class="btn ghost sm lockb ${m.privato?'on':''}" id="mPriv" type="button">${LOCK_SVG}${m.privato?'Nascosto al supervisore':'Nascondi al supervisore'}</button>`:''}</div></div>
   <div class="grid g2"><div>
    ${m.amministratoreId?`<p>Con <a href="#amm-${h(m.amministratoreId)}">${h(ammName(m.amministratoreId))}</a>${m.partecipanti?' · '+h(m.partecipanti):''}</p>`:''}
@@ -2712,7 +2783,7 @@ async function save(coll,obj,msg){
   if(S.ro&&coll!=='commenti'){toast('Sei in sola lettura: puoi lasciare un commento');return false}
   const o=JSON.parse(JSON.stringify(obj));
   if(['task','incontri','offerte','crediti'].includes(coll)&&o.privato===undefined&&[o.condominioId,...(o.punti||[]).map(p=>p.condominioId)].some(id=>id&&S.by[id]&&S.by[id].privato))o.privato=true;
-  const row={coll,id:o.id,referente:coll==='config'?null:(o.referente||null),data:o};
+  const row={coll,id:o.id,referente:coll==='config'&&o.id!=='condivisione'?null:(o.referente||null),data:o};
   const {error}=await sb.from('docs').upsert(row);
   if(error){toast(/row-level security|permission/i.test(error.message)?'Non hai i permessi per modificare questa scheda':'Salvataggio non riuscito: '+error.message);return false}
   const prevP=coll==='condomini'&&S.by[o.id]?!!S.by[o.id].privato:!!o.privato;
@@ -2906,15 +2977,15 @@ function cmMarkRead(coll,id){const L=lettiGet();L[coll+':'+id]=new Date().toISOS
 function cmLabel(coll,id){const o=S.by[id];if(!o)return 'scheda';return coll==='task'?'Task «'+o.titolo+'»':coll==='incontri'?o.tipo+' del '+fd(o.data)+(ammShort(o.amministratoreId)?' · '+ammShort(o.amministratoreId):''):coll==='condomini'?o.nome:coll==='amministratori'?ammName(id):(o.nome||o.titolo||'scheda')}
 function cmBtn(coll,id,big){const L=cmOf(coll,id),n=L.length,u=L.some(cmUnread);if(!n&&!S.ro&&!big)return '';return `<button type="button" class="cmb noopen ${u?'new':''} ${big?'btn ghost ro-ok':''}" data-cm="${coll}:${h(id)}" aria-label="Commenti${n?' ('+n+')':''}">${CM_SVG}<span>${big?(S.ro?'Commenta':'Commenti'):''}${n?(big?' · ':'')+n:''}</span></button>`}
 function commentDlg(coll,id){const o=S.by[id];if(!o){toast('Scheda non disponibile');return}
-  const paint=root=>{const L=cmOf(coll,id);root.querySelector('#cmList').innerHTML=L.length?L.map(c=>`<div class="cmi ${(c.autoreEmail||'').toLowerCase()===(S.email||'').toLowerCase()?'me':''}"><div class="cmh"><b>${h(c.autore||'')}</b><small>${h(c.quando?new Date(c.quando).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')}</small></div><p>${h(c.testo)}</p></div>`).join(''):'<p class="note">Nessun commento finora.</p>'};
+  const paint=root=>{const L=cmOf(coll,id);root.querySelector('#cmList').innerHTML=L.length?L.map(c=>`<div class="cmi ${(c.autoreEmail||'').toLowerCase()===(S.email||'').toLowerCase()?'me':''}"><div class="cmh"><b>${h(c.autore||'')}</b>${c.pubblico?'<small class="pubt">sul link</small>':''}<small>${h(c.quando?new Date(c.quando).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')}</small></div><p>${h(c.testo)}</p></div>`).join(''):'<p class="note">Nessun commento finora.</p>'};
   const sum=coll==='task'?`<p class="note">${h([o.stato,o.scadenza?'scadenza '+fdl(o.scadenza):'senza scadenza',condName(o.condominioId),o.referente].filter(Boolean).join(' · '))}</p>${(o.aggiornamenti||[]).length?`<ul class="tl">${o.aggiornamenti.slice(-3).map(a=>`<li><span class="d">${h(fd(a.data))}</span><div class="x">${h(a.testo)}</div></li>`).join('')}</ul>`:''}`:'';
   openDlg(`<h2>Commenti</h2><p class="cmt"><b>${h(cmLabel(coll,id))}</b></p>${sum}<div id="cmList" class="cml"></div>
-    <label class="note cmf">Scrivi un commento<textarea id="cmTxt" rows="3" placeholder="${S.ro?'Es. Come siamo messi con questa offerta?':'Rispondi…'}"></textarea></label>
+    <label class="note cmf">Scrivi un commento<textarea id="cmTxt" rows="3" placeholder="${S.ro?'Es. Come siamo messi con questa offerta?':'Rispondi…'}"></textarea></label>${coll==='incontri'&&!S.ro&&shareCfg()&&shareCfg().token&&shareCfg().attivo!==false?'<label class="fchk note"><input type="checkbox" id="cmPub" checked> Visibile anche a chi ha il link degli incontri</label>':''}
     <div class="acts">${coll!=='commenti'&&!S.ro&&['task','incontri','condomini','amministratori'].includes(coll)?`<a class="btn ghost l" href="#${coll==='task'?'task':coll==='incontri'?'inc-'+id:coll==='condomini'?'cond-'+id:'amm-'+id}" id="cmGo">Apri la scheda</a>`:''}<button class="btn ghost" type="button" id="cmClose">Chiudi</button><button class="btn" type="button" id="cmSend">Invia</button></div>`,root=>{
     paint(root);cmMarkRead(coll,id);
     root.querySelector('#cmClose').onclick=()=>{closeDlg();render()};const go=root.querySelector('#cmGo');if(go)go.onclick=()=>closeDlg();
     root.querySelector('#cmSend').onclick=async()=>{const t=root.querySelector('#cmTxt').value.trim();if(!t){toast('Scrivi il commento');return}
-      const c={id:nid('k'),tcoll:coll,tid:id,titolo:cmLabel(coll,id),testo:t,autore:nomeCompleto()||S.myName||S.email,autoreEmail:(S.email||'').toLowerCase(),quando:new Date().toISOString(),referente:o.referente||(S.by[o.condominioId]||{}).referente||S.myName||''};
+      const pub=root.querySelector('#cmPub');const c={id:nid('k'),tcoll:coll,tid:id,titolo:cmLabel(coll,id),testo:t,pubblico:!!(pub&&pub.checked),autore:nomeCompleto()||S.myName||S.email,autoreEmail:(S.email||'').toLowerCase(),quando:new Date().toISOString(),referente:o.referente||(S.by[o.condominioId]||{}).referente||S.myName||''};
       if(await save('commenti',c,'Commento inviato')){root.querySelector('#cmTxt').value='';cmMarkRead(coll,id);paint(root)}}})}
 function cmFeedMsgs(){const since=new Date(Date.now()-21*864e5).toISOString();
   return sortBy(S.d.commenti.filter(c=>c.quando>=since&&cmUnread(c)),c=>c.quando).slice(-6)}
@@ -2931,11 +3002,11 @@ function portalHTML(){const td=today(),w7=addDays(td,7),T=V('task'),open=T.filte
   const lr=m=>`<div class="lrow" data-go="inc-${h(m.id)}" tabindex="0"><span class="lt">${h(fd(m.data).slice(0,5))}<small>${h(m.ora||TIPO_ICO[m.tipo]||'')}</small></span><span class="lbar inc ${m.stato==='Pianificato'?'pl':''}"></span><span class="lb"><b>${h(m.tipo)}${ammShort(m.amministratoreId)||m.partner?' · '+h(ammShort(m.amministratoreId)||m.partner):''}</b><small>${h(m.sintesi||(m.punti||[]).map(p=>condName(p.condominioId)).filter(Boolean).join(', ')||m.luogo||'')}</small></span>${cmBtn('incontri',m.id)}</div>`;
   const nome=nomeBreve();
   return `<div class="portal"><div class="hello"><p class="sub">${h(new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))} · sola lettura</p><h1>Ciao${nome?' '+h(nome):''}</h1><p class="note">Qui vedi lo stato delle attività${S.ref?' di '+h(S.ref):' del team'}. Tocca una task, un evento o un condominio per lasciare un commento.</p></div>
-  <div class="ptiles"><div class="pt"><b>${open.length}</b><small>task aperte</small></div><div class="pt ${late.length?'warn':''}"><b>${late.length}</b><small>scadute</small></div><div class="pt"><b>${done30}</b><small>completate negli ultimi 30 giorni</small></div><div class="pt"><b>${next.length}</b><small>appuntamenti nei prossimi 14 giorni</small></div></div>
+  <div class="ptiles">${T.length?`<div class="pt"><b>${open.length}</b><small>task aperte</small></div><div class="pt ${late.length?'warn':''}"><b>${late.length}</b><small>scadute</small></div><div class="pt"><b>${done30}</b><small>completate negli ultimi 30 giorni</small></div>`:`<div class="pt"><b>${C.length}</b><small>condomini</small></div><div class="pt"><b>${per['Cliente']||0}</b><small>clienti</small></div><div class="pt"><b>${V('incontri').filter(m=>m.stato==='Svolto'&&m.data>=addDays(td,-30)).length}</b><small>incontri negli ultimi 30 giorni</small></div>`}<div class="pt"><b>${next.length}</b><small>appuntamenti nei prossimi 14 giorni</small></div></div>
   <div class="ppipe" aria-label="Condomini per fase">${PIPE.filter(p=>per[p]).map(p=>`<a href="#clienti" data-cst2="${h(p)}"><i style="background:${MAP_COL[p]}"></i>${h(p)} <b>${per[p]}</b></a>`).join('')}</div>
   <div class="pgrid">
-  <section><h2>Scadute${late.length?' · '+late.length:''}</h2>${late.length?`<div class="tlist">${late.slice(0,8).map(taskRow).join('')}</div>${late.length>8?`<p class="more"><a href="#task">Vedi tutte</a></p>`:''}`:'<div class="empty">Nessuna task scaduta.</div>'}
-  <h2>In scadenza nei prossimi 7 giorni</h2>${week.length?`<div class="tlist">${week.map(taskRow).join('')}</div>`:'<div class="empty">Niente in scadenza questa settimana.</div>'}</section>
+  ${T.length?`<section><h2>Scadute${late.length?' · '+late.length:''}</h2>${late.length?`<div class="tlist">${late.slice(0,8).map(taskRow).join('')}</div>${late.length>8?`<p class="more"><a href="#task">Vedi tutte</a></p>`:''}`:'<div class="empty">Nessuna task scaduta.</div>'}
+  <h2>In scadenza nei prossimi 7 giorni</h2>${week.length?`<div class="tlist">${week.map(taskRow).join('')}</div>`:'<div class="empty">Niente in scadenza questa settimana.</div>'}</section>`:''}
   <section><h2>Prossimi appuntamenti</h2>${next.length?`<div class="list">${next.slice(0,8).map(lr).join('')}</div>`:'<div class="empty">Nessun appuntamento in programma.</div>'}
   <h2>Ultimi eventi</h2>${ult.length?`<div class="list">${ult.map(lr).join('')}</div>`:'<div class="empty">Nessun evento registrato.</div>'}
   ${CM.length?`<h2>Commenti recenti</h2><div class="list">${CM.map(c=>`<div class="lrow" data-cm="${h(c.tcoll)}:${h(c.tid)}" tabindex="0"><span class="lt">${CM_SVG}</span><span class="lbar inc"></span><span class="lb"><b>${h(c.autore||'')} · ${h(c.titolo||'')}</b><small>${h(c.testo)}</small></span></div>`).join('')}</div>`:''}</section>
@@ -2964,15 +3035,15 @@ new MutationObserver(()=>{if(enhanceSelects._t)return;enhanceSelects._t=requestA
 
 // ---------- routing e render ----------
 const GRP={home:'home',posta:'home',lista:'agenda',gantt:'agenda',calendario:'agenda',task:'agenda',piano:'agenda',inc:'agenda',mappa:'mappa',clienti:'clienti',amministratori:'clienti',partner:'clienti',cond:'clienti',amm:'clienti',andamento:'clienti',offerte:'clienti',crediti:'clienti',impostazioni:'impostazioni'};
-const SUBN={agenda:['Agenda',[['lista','Lista'],['gantt','Settimana'],['calendario','Mese'],['task','Task']]],clienti:['Clienti',[['clienti','Condomini'],['amministratori','Amministratori'],['partner','Fornitori'],['andamento','Numeri']]]};
-function route(){let r=(location.hash||'#home').slice(1);if(S.ro&&/^(gantt|piano|posta|impostazioni)$/.test(r))r=r==='gantt'||r==='piano'?'lista':'home';const m=r.match(/^(cond|amm|inc)-([A-Za-z0-9]+)$/);return m?{v:m[1],id:m[2]}:{v:views[r]?r:'home'}}
+const SUBN={agenda:['Agenda',[['calendario','Calendario'],['task','Task']]],clienti:['Clienti',[['clienti','Condomini'],['amministratori','Amministratori'],['partner','Fornitori'],['andamento','Numeri']]]};
+function route(){let r=(location.hash||'#home').slice(1);if(/^(lista|gantt|piano)$/.test(r))r='calendario';if(S.ro&&/^(posta|impostazioni)$/.test(r))r='home';const m=r.match(/^(cond|amm|inc)-([A-Za-z0-9]+)$/);return m?{v:m[1],id:m[2]}:{v:views[r]?r:'home'}}
 let lastRoute='';
 function render(){
   if(!S.session)return;
   const mm=$('#main');mm.onpointerdown=mm.onpointermove=mm.onpointerup=mm.onpointercancel=null;
   const r=route(),main=$('#main'),key=r.v+(r.id||'');
   const grp=GRP[r.v]||r.v;
-  document.body.classList.toggle('fullmap',r.v==='mappa');document.body.dataset.r=r.v;{const BK={cond:['#clienti','Condomini'],amm:['#amministratori','Amministratori'],inc:['#lista','Agenda'],posta:['#home','Home'],impostazioni:['#home','Home'],offerte:['#andamento','Numeri'],crediti:['#andamento','Numeri'],piano:['#lista','Agenda']};const TT={agenda:'Agenda',clienti:'Clienti',mappa:'Mappa'};const bk=BK[r.v]||['#home',TT[grp]||'Home'];const mb=$('#mBack');if(mb){mb.href=bk[0];$('#mTitle').textContent=bk[1]}}{const mt=document.querySelector('.mtop');document.documentElement.style.setProperty('--mtopH',(mt&&mt.offsetHeight||0)+'px')}
+  document.body.classList.toggle('fullmap',r.v==='mappa');document.body.dataset.r=r.v;{const BK={cond:['#clienti','Condomini'],amm:['#amministratori','Amministratori'],inc:['#calendario','Agenda'],posta:['#home','Home'],impostazioni:['#home','Home'],offerte:['#andamento','Numeri'],crediti:['#andamento','Numeri'],piano:['#calendario','Agenda']};const TT={agenda:'Agenda',clienti:'Clienti',mappa:'Mappa'};const bk=BK[r.v]||['#home','Home'];const mb=$('#mBack');if(mb){mb.href=bk[0];$('#mTitle').textContent=bk[1]}}{const mt=document.querySelector('.mtop');document.documentElement.style.setProperty('--mtopH',(mt&&mt.offsetHeight||0)+'px')}
   document.querySelectorAll('nav.side a').forEach(a=>a.classList.toggle('on',a.dataset.r===grp));
   document.querySelectorAll('.tabbar [data-t]').forEach(a=>a.classList.toggle('on',a.dataset.t===grp));const mw=$('#mWho');if(mw)mw.textContent=(S.ref&&S.ref!=='__nessuno__'?S.ref:(S.vedeTutto?'Tutti i referenti':''))||$('#whoName').textContent;
   const y=window.scrollY;

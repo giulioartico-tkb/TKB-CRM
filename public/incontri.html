@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Incontri · Tekne Bio</title>
+<link rel="icon" href="favicon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f2,#111214);--card:light-dark(#fff,#1c1d1f);--ink:light-dark(#16181a,#f2f3f1);--muted:light-dark(#5f6368,#a3a7ab);--line:light-dark(#e3e5e1,#2c2e31);--fill:light-dark(#eef0ed,#26282b);--brand:#128a52;--brandDk:light-dark(#0b5e37,#5fd39a);--tint:light-dark(#e7f4ec,rgba(23,175,102,.16));--blue:#1f5fbf}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.top{display:flex;align-items:center;gap:12px;min-height:58px}
+.top img{height:22px;width:auto}
+h1{font-size:26px;letter-spacing:-.01em;margin:22px 0 4px}
+.sub{color:var(--muted);margin:0 0 14px}
+.tabs{display:flex;gap:6px;margin:0 0 14px}
+.tabs button{border:0;background:var(--fill);color:var(--ink);font:inherit;font-size:14.5px;font-weight:600;padding:8px 14px;border-radius:999px;cursor:pointer;min-height:40px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.day{margin:18px 0 8px;font-size:14px;color:var(--muted);font-weight:600}.day b{color:var(--ink)}
+.ev{background:var(--card);border-radius:18px;padding:14px 16px;margin:0 0 10px;box-shadow:0 0 0 .5px var(--line)}
+.evh{display:flex;gap:12px;align-items:flex-start}
+.t{font-weight:700;font-size:17px;min-width:52px;color:var(--blue)}
+.ev.past .t{color:var(--muted)}
+.ev b{font-size:16px}.ev small{display:block;color:var(--muted);font-size:14px}
+.chip{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;background:var(--fill);color:var(--muted);margin-left:6px;vertical-align:2px}
+.oss{margin:12px 0 0;padding:10px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.o{background:var(--fill);border-radius:12px;padding:8px 12px;font-size:14.5px}.o i{display:block;font-style:normal;color:var(--muted);font-size:12.5px}
+details summary{cursor:pointer;color:var(--brandDk);font-weight:600;font-size:15px;margin-top:10px;list-style:none;min-height:32px;display:flex;align-items:center}
+details summary::-webkit-details-marker{display:none}
+form{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--fill);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+textarea{min-height:84px;resize:vertical}
+button.send{align-self:flex-start;border:0;background:var(--brand);color:#fff;font:inherit;font-weight:600;border-radius:12px;padding:10px 18px;min-height:44px;cursor:pointer}
+button.send:disabled{opacity:.6}
+.msg{font-size:14px}.ok{color:var(--brandDk)}.err{color:#c4281c}
+.empty,.stato{background:var(--card);border-radius:18px;padding:22px;text-align:center;color:var(--muted);box-shadow:0 0 0 .5px var(--line)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:28px 16px 40px}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><img src="logo.png" alt="Tekne Bio" width="109" height="24"></div></header>
+<main class="wrap" id="app"><p class="stato" role="status">Carico gli incontri…</p></main>
+<footer>Pagina condivisa da Tekne Bio. Vedi solo gli incontri; le osservazioni arrivano direttamente al referente.</footer>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function(){
+  const app=document.getElementById('app');
+  const tok=(location.hash||'').slice(1).trim();
+  const CFG=window.TEKNE_CONFIG||{};
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const stato=t=>{app.innerHTML='<p class="stato" role="status">'+esc(t)+'</p>'};
+  if(!tok||tok.length<20){stato('Link non valido: chiedi a chi te l\'ha mandato di inviartelo di nuovo.');return}
+  if(!window.supabase||!CFG.supabaseUrl){stato('Servizio non disponibile in questo momento.');return}
+  const sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{persistSession:false}});
+  const oggi=new Date();const td=oggi.getFullYear()+'-'+String(oggi.getMonth()+1).padStart(2,'0')+'-'+String(oggi.getDate()).padStart(2,'0');
+  let dati=null,vista='prossimi';
+  const giorno=d=>{const x=new Date(d+'T12:00:00');const s=x.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});return (d===td?'<b>Oggi</b> · ':'')+esc(s.charAt(0).toUpperCase()+s.slice(1))};
+  const quando=q=>{try{return new Date(q).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+  function dove(m){const c=(m.condomini||[]).map(x=>[x.indirizzo||x.nome,x.citta].filter(Boolean).join(', ')).filter(Boolean);return c.join(' · ')||m.luogo||''}
+  function render(){
+    const L=(dati.incontri||[]).filter(m=>vista==='prossimi'?m.data>=td:m.data<td);
+    if(vista==='passati')L.reverse();
+    let h='<h1>'+esc(dati.titolo||'Incontri')+'</h1><p class="sub">Appuntamenti, sopralluoghi e incontri. Puoi lasciare un\'osservazione su ciascuno.</p>';
+    h+='<div class="tabs" role="group" aria-label="Quali incontri"><button type="button" data-v="prossimi" aria-pressed="'+(vista==='prossimi')+'">In programma</button><button type="button" data-v="passati" aria-pressed="'+(vista==='passati')+'">Passati</button></div>';
+    if(!L.length)h+='<div class="empty">'+(vista==='prossimi'?'Nessun incontro in programma.':'Nessun incontro recente.')+'</div>';
+    let last='';
+    for(const m of L){if(m.data!==last){h+='<div class="day">'+giorno(m.data)+'</div>';last=m.data}
+      const past=m.data<td;const dur=+m.durata||0;
+      h+='<article class="ev'+(past?' past':'')+'"><div class="evh">'+(m.ora?'<span class="t">'+esc(m.ora)+'</span>':'')+'<div><b>'+esc(m.tipo||'Incontro')+'</b>'+(m.stato==='Svolto'?'<span class="chip">svolto</span>':'')+(dove(m)?'<small>'+esc(dove(m))+'</small>':'')+(m.amministratore?'<small>'+esc(m.amministratore)+'</small>':'')+(dur&&m.ora?'<small>Durata '+(dur>=60?(dur/60).toString().replace('.',',')+' h':dur+' min')+'</small>':'')+'</div></div>';
+      const O=m.osservazioni||[];
+      if(O.length)h+='<div class="oss">'+O.map(o=>'<div class="o">'+esc(o.testo)+'<i>'+esc(o.autore||'')+' · '+esc(quando(o.quando))+'</i></div>').join('')+'</div>';
+      h+='<details><summary>Lascia un\'osservazione</summary><form data-id="'+esc(m.id)+'"><label>Il tuo nome<input name="nome" maxlength="80" autocomplete="name" required></label><label>Osservazione<textarea name="testo" maxlength="2000" required placeholder="Es. Possiamo spostarlo alle 11? Porto anche le bollette."></textarea></label><button class="send" type="submit">Invia</button><p class="msg" role="status"></p></form></details>';
+      h+='</article>'}
+    app.innerHTML=h;
+    app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{vista=b.dataset.v;render()});
+    const nm=localStorage.getItem('tkb-oss-nome')||'';
+    app.querySelectorAll('form').forEach(f=>{f.nome.value=nm;f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector('button'),msg=f.querySelector('.msg');
+      const nome=f.nome.value.trim(),testo=f.testo.value.trim();if(testo.length<2){msg.textContent='Scrivi l\'osservazione.';msg.className='msg err';return}
+      btn.disabled=true;msg.textContent='Invio…';msg.className='msg';
+      try{const {data,error}=await sb.rpc('osservazione_condivisa',{p_token:tok,p_incontro:f.dataset.id,p_nome:nome,p_testo:testo});
+        if(error||data!==true)throw error||new Error('rifiutata');
+        try{localStorage.setItem('tkb-oss-nome',nome)}catch(_){}
+        await carica();}
+      catch(err){btn.disabled=false;msg.textContent='Non sono riuscito a inviarla. Riprova tra poco.';msg.className='msg err'}}})}
+  async function carica(){
+    const {data,error}=await sb.rpc('incontri_condivisi',{p_token:tok});
+    if(error){stato('Il link non è ancora attivo. Riprova più tardi.');return}
+    if(!data){stato('Questo link non è più valido: chiedi a chi te l\'ha mandato quello nuovo.');return}
+    dati=data;document.title=(data.titolo||'Incontri')+' · Tekne Bio';render()}
+  carica();
+})();
+</script>
+</body>
+</html>
