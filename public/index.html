@@ -588,18 +588,17 @@ body.fullmap .leaflet-bottom.leaflet-left{margin-bottom:6px}
 .z3 .mk .lbl,.z4 .mk .lbl{display:block;left:18px;top:-11px}
 .z4 .mk .lbl{top:-17px}.z4 .mk .lbl small{display:block}
 .leaflet-marker-icon.mk:hover{z-index:2000!important}
-/* pin a goccia rovesciata e gruppi */
-.gpin .gp{position:absolute;left:0;top:0;width:30px;height:40px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
-.gpin .gd{position:absolute;left:2px;top:1px;width:26px;height:26px;background:var(--c);border:2px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);transform-origin:50% 50%;box-sizing:border-box}
-.gpin .gd::after{content:'';position:absolute;inset:0}
-.gpin .gp::after{content:'';position:absolute;left:13px;top:30px;width:4px;height:4px;border-radius:50%;background:rgba(0,0,0,.25)}
-.gpin .gl{position:absolute;left:7px;top:6px;width:16px;height:16px;display:grid;place-items:center;color:#fff}
-.gpin .gl img{width:16px;height:16px;display:block;filter:drop-shadow(0 0 .6px #fff) drop-shadow(0 0 .6px #fff)}.gpin .gl svg{width:13px;height:13px}
-.gpin .gp>b{position:absolute;right:-2px;top:-3px;width:10px;height:10px;border-radius:50%;background:var(--red);border:1.5px solid #fff}
-.gpin .lbl{left:30px;top:4px}
-.z3 .gpin .lbl,.z4 .gpin .lbl{display:block;left:30px;top:4px}
-.msel.gpin .gp{transform:scale(1.25);transform-origin:15px 40px}
-.msel.gpin .ring{left:-8px;top:-15px;width:46px;height:46px;box-sizing:border-box}
+/* pin a goccia rovesciata (logo TKB) e gruppi */
+.gpin .gp{position:absolute;left:0;top:0;width:36px;height:46px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.gpin .gd{position:absolute;left:2px;top:1px;width:32px;height:32px;background:var(--c);border:2px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);transform-origin:50% 50%;box-sizing:border-box}
+.gpin .gp::after{content:'';position:absolute;left:16px;top:36px;width:4px;height:4px;border-radius:50%;background:rgba(0,0,0,.25)}
+.gpin .gl{position:absolute;left:5px;top:10px;width:26px;height:14px;display:grid;place-items:center;color:#fff}
+.gpin .gl img{width:24px;height:auto;display:block;filter:drop-shadow(0 0 .7px #383838) drop-shadow(0 0 .7px #383838)}.gpin .gl svg{width:15px;height:15px}
+.gpin .gp>b{position:absolute;right:-1px;top:-2px;width:11px;height:11px;border-radius:50%;background:var(--red);border:1.5px solid #fff}
+.gpin .lbl{left:36px;top:6px}
+.z3 .gpin .lbl,.z4 .gpin .lbl{display:block;left:36px;top:6px}
+.msel.gpin .gp{transform:scale(1.25);transform-origin:18px 46px}
+.msel.gpin .ring{left:-8px;top:-16px;width:52px;height:52px;box-sizing:border-box}
 .mkclu{background:none;border:0}
 .clu{border-radius:50%;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.35);padding:4px;box-sizing:border-box;cursor:pointer}
 .clu b{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#fff;color:#1c1c1e;font:700 14px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
@@ -1976,7 +1975,7 @@ function closePlace(){const M=mapUI();M.sel=null;M.tmp=null;paintPlace();focusSe
 function focusSel(pan){const MP=S._map,M=mapUI();if(!MP||!window.L)return;const L=window.L;const o=M.tmp||(M.sel&&S.by[M.sel.id]);const g=o&&(M.tmp?M.tmp.geo:geoOf(o));
   if(MP.selMk){MP.map.removeLayer(MP.selMk);MP.selMk=null}
   if(!g)return;const sk=M.tmp?'t':M.sel.k,col=sk==='c'?(MAP_COL[o.stato]||'#8e8e93'):sk==='a'?'#0a84ff':sk==='p'?'#5856d6':'#ff3b30';
-  MP.selMk=L.marker([g.lat,g.lng],{icon:L.divIcon({className:'mk gpin m'+sk+' msel',html:pinHTML(sk,col,false,'','',true),iconSize:[30,40],iconAnchor:[15,40]}),zIndexOffset:1500,interactive:false,keyboard:false}).addTo(MP.map);
+  MP.selMk=L.marker([g.lat,g.lng],{icon:L.divIcon({className:'mk gpin m'+sk+' msel',html:pinHTML(sk,col,false,'','',true),iconSize:[36,46],iconAnchor:[18,46]}),zIndexOffset:1500,interactive:false,keyboard:false}).addTo(MP.map);
   if(!pan)return;MP.auto=false;MP.prog=true;const map=MP.map,z=Math.max(map.getZoom(),16),mob=innerWidth<=900;
   const mr=MP.el.getBoundingClientRect();let l=0,r=0,t=0,bt=0;const pl=$('#mPlace'),gi=$('#mGiro'),se=document.querySelector('.msearch');
   if(pl&&!pl.hidden){const x=pl.getBoundingClientRect();if(mob)bt=Math.max(0,mr.bottom-x.top);else l=Math.max(0,x.right-mr.left)}
@@ -2025,7 +2024,7 @@ const PIN_LOGO='<img src="pin-logo.png" alt="">';
 function pinHTML(kind,col,badge,name,sub,sel){return `${sel?'<span class="ring"></span>':''}<div class="gp" style="--c:${col}"><span class="gd"></span><span class="gl">${kind==='c'?PIN_LOGO:(GLYPH[kind]||MI.search)}</span>${badge?'<b></b>':''}${name?`<span class="lbl">${h(name)}${sub?`<small>${h(sub)}</small>`:''}</span>`:''}</div>`}
 function mkIcon(kind,col,badge,num,name,sub){const L=window.L;
   if(num)return L.divIcon({className:'mk ms',html:`<span>${num}</span>`,iconSize:[28,28],iconAnchor:[14,14]});
-  return L.divIcon({className:'mk gpin m'+kind,html:pinHTML(kind,col,badge,name,sub),iconSize:[30,40],iconAnchor:[15,40]})}
+  return L.divIcon({className:'mk gpin m'+kind,html:pinHTML(kind,col,badge,name,sub),iconSize:[36,46],iconAnchor:[18,46]})}
 function cluIcon(cl){const L=window.L;const ms=cl.getAllChildMarkers();const n=ms.length;const cnt={};for(const m of ms){const c=m.options.col||'#8e8e93';cnt[c]=(cnt[c]||0)+1}
   let a=0;const seg=Object.entries(cnt).sort((x,y)=>y[1]-x[1]).map(([c,k])=>{const f=a;a+=k/n*360;return `${c} ${f}deg ${a}deg`}).join(',');
   const sz=n<10?38:n<50?46:n<200?54:62;
