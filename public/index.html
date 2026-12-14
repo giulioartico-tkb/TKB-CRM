@@ -499,7 +499,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
 .mapslot .empty{place-self:center}
 .mapel{width:100%;height:100%}
 .leaflet-container{font:inherit;background:var(--fill)}
-@media (prefers-color-scheme:dark){.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88)}}
+@media (prefers-color-scheme:dark){.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88)}.mapgl .leaflet-tile-pane{filter:none}}
 .leaflet-popup-content-wrapper{border-radius:14px;background:var(--glassBg,var(--bg));color:var(--ink);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
 .leaflet-popup-tip{background:var(--bg)}
 .leaflet-popup-content{margin:12px 14px}
@@ -2082,7 +2082,7 @@ views.mappa.after=()=>{const M=mapUI();
   loadLeaflet().then(()=>{const L=window.L;const slot=$('#mapSlot');if(!slot)return;
     if(!S._map){const el=document.createElement('div');el.className='mapel';const map=L.map(el,{zoomControl:false,attributionControl:true,maxZoom:19}).setView([44.42,8.93],12);L.control.zoom({position:'bottomright'}).addTo(map);map.attributionControl.setPosition('bottomleft');map.attributionControl.setPrefix(false);
       const zc=()=>{const z=map.getZoom(),c=el.classList;c.remove('z1','z2','z3','z4');c.add(z>=17?'z4':z>=15?'z3':z>=14?'z2':'z1')};map.on('zoomend',zc);zc();
-      baseLayer().addTo(map);
+      {const bl=baseLayer();bl.addTo(map);if(bl.getMaplibreMap)el.classList.add('mapgl')}
       S._map={el,map,layer:L.layerGroup().addTo(map),clu:L.markerClusterGroup?L.markerClusterGroup({maxClusterRadius:48,showCoverageOnHover:false,spiderfyOnMaxZoom:true,disableClusteringAtZoom:18,iconCreateFunction:cluIcon,spiderLegPolylineOptions:{weight:1.5,color:'#1c1c1e',opacity:.5}}).addTo(map):null,marks:{},auto:true,lastN:0};map.on('dragstart',()=>{S._map.auto=false});map.on('zoomstart',()=>{if(!S._map.prog)S._map.auto=false});
       map.on('click',async e=>{const pl=S._placing;
         if(!pl){const MM=mapUI();const i=$('#mQ');if(i)i.blur();if(MM.filt){MM.filt=false;document.querySelector('.mapwrap').classList.remove('filtopen');const f=$('#mFiltP');if(f)f.hidden=true;const fb=$('#mFilt');if(fb){fb.classList.remove('on');fb.setAttribute('aria-expanded','false')}}else if(MM.sel||MM.tmp)closePlace();return}
