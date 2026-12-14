@@ -2840,7 +2840,7 @@ async function save(coll,obj,msg){
   applyRow(row);schedule();if(msg)toast(msg);if(coll==='condomini'&&prevP!==!!o.privato)cascadePrivato(o);if(['condomini','partner','amministratori'].includes(coll)&&needsGeo(o)&&!(coll==='partner'&&isConc(o)))queueGeo(coll,o.id);calHook(coll,o);return true}
 async function del(coll,id){const prev=S.by[id];const {error}=await sb.from('docs').delete().match({coll,id});if(error){toast('Eliminazione non riuscita');return false}dropRow(coll,id);calHook(coll,prev,true);schedule();toast('Eliminato');return true}
 async function loadAll(){
-  const all=[];for(let from=0;;from+=1000){const {data,error}=await sb.from('docs').select('coll,id,data').order('coll').order('id').range(from,from+999);if(error)throw error;all.push(...data);if(data.length<1000)break}
+  const all=[];for(let from=0;;from+=1000){const {data,error}=await sb.from('docs').select('coll,id,data').neq('coll','backup').order('coll').order('id').range(from,from+999);if(error)throw error;all.push(...data);if(data.length<1000)break}
   for(const c of COLLS)S.d[c]=[];S.meta=null;for(const r of all)applyRow(r);index()}
 async function loadTeam(){const {data,error}=await sb.from('membri').select('email,nome,ruolo').order('nome');if(!error)S.team={membri:data||[]};setupWho()}
 let rtChan=null;
@@ -2987,6 +2987,7 @@ function wireImport(){const b=$('#imp');if(!b||b.onclick)return;b.onclick=async(
   let txt='';const f=$('#impF').files[0];if(f)txt=await f.text();else txt=($('#impT')||{}).value||'';
   if(!txt.trim()){toast('Scegli il file o incolla il backup');return}
   let seed;try{seed=JSON.parse(txt)}catch(e){toast('Il file non è un JSON valido');return}
+  if(seed&&seed.formato==='tkb-archivio')return importArchivio(seed,b,upd);
   b.disabled=true;S.imp={running:true,pct:0,msg:'Avvio…'};upd();
   try{const rows=[];for(const c of COLLS)for(const x of (seed[c]||[]))if(x&&x.id)rows.push({coll:c,id:String(x.id),referente:x.referente||null,data:x});
     for(let i=0;i<rows.length;i+=200){const {error}=await sb.from('docs').upsert(rows.slice(i,i+200));if(error)throw error;S.imp.pct=Math.min(100,(i+200)/rows.length*100);S.imp.msg=Math.min(rows.length,i+200)+' di '+rows.length+' schede';upd()}
@@ -2995,6 +2996,39 @@ function wireImport(){const b=$('#imp');if(!b||b.onclick)return;b.onclick=async(
     S.imp=null;await loadAll();toast('Importazione completata');render()}
   catch(e){S.imp={running:false,pct:S.imp.pct,msg:'Importazione interrotta: '+(e.message||'errore')+'. Puoi riprovare: le schede già scritte vengono aggiornate.'};const nb=$('#imp');if(nb)nb.disabled=false;upd()}
 }}
+
+
+// archivio commesse: unisce i dati senza perdere ciò che è stato scritto nel CRM, con copia di sicurezza
+function archMerge(coll,cur,nw){const o={...cur,...nw};
+  if(nw.eventi||cur.eventi){const keep=(cur.eventi||[]).filter(e=>!String(e.src||'').startsWith('imp:'));const k=e=>(e.data||'')+'|'+(e.testo||'');const seen=new Set(keep.map(k));
+    o.eventi=[...keep,...(nw.eventi||[]).filter(e=>!seen.has(k(e)))].sort((a,b)=>(a.data||'').localeCompare(b.data||''))}
+  if(nw.impianti&&cur.impianti){const byId=new Map(cur.impianti.map(i=>[i.id,i]));o.impianti=nw.impianti.map(i=>({...(byId.get(i.id)||{}),...i}));for(const i of cur.impianti)if(i.id&&!nw.impianti.some(x=>x.id===i.id))o.impianti.push(i)}
+  if(coll==='task'&&nw.aggiornamenti&&cur.aggiornamenti&&cur.aggiornamenti.length>nw.aggiornamenti.length)o.aggiornamenti=[...nw.aggiornamenti,...cur.aggiornamenti.slice(nw.aggiornamenti.length)];
+  if(cur.telefoni&&nw.telefoni){const d=x=>String(x.numero||'').replace(/\D/g,'');const s=new Set(nw.telefoni.map(d));o.telefoni=[...nw.telefoni,...cur.telefoni.filter(x=>!s.has(d(x)))]}
+  if(cur.email&&nw.email){const s=new Set(nw.email.map(x=>String(x.email).toLowerCase()));o.email=[...nw.email,...cur.email.filter(x=>!s.has(String(x.email).toLowerCase()))]}
+  return o}
+function archPlan(P){const M={};for(const c of COLLS)M[c]=new Map(S.d[c].map(x=>[x.id,x]));
+  const rows=[],cnt={};const bump=(c,k)=>{cnt[c]=cnt[c]||{nuovi:0,aggiornati:0,ricollegati:0};cnt[c][k]++};
+  for(const d of P.docs||[]){if(!COLLS.includes(d.coll))continue;const cur=M[d.coll].get(d.id);if(d.partial&&!cur)continue;
+    const data=cur?archMerge(d.coll,cur,d.data):{...d.data};const ref=d.referente!==undefined&&d.referente!==null?d.referente:(cur?cur.referente||null:null);
+    if(ref)data.referente=ref;data.id=d.id;rows.push({coll:d.coll,id:d.id,referente:ref,data});bump(d.coll,cur?'aggiornati':'nuovi')}
+  const mA=P.mergeA||{},mC=P.mergeC||{};const inRows=new Map(rows.map(r=>[r.coll+'/'+r.id,r]));
+  const fix=o=>{let ch=false;if(o.amministratoreId&&mA[o.amministratoreId]){o.amministratoreId=mA[o.amministratoreId];ch=true}if(o.condominioId&&mC[o.condominioId]){o.condominioId=mC[o.condominioId];ch=true}
+    if(o.punti)o.punti=o.punti.map(p=>p.condominioId&&mC[p.condominioId]?(ch=true,{...p,condominioId:mC[p.condominioId]}):p);return ch};
+  for(const c of ['condomini','incontri','task','offerte','crediti']){for(const x of S.d[c]){const r=inRows.get(c+'/'+x.id);if(r){fix(r.data);continue}const o=JSON.parse(JSON.stringify(x));if(fix(o)){rows.push({coll:c,id:x.id,referente:o.referente||null,data:o});bump(c,'ricollegati')}}}
+  const dels=[...Object.keys(mA).filter(id=>M.amministratori.has(id)).map(id=>['amministratori',id]),...Object.keys(mC).filter(id=>M.condomini.has(id)).map(id=>['condomini',id])];
+  return {rows,dels,cnt}}
+async function importArchivio(P,b,upd){const plan=archPlan(P);const L={amministratori:'amministratori',condomini:'condomini',partner:'fornitori',task:'task',incontri:'eventi',offerte:'offerte',crediti:'crediti'};
+  const sum=Object.entries(plan.cnt).map(([c,v])=>`${L[c]||c}: ${[v.nuovi?v.nuovi+' nuovi':'',v.aggiornati?v.aggiornati+' aggiornati':'',v.ricollegati?v.ricollegati+' ricollegati':''].filter(Boolean).join(', ')}`).join('\n');
+  if(!confirm(`Archivio commesse del ${P.data||''}\n\n${sum}\nDoppioni da unire: ${plan.dels.length}\n\nPrima di scrivere salvo una copia di sicurezza di tutti i dati. Procedo?`))return;
+  b.disabled=true;S.imp={running:true,pct:0,msg:'Copia di sicurezza…'};upd();
+  try{const st=new Date().toISOString().slice(0,16).replace(/[-:T]/g,'');const snap={};for(const c of COLLS)snap[c]=S.d[c];
+    {const {error}=await sb.from('docs').upsert({coll:'backup',id:'prima-archivio-'+st,referente:S.myName||null,data:{quando:new Date().toISOString(),autore:S.email,dati:snap}});if(error)throw error}
+    const R=plan.rows;for(let i=0;i<R.length;i+=100){const {error}=await sb.from('docs').upsert(R.slice(i,i+100));if(error)throw error;S.imp.pct=Math.min(95,(i+100)/R.length*95);S.imp.msg=Math.min(R.length,i+100)+' di '+R.length+' schede';upd()}
+    for(const [c,id] of plan.dels){const {error}=await sb.from('docs').delete().match({coll:c,id});if(error)throw error}
+    await sb.from('docs').upsert({coll:'config',id:'meta',referente:null,data:{...(S.meta||{}),importato:true,data:today(),archivio:{data:P.data||today(),backup:'prima-archivio-'+st,conteggi:plan.cnt}}});
+    S.imp=null;await loadAll();toast('Archivio importato');render()}
+  catch(e){S.imp={running:false,pct:S.imp?S.imp.pct:0,msg:'Importazione interrotta: '+(e.message||'errore')+'. Puoi rilanciarla: le schede già scritte vengono solo aggiornate.'};b.disabled=false;upd()}}
 
 // ---------- avvio ----------
 async function start(session){
