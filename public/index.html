@@ -516,7 +516,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
 .mchip{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:6px 12px;min-height:32px;font:inherit;font-size:13px;cursor:pointer;background:var(--fill);color:var(--muted)}
 .mchip.on{background:var(--glassBg,var(--bg));color:var(--ink);box-shadow:0 0 0 .5px var(--line),0 2px 8px rgba(0,0,0,.08)}
 .mchip i{width:11px;height:11px;border-radius:50%;flex:none;opacity:.5}.mchip.on i{opacity:1}
-.mchip i.dia{background:#5856d6;border-radius:2px;transform:rotate(45deg) scale(.85)}.mchip i.sq{background:#0a84ff;border-radius:2px}.mchip i.dot{background:var(--red);width:8px;height:8px}
+.mchip i.dia{background:#636366;border-radius:2px;transform:rotate(45deg) scale(.85)}.mchip i.sq{background:#007AFF;border-radius:2px}.mchip i.dot{background:var(--red);width:8px;height:8px}
 .mchip small{color:var(--muted);font-size:12px}
 .mappanel{display:flex;flex-direction:column;gap:12px}
 .mappanel .card{padding:14px}
@@ -593,8 +593,7 @@ body.fullmap .leaflet-bottom.leaflet-left{margin-bottom:6px}
 .gpin .gd{position:absolute;left:2px;top:1px;width:26px;height:26px;background:var(--c);border:2px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);transform-origin:50% 50%;box-sizing:border-box}
 .gpin .gd::after{content:'';position:absolute;inset:0}
 .gpin .gp::after{content:'';position:absolute;left:13px;top:30px;width:4px;height:4px;border-radius:50%;background:rgba(0,0,0,.25)}
-.gpin .gl{position:absolute;left:7px;top:6px;width:16px;height:16px;display:grid;place-items:center;color:#fff}
-.gpin .gl img{width:16px;height:16px;display:block;filter:drop-shadow(0 0 .6px #fff) drop-shadow(0 0 .6px #fff)}.gpin .gl svg{width:13px;height:13px}
+.gpin .gl{position:absolute;left:6px;top:5px;width:18px;height:18px;display:grid;place-items:center;color:#fff}.gpin .gl svg{width:15px;height:15px;display:block}.gpin .gl .msi{width:11px;height:11px}
 .gpin .gp>b{position:absolute;right:-2px;top:-3px;width:10px;height:10px;border-radius:50%;background:var(--red);border:1.5px solid #fff}
 .gpin .lbl{left:30px;top:4px}
 .z3 .gpin .lbl,.z4 .gpin .lbl{display:block;left:30px;top:4px}
@@ -1855,7 +1854,9 @@ views.home=()=>{
 // ---------- mappa: posizioni (OpenStreetMap / Nominatim) ----------
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const CITTA_DEF='Genova';
-const MAP_COL={Cliente:'#17af66','In assemblea':'#30b0c7',Offerta:'#ff9f0a',Sopralluogo:'#af52de',Prospect:'#8e8e93','Ex cliente':'#a2845e',Perso:'#c7c7cc'};
+// colori di sistema Apple (Human Interface Guidelines)
+const MAP_COL={Prospect:'#8E8E93',Sopralluogo:'#5856D6',Offerta:'#FF9500','In assemblea':'#32ADE6',Cliente:'#34C759','Ex cliente':'#A2845E',Perso:'#AEAEB2'};
+const COL_AMM='#007AFF',COL_MAN='#636366';
 const isConc=p=>/concorrent|esco/i.test(p.tipo||'');
 function geoKey(o){const a=(o.indirizzo||'').trim();return a?a.toLowerCase()+'|'+((o.citta||'').trim()||CITTA_DEF).toLowerCase():''}
 function geoOf(o){return o&&o.geo&&!o.geo.none&&o.geo.lat!=null?o.geo:null}
@@ -1884,7 +1885,15 @@ async function runGeo(){geoBusy=true;S._geo=S._geo||{done:0,tot:0};S._geo.tot=Ma
     S._geo.done++;const pe=$('#geoProg');if(pe)pe.textContent=`Ricerca posizioni: ${S._geo.done} di ${S._geo.tot}`}
   geoBusy=false;S._geo=null;schedule()}
 function geoTargets(){return [...V('condomini').map(o=>['condomini',o]),...V('partner').filter(p=>!isConc(p)).map(o=>['partner',o]),...V('amministratori').map(o=>['amministratori',o])].filter(([c,o])=>needsGeo(o)&&(S.vedeTutto||c!=='condomini'||o.referente===S.myName))}
-let LF=null;function loadLeaflet(){if(window.L)return Promise.resolve();if(LF)return LF;LF=new Promise((res,rej)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';s.onload=()=>{const c2=document.createElement('link');c2.rel='stylesheet';c2.href='https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css';document.head.appendChild(c2);const s2=document.createElement('script');s2.src='https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js';s2.onload=()=>res();s2.onerror=()=>res();document.head.appendChild(s2)};s.onerror=()=>{LF=null;rej(new Error('impossibile caricare la mappa: controlla la connessione'))};document.head.appendChild(s)});return LF}
+function glOk(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}}
+function loadGL(){if(!glOk())return Promise.resolve();const add=(tag,attrs)=>new Promise(r=>{const e=document.createElement(tag);Object.assign(e,attrs);e.onload=()=>r(true);e.onerror=()=>r(false);document.head.appendChild(e)});
+  const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css';document.head.appendChild(c);
+  return add('script',{src:'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js'}).then(ok=>ok&&add('script',{src:'https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js'}))}
+function baseLayer(){const L=window.L;const osm='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+  if(window.maplibregl&&L.maplibreGL&&glOk()){try{const dark=matchMedia('(prefers-color-scheme: dark)').matches;
+    return L.maplibreGL({style:'https://tiles.openfreemap.org/styles/'+(dark?'dark':'liberty'),attribution:'<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> '+osm})}catch(e){}}
+  return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:osm})}
+let LF=null;function loadLeaflet(){if(window.L)return Promise.resolve();if(LF)return LF;LF=new Promise((res,rej)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';s.onload=()=>{const c2=document.createElement('link');c2.rel='stylesheet';c2.href='https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css';document.head.appendChild(c2);const s2=document.createElement('script');s2.src='https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js';s2.onload=()=>loadGL().then(res,res);s2.onerror=()=>loadGL().then(res,res);document.head.appendChild(s2)};s.onerror=()=>{LF=null;rej(new Error('impossibile caricare la mappa: controlla la connessione'))};document.head.appendChild(s)});return LF}
 function kmBetween(a,b){const R=6371,r=x=>x*Math.PI/180,dLa=r(b.lat-a.lat),dLo=r(b.lng-a.lng);const q=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(q))}
 function incPos(m){for(const p of (m.punti||[])){const c=S.by[p.condominioId];if(geoOf(c))return {g:c.geo,o:c,k:'c'}}
   const pt=m.partner&&V('partner').find(p=>p.nome.toLowerCase()===m.partner.toLowerCase());if(geoOf(pt))return {g:pt.geo,o:pt,k:'p'};
@@ -1978,7 +1987,7 @@ function selectPlace(k,id,opt={}){const M=mapUI();if(!S.by[id])return;M.sel={k,i
 function closePlace(){const M=mapUI();M.sel=null;M.tmp=null;paintPlace();focusSel(false)}
 function focusSel(pan){const MP=S._map,M=mapUI();if(!MP||!window.L)return;const L=window.L;const o=M.tmp||(M.sel&&S.by[M.sel.id]);const g=o&&(M.tmp?M.tmp.geo:geoOf(o));
   if(MP.selMk){MP.map.removeLayer(MP.selMk);MP.selMk=null}
-  if(!g)return;const sk=M.tmp?'t':M.sel.k,col=sk==='c'?(MAP_COL[o.stato]||'#8e8e93'):sk==='a'?'#0a84ff':sk==='p'?'#5856d6':'#ff3b30';
+  if(!g)return;const sk=M.tmp?'t':M.sel.k,col=sk==='c'?(MAP_COL[o.stato]||'#8E8E93'):sk==='a'?COL_AMM:sk==='p'?COL_MAN:'#FF3B30';
   MP.selMk=L.marker([g.lat,g.lng],{icon:L.divIcon({className:'mk gpin m'+sk+' msel',html:pinHTML(sk,col,false,'','',true),iconSize:[30,40],iconAnchor:[15,40]}),zIndexOffset:1500,interactive:false,keyboard:false}).addTo(MP.map);
   if(!pan)return;MP.auto=false;MP.prog=true;const map=MP.map,z=Math.max(map.getZoom(),16),mob=innerWidth<=900;
   const mr=MP.el.getBoundingClientRect();let l=0,r=0,t=0,bt=0;const pl=$('#mPlace'),gi=$('#mGiro'),se=document.querySelector('.msearch');
@@ -1990,8 +1999,8 @@ function focusSel(pan){const MP=S._map,M=mapUI();if(!MP||!window.L)return;const 
 function placeHTML(k,o,incId){const day=mapUI().day,g=k==='t'?o.geo:geoOf(o),me=S._me,d=me&&g?kmBetween(me,g):null,T=k==='t'?[]:openTasksOf(k,o);
   let pill,sub=[];
   if(k==='c'){pill=`<span class="fpill" style="--c:${MAP_COL[o.stato]||'#8e8e93'}">${h(o.stato||'Condominio')}</span>`;const a=S.by[o.amministratoreId];if(a)sub.push(`<a href="#amm-${h(a.id)}">${h(ammName(a.id))}</a>`);if(o.referente)sub.push(h(o.referente))}
-  else if(k==='a'){pill='<span class="fpill" style="--c:#0a84ff">Amministratore</span>';const n=V('condomini').filter(c=>c.amministratoreId===o.id).length;sub.push(n===1?'1 condominio':n+' condomini')}
-  else if(k==='p')pill=`<span class="fpill" style="--c:#5856d6">${h(o.tipo||'Fornitore')}</span>`;
+  else if(k==='a'){pill=`<span class="fpill" style="--c:${COL_AMM}">Amministratore</span>`;const n=V('condomini').filter(c=>c.amministratoreId===o.id).length;sub.push(n===1?'1 condominio':n+' condomini')}
+  else if(k==='p')pill=`<span class="fpill" style="--c:${COL_MAN}">${h(o.tipo||'Fornitore')}</span>`;
   else pill='<span class="fpill" style="--c:#8e8e93">Indirizzo</span>';
   const addr=k==='t'?o.indirizzo:o.indirizzo&&nrm(o.indirizzo)!==nrm(o.nome)?[o.indirizzo,o.citta].filter(Boolean).join(', '):(g&&g.label||[o.indirizzo,o.citta].filter(Boolean).join(', '));
   const ph=k==='c'?((S.by[o.amministratoreId]||{}).telefoni||[])[0]:k==='a'?(o.telefoni||[])[0]:k==='p'&&o.telefono?{numero:o.telefono}:null;
@@ -2024,8 +2033,8 @@ const GLYPH={c:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentC
   p:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22.7 19 13.6 9.9c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg>',
   a:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2h4a2 2 0 0 1 2 2v2h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4V4a2 2 0 0 1 2-2zm4 4V4h-4v2z"/></svg>'};
 // segnaposto a goccia rovesciata: logo TEKnote per i condomini, simbolo per amministratori e fornitori
-const PIN_LOGO='<img src="pin-logo.png" alt="">';
-function pinHTML(kind,col,badge,name,sub,sel){return `${sel?'<span class="ring"></span>':''}<div class="gp" style="--c:${col}"><span class="gd"></span><span class="gl">${kind==='c'?PIN_LOGO:(GLYPH[kind]||MI.search)}</span>${badge?'<b></b>':''}${name?`<span class="lbl">${h(name)}${sub?`<small>${h(sub)}</small>`:''}</span>`:''}</div>`}
+// segnaposto a goccia: il simbolo dice il tipo (condominio, manutentore, amministratore), il colore la fase
+function pinHTML(kind,col,badge,name,sub,sel){return `${sel?'<span class="ring"></span>':''}<div class="gp" style="--c:${col}"><span class="gd"></span><span class="gl">${GLYPH[kind]||MI.search}</span>${badge?'<b></b>':''}${name?`<span class="lbl">${h(name)}${sub?`<small>${h(sub)}</small>`:''}</span>`:''}</div>`}
 function mkIcon(kind,col,badge,num,name,sub){const L=window.L;
   if(num)return L.divIcon({className:'mk ms',html:`<span>${num}</span>`,iconSize:[28,28],iconAnchor:[14,14]});
   return L.divIcon({className:'mk gpin m'+kind,html:pinHTML(kind,col,badge,name,sub),iconSize:[30,40],iconAnchor:[15,40]})}
@@ -2038,8 +2047,8 @@ function drawMap(){const MP=S._map;if(!MP)return;const L=window.L,M=mapUI(),map=
   const add=(kind,o,col)=>{const g=geoOf(o);if(!g)return;const T=openTasksOf(kind,o);if(M.soloTask&&!T.length)return;
     const mk=L.marker([g.lat,g.lng],{icon:mkIcon(kind,col,T.length>0,0,kind==='a'?titleOf('a',o):o.nome,impSub(kind,o)),title:titleOf(kind,o),riseOnHover:true,col}).addTo(MP.clu||MP.layer);mk.on('click',()=>selectPlace(kind,o.id,{pan:false}));MP.marks[o.id]=mk};
   for(const c of V('condomini'))if(M.f[c.stato])add('c',c,MAP_COL[c.stato]||'#8e8e93');
-  if(M.f.man)for(const p of V('partner'))if(!isConc(p))add('p',p,'#5856d6');
-  if(M.f.amm)for(const a of V('amministratori'))add('a',a,'#0a84ff');
+  if(M.f.man)for(const p of V('partner'))if(!isConc(p))add('p',p,COL_MAN);
+  if(M.f.amm)for(const a of V('amministratori'))add('a',a,COL_AMM);
   const pts=[];dayStops(M.day).forEach((m,i)=>{const p=incPos(m);if(!p)return;pts.push([p.g.lat,p.g.lng]);const mk=L.marker([p.g.lat,p.g.lng],{icon:mkIcon('',0,0,i+1),zIndexOffset:1000,title:(m.ora||'')+' '+m.tipo}).addTo(MP.layer);mk.on('click',()=>selectPlace(p.k,p.o.id,{inc:m.id,pan:false}));MP.marks['inc'+m.id]=mk});
   if(pts.length>1)L.polyline(pts,{color:'#1c1c1e',weight:3,opacity:.55,dashArray:'6 8',interactive:false}).addTo(MP.layer);
   const all=Object.values(MP.marks).map(m=>m.getLatLng());const mob=innerWidth<=900;
@@ -2071,9 +2080,9 @@ views.mappa.after=()=>{const M=mapUI();
   document.querySelectorAll('.mgiro [data-place]').forEach(b=>b.onclick=()=>{const [c,id]=b.dataset.place.split(':');placeMode(c,id)});
   paintPlace();
   loadLeaflet().then(()=>{const L=window.L;const slot=$('#mapSlot');if(!slot)return;
-    if(!S._map){const el=document.createElement('div');el.className='mapel';const map=L.map(el,{zoomControl:false,attributionControl:true}).setView([44.42,8.93],12);L.control.zoom({position:'bottomright'}).addTo(map);map.attributionControl.setPosition('bottomleft');map.attributionControl.setPrefix(false);
+    if(!S._map){const el=document.createElement('div');el.className='mapel';const map=L.map(el,{zoomControl:false,attributionControl:true,maxZoom:19}).setView([44.42,8.93],12);L.control.zoom({position:'bottomright'}).addTo(map);map.attributionControl.setPosition('bottomleft');map.attributionControl.setPrefix(false);
       const zc=()=>{const z=map.getZoom(),c=el.classList;c.remove('z1','z2','z3','z4');c.add(z>=17?'z4':z>=15?'z3':z>=14?'z2':'z1')};map.on('zoomend',zc);zc();
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20,maxNativeZoom:20,detectRetina:false,crossOrigin:true,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'}).addTo(map);
+      baseLayer().addTo(map);
       S._map={el,map,layer:L.layerGroup().addTo(map),clu:L.markerClusterGroup?L.markerClusterGroup({maxClusterRadius:48,showCoverageOnHover:false,spiderfyOnMaxZoom:true,disableClusteringAtZoom:18,iconCreateFunction:cluIcon,spiderLegPolylineOptions:{weight:1.5,color:'#1c1c1e',opacity:.5}}).addTo(map):null,marks:{},auto:true,lastN:0};map.on('dragstart',()=>{S._map.auto=false});map.on('zoomstart',()=>{if(!S._map.prog)S._map.auto=false});
       map.on('click',async e=>{const pl=S._placing;
         if(!pl){const MM=mapUI();const i=$('#mQ');if(i)i.blur();if(MM.filt){MM.filt=false;document.querySelector('.mapwrap').classList.remove('filtopen');const f=$('#mFiltP');if(f)f.hidden=true;const fb=$('#mFilt');if(fb){fb.classList.remove('on');fb.setAttribute('aria-expanded','false')}}else if(MM.sel||MM.tmp)closePlace();return}
