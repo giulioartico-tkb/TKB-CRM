@@ -2890,7 +2890,7 @@ async function logout(){await sb.auth.signOut();location.hash='home'}
 // ---------- team e ruoli ----------
 function setupWho(){
   const me=S.team.membri.find(m=>S.email&&m.email.toLowerCase()===S.email.toLowerCase());
-  S.myName=me?me.nome:'';S.ruolo=me?me.ruolo:'';S.vedeTutto=!!me&&me.ruolo!=='Referente';S.gestore=!!me&&me.ruolo==='Gestore';S.ro=!!me&&me.ruolo==='Supervisore';document.body.classList.toggle('ro',S.ro);
+  S.myName=me?me.nome:'';S.ruolo=me?me.ruolo:'';S.vedeTutto=!!me&&['Gestore','Supervisore'].includes(me.ruolo);S.gestore=!!me&&me.ruolo==='Gestore';S.ro=!!me&&me.ruolo==='Supervisore';document.body.classList.toggle('ro',S.ro);
   const sel=$('#refSel'),who=$('#whoName');
   if(S.vedeTutto){S.locked=false;sel.hidden=false;if(S.ref&&!refs().includes(S.ref))S.ref='';sel.innerHTML=opts(refs(),S.ref,'Tutti i referenti');who.textContent=me.nome+' · '+me.ruolo}
   else if(me){S.locked=true;S.ref=me.nome;sel.hidden=true;who.textContent=me.nome}
@@ -2941,7 +2941,7 @@ function wireCalSet(){if(!$('#calPrev'))return;const F=S._calF;calChRows();calPr
 views.impostazioni=()=>{
   const g=S.gestore;
   return `<h1>Team e impostazioni</h1><p class="sub">Chi usa il CRM e cosa vede</p>${importBanner(true)}
-  <h2>Team</h2><p class="note" style="margin-top:-4px">Ogni persona entra con la sua email. Il <b>Referente</b> vede solo i propri condomini, incontri, task, offerte e crediti; il <b>Responsabile</b> vede tutto; il <b>Gestore</b> vede tutto e gestisce il team; il <b>Supervisore</b> vede il lavoro di tutti in sola lettura e può lasciare commenti, ma non la posta, le schede nascoste e le sezioni che escludi qui sotto. Gli account (email e password) si creano in Supabase → Authentication → Add user.</p>
+  <h2>Team</h2><p class="note" style="margin-top:-4px">Ogni persona entra con la sua email. Il <b>Referente</b> (capocommessa) vede e modifica solo i propri clienti, condomini, incontri, task, offerte e crediti; il <b>Responsabile</b> fa lo stesso; solo il <b>Gestore</b> vede tutto e gestisce il team; il <b>Supervisore</b> vede il lavoro di tutti in sola lettura e può lasciare commenti, ma non la posta, le schede nascoste e le sezioni che escludi qui sotto. Gli account (email e password) si creano in Supabase → Authentication → Add user.</p>
   <div class="scroll"><table class="stack"><thead><tr><th>Nome (come compare sulle schede)</th><th>Email di accesso</th><th>Ruolo</th><th></th></tr></thead><tbody>${S.team.membri.map((m,i)=>`<tr><td><strong>${h(m.nome)}</strong></td><td>${h(m.email)}</td><td>${g?`<select data-role="${i}">${opts(['Referente','Responsabile','Gestore','Supervisore'],m.ruolo)}</select>`:h(m.ruolo)}</td><td>${g&&m.email.toLowerCase()!==S.email.toLowerCase()?`<button class="btn ghost sm" data-rm="${i}">Rimuovi</button>`:''}</td></tr>`).join('')}</tbody></table></div>
   ${g?`<form class="quick" id="addM" style="margin-top:10px"><input id="mN" placeholder="Nome (es. Bonalumi)" aria-label="Nome"><input id="mE" type="email" placeholder="email@tekne.it" aria-label="Email"><select id="mR" aria-label="Ruolo">${opts(['Referente','Responsabile','Gestore','Supervisore'],'Referente')}</select><button class="btn" type="submit">Aggiungi</button></form>
   <p class="note">I referenti già presenti nelle schede importate dall'Excel: ${h([...new Set(S.d.condomini.map(c=>c.referente).filter(Boolean))].join(', ')||'—')}. Usa lo stesso nome per collegarli.</p>`:''}

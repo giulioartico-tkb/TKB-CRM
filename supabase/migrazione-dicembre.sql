@@ -7,9 +7,10 @@
 --    sezioni scelte dal Gestore (config/visibilita → {"nascondi": [...]}).
 -- 2. Task private: le vede e le modifica solo chi ne è referente
 --    (e il Gestore, che vede tutto).
--- 3. Capi commessa: ogni Referente vede e modifica solo i propri condomini,
---    commesse, eventi e i propri clienti (amministratori con referente =
---    lui o con il suo nome in data.referenti). I fornitori restano comuni.
+-- 3. Capi commessa: ogni Referente (e Responsabile) vede e modifica solo i
+--    propri condomini, eventi e clienti (referente = lui o il suo nome in
+--    data.referenti). Tutto lo vede solo il Gestore (e il Supervisore in
+--    sola lettura, senza le schede nascoste). I fornitori restano comuni.
 -- 4. Link condiviso degli incontri: chi ha il link (config/condivisione,
 --    token di almeno 20 caratteri) vede gli incontri del referente e può
 --    lasciare osservazioni, senza accedere al CRM.
@@ -22,7 +23,7 @@ alter table public.membri add constraint membri_ruolo_check
 create or replace function public.mia_email() returns text language sql stable as $$
   select lower(auth.jwt() ->> 'email') $$;
 create or replace function public.vede_tutto() returns boolean language sql stable security definer set search_path = public as $$
-  select coalesce(public.mio_ruolo() in ('Responsabile','Gestore','Supervisore'), false) $$;
+  select coalesce(public.mio_ruolo() in ('Gestore','Supervisore'), false) $$;
 create or replace function public.puo_scrivere() returns boolean language sql stable security definer set search_path = public as $$
   select coalesce(public.mio_ruolo() in ('Referente','Responsabile','Gestore'), false) $$;
 create or replace function public.sezioni_nascoste() returns text[] language sql stable security definer set search_path = public as $$
@@ -43,7 +44,7 @@ create or replace function public.posso_vedere(c text, r text, d jsonb) returns 
   select public.mio_ruolo() is not null and not public.nascosto_a_me(c, d) and (
     public.mio_ruolo() = 'Gestore'
     or (c = 'task' and r = public.mio_nome())
-    or (c <> 'task' and (public.vede_tutto() or c = 'partner' or r is null or public.e_mio(r, d)))
+    or (c <> 'task' and (public.vede_tutto() or c = 'partner' or (r is null and c = 'config') or public.e_mio(r, d)))
   ) $$;
 create or replace function public.posso_scrivere(c text, r text, d jsonb) returns boolean language sql stable security definer set search_path = public as $$
   select (c = 'commenti' and public.mio_ruolo() is not null and lower(d ->> 'autoreEmail') = public.mia_email())
