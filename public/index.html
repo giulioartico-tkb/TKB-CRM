@@ -1392,8 +1392,8 @@ const isoOk=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')&&!isNaN(new Date(s+'T12:00:00')
 function addWork(d,n){let x=d;for(let i=0;i<n;i++)x=nextWork(x);return x}
 // rende sicura la scheda anche se un modello più piccolo restituisce stringhe al posto di elenchi
 function aiSafe(s){s=s&&typeof s==='object'?{...s}:{};const L=x=>Array.isArray(x)?x.filter(v=>v!=null&&v!==''):typeof x==='string'&&x.trim()?x.split(/\n|;|•/).map(v=>v.trim()).filter(Boolean):x&&typeof x==='object'?[x]:[];
-  for(const k of ['temi','dubbi'])s[k]=L(s[k]).map(v=>typeof v==='string'?v:(v.testo||v.nome||JSON.stringify(v)));
-  s.interlocutori=L(s.interlocutori).map(v=>typeof v==='string'?{nome:v}:v);
+  for(const k of ['temi','dubbi'])s[k]=L(s[k]).map(v=>typeof v==='string'?v:(v.testo||v.nome||JSON.stringify(v))).filter(v=>!/^(nessun[oa]?|none|n\/a|-|—)\.?$/i.test(String(v).trim()));
+  s.interlocutori=L(s.interlocutori).map(v=>typeof v==='string'?{nome:v}:v).filter(p=>p&&p.nome&&!/tekne|^referente|^amministratore$|^tecnico$/i.test(String(p.nome).trim()));
   for(const k of ['condomini','task','appuntamenti'])if(s[k]!=null)s[k]=L(s[k]).map(v=>typeof v==='string'?(k==='task'?{titolo:v}:k==='condomini'?{nome:v}:{nota:v}):v).filter(v=>v&&typeof v==='object');
   for(const c of (s.condomini||[])){c.servizi=L(c.servizi).filter(v=>typeof v==='string');if(c.impianto&&typeof c.impianto!=='object')c.impianto={note:String(c.impianto)}}
   if(s.amministratore&&typeof s.amministratore==='string')s.amministratore={nome:s.amministratore};
@@ -1424,7 +1424,22 @@ function aiNorm(s,inc,testo,mail){s=aiSafe(s);
   for(const k of (s.task||[])){if(!k.titolo)continue;const t={on:true,titolo:k.titolo,descrizione:k.descrizione||'',cond:condRef(k.condominio),scadenza:isoOk(k.scadenza)&&k.scadenza>=today()?k.scadenza:addWork(today(),k.urgenza==='Alta'?2:7),urgenza:['Alta','Media','Bassa'].includes(k.urgenza)?k.urgenza:'Media',complessita:['Piccola','Media','Grande'].includes(k.complessita)?k.complessita:'Piccola',tipologia:k.tipologia==='Gestione'?'Gestione':'Commerciale'};
     if(!t.cond&&R.conds.length===1)t.cond=R.conds[0].id||'n0';R.tasks.push(t)}
   const apps=s.appuntamenti||(s.prossimo_appuntamento?[{...s.prossimo_appuntamento,tipo:'Incontro'}]:[]);
-  for(const p of apps){if(!p||!isoOk(p.data))continue;R.apps.push({on:true,data:p.data,ora:hhmm(p.ora),durata:+p.durata||60,tipo:TIPI_APP.includes(p.tipo)?p.tipo:'Incontro',cond:condRef(p.condominio)||(R.conds.length===1?(R.conds[0].id||'n0'):''),luogo:p.luogo||'',nota:p.nota||''})}
+  for(const p of apps){if(!p||!isoOk(p.data))continue;if(p.data<today())continue;if(!inc&&p.data===R.data&&(p.tipo||'')===R.tipo&&!hhmm(p.ora))continue;R.apps.push({on:true,data:p.data,ora:hhmm(p.ora),durata:+p.durata||60,tipo:TIPI_APP.includes(p.tipo)?p.tipo:'Incontro',cond:condRef(p.condominio)||(R.conds.length===1?(R.conds[0].id||'n0'):''),luogo:p.luogo||'',nota:p.nota||''})}
+  aiGuard(R);return R}
+// controlli di buon senso sulla scheda (servono soprattutto con modelli più piccoli)
+function aiGuard(R){
+  // amministratore: quello del condominio riconosciuto, se l'AI ne indica un altro
+  const ammConds=[...new Set(R.conds.filter(c=>c.id&&S.by[c.id]&&S.by[c.id].amministratoreId).map(c=>S.by[c.id].amministratoreId))];
+  if(ammConds.length&&!ammConds.includes(R.ammId)){const prima=R.ammId;R.ammId=ammConds[0];R.ammCerto=!prima;R.ammNuovo='';if(prima)R.dubbi=[...(R.dubbi||[]),`L'amministratore di ${condName(R.conds.find(c=>c.id&&S.by[c.id].amministratoreId===ammConds[0]).id)} è ${ammShort(ammConds[0])}: controlla chi era all'incontro.`]}
+  const parlaImp=/caldai|central|pompa|impiant|\bkw\b|metano|gasolio|gpl|teleriscald|bruciator|contator|ripartitor|solare|fotovolt|manutent|termic/i.test(R.testo||'')||!!R.mail;
+  for(const c of R.conds){
+    // niente passi indietro nella fase (si può sempre passare a Perso)
+    const cur=c.id&&S.by[c.id]?S.by[c.id].stato:'';
+    if(c.fase&&cur&&c.fase!=='Perso'&&PIPE.indexOf(c.fase)<PIPE.indexOf(cur))c.fase='';
+    if(c.fase&&c.fase===cur)c.fase='';
+    // impianto nuovo senza che se ne sia parlato: lo tolgo
+    if(c.imp&&c.imp.sel==='__new'&&!parlaImp)c.imp=null;
+  }
   return R}
 function aiRecordDlg(inc,O={}){
   let R=null,phase=O.mail?'elabora':'racconta',busy=false,usage=null;

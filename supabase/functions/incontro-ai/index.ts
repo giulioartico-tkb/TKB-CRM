@@ -205,6 +205,13 @@ const REGOLE = `Regole:
 - Urgenza: Alta se c'è una scadenza vicina, un'assemblea, un guasto, una richiesta esplicita di fretta; Bassa per cose "quando capita"; altrimenti Media.
 - Complessità: Piccola (circa 1 ora: telefonata, email, sollecito), Media (mezza giornata: offerta, sopralluogo, conteggi), Grande (una giornata o più: progetto, diagnosi, capitolato).
 - Se serve vedersi (sopralluogo, incontro, assemblea) con una data anche indicativa, mettilo in "appuntamenti" e non tra le task.
+- Amministratore: è quello del condominio citato (colonna "amministratore id" dell'elenco CONDOMINI), salvo che il racconto ne nomini esplicitamente un altro. Il cognome di una persona citata (es. "Vargiu") può essere la persona dello studio, non il nome dello studio.
+- Fase: compilala solo se il racconto dice un cambio di fase (es. "hanno firmato" = Cliente, "hanno scelto un altro" = Perso). Mai una fase precedente a quella attuale; per un condominio già Cliente lasciala vuota salvo che sia perso.
+- Impianto: compilalo solo se il racconto parla dell'impianto (caldaia, centrale, pompa di calore, potenza, combustibile, manutentore, contratto). Se il condominio ha già un impianto nell'elenco IMPIANTI usa il suo id. Non inventare tipo o combustibile.
+- Appuntamenti: solo incontri FUTURI da fissare. Mai l'evento che si sta raccontando (se il racconto è un sopralluogo fatto oggi, non rimetterlo negli appuntamenti).
+- Task: solo le azioni dette o promesse nel racconto; non aggiungere passi successivi che nessuno ha nominato.
+- Interlocutori: solo le persone esterne (amministratore, consiglieri, tecnici), mai il referente Tekne.
+- Sintesi: una frase breve all'indicativo, senza ripetere "referente Tekne" (es. "Vargiu chiede l'offerta di rinnovo del servizio energia per Elsa 16").
 - Non inventare nulla che non sia stato detto. Il resoconto deve essere fedele e professionale.`;
 
 Deno.serve(async (req) => {
