@@ -36,7 +36,7 @@ nav.side{border-right:1px solid var(--line);padding:20px 12px;position:sticky;to
 .fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:8px 0}.foto{aspect-ratio:1;border-radius:12px;overflow:hidden;padding:0;border:0;background:var(--fill);cursor:pointer}.foto img{width:100%;height:100%;object-fit:cover;display:block}.foto.nf::after{content:'foto non disponibile';font-size:11px;color:var(--muted)}
 .fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 14px}.fbar select{max-width:220px}
 .lbx{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:10px}.lbx img{max-width:100%;max-height:76vh;border-radius:10px;object-fit:contain}.lbx p{color:#fff;margin:0;text-align:center;font-size:14px}.lbx .bar{justify-content:center}
-.brand{padding:0 10px 14px}.brand img{display:block;width:150px;height:auto}
+.brand{padding:0 10px 14px}.brand img{display:block;width:84px;height:auto}
 .brand small{display:block;font-weight:500;font-size:13px;color:var(--grey);margin-top:6px}
 .recbtn{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 14px;justify-content:center}
 nav.side a{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-radius:6px;text-decoration:none;font-weight:500;min-height:40px}
@@ -205,7 +205,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 .mtop,.tabbar,.scrim{display:none}
 @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}
 .mtop{display:flex;position:sticky;top:0;z-index:30;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:var(--bg);border-bottom:1px solid var(--line)}
-.mtop img{height:24px;width:auto;display:block}.mtop .mwho{margin-left:auto;font-size:12.5px;color:var(--muted);max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mtop img{height:30px;width:auto;display:block;border-radius:6px}.mtop .mwho{margin-left:auto;font-size:12.5px;color:var(--muted);max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mbtn{background:none;border:0;padding:8px;margin-left:-8px;min-width:44px;min-height:44px;color:var(--ink);cursor:pointer;display:grid;place-items:center}
 nav.side{position:fixed;inset:0 auto 0 0;width:min(300px,84vw);height:100dvh;z-index:60;transform:translateX(-105%);transition:transform .22s ease;box-shadow:0 0 30px rgba(0,0,0,.3);padding:calc(18px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom));overflow-y:auto;border-right:0}
 body.menu nav.side{transform:none}nav.side a{min-height:46px}.recbtn{display:flex}
@@ -222,7 +222,7 @@ body.nologin .mtop,body.nologin .tabbar{display:none}body.nologin main{padding-b
 @media(pointer:coarse){.blk{touch-action:pan-y}.blk .rsz{height:16px}.ui2{touch-action:pan-y}.blk.lift{transform:scale(1.04);box-shadow:0 10px 24px rgba(0,0,0,.35);z-index:6}}
 @media(max-width:600px){h1{font-size:24px}input,select,textarea{font-size:16px}.quick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.quick #qT,.quick .btn{grid-column:1/-1}.btn.sm{min-height:40px}.head{gap:8px}.head>.bar{width:100%}.head>.bar .btn{flex:1 1 auto}.kpi .v{font-size:24px}.dlg{padding:calc(14px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom))}.card{padding:12px}.agbody{height:calc(100dvh - 300px);min-height:380px}.gantt{--lw:170px}.wk{gap:4px}.quick{grid-template-columns:minmax(0,1fr)}.f2,.f3{grid-template-columns:minmax(0,1fr)}.trow{grid-template-columns:auto minmax(0,1fr)}.trow .td{grid-column:2}.trow .tpost{grid-column:2;justify-self:start}.hero{grid-template-columns:minmax(0,1fr)}.form{grid-template-columns:minmax(0,1fr)}.prop .f{grid-template-columns:minmax(0,1fr)}.board{grid-template-columns:repeat(5,minmax(240px,82vw));scroll-snap-type:x mandatory}.col{scroll-snap-align:start}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted);font-size:12px}.stack td:empty{display:none}.cal div.c{min-height:64px}.cal .ev{font-size:10px}}
-.login{max-width:420px;margin:8vh auto 0}.login img{width:200px;height:auto;margin-bottom:18px}.login .form label{color:var(--ink)}
+.login{max-width:420px;margin:8vh auto 0}.login img{width:120px;height:auto;margin-bottom:18px}.login .form label{color:var(--ink)}
 body.nologin nav.side,body.nologin .fab{display:none}body.nologin .app{grid-template-columns:minmax(0,1fr)}
 dialog.wide{width:min(760px,98vw)}
 .wzh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}.wzh h2{margin:0}
@@ -588,17 +588,18 @@ body.fullmap .leaflet-bottom.leaflet-left{margin-bottom:6px}
 .z3 .mk .lbl,.z4 .mk .lbl{display:block;left:18px;top:-11px}
 .z4 .mk .lbl{top:-17px}.z4 .mk .lbl small{display:block}
 .leaflet-marker-icon.mk:hover{z-index:2000!important}
-/* pin a goccia rovesciata (logo TKB) e gruppi */
-.gpin .gp{position:absolute;left:0;top:0;width:36px;height:46px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
-.gpin .gd{position:absolute;left:2px;top:1px;width:32px;height:32px;background:var(--c);border:2px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);transform-origin:50% 50%;box-sizing:border-box}
-.gpin .gp::after{content:'';position:absolute;left:16px;top:36px;width:4px;height:4px;border-radius:50%;background:rgba(0,0,0,.25)}
-.gpin .gl{position:absolute;left:5px;top:10px;width:26px;height:14px;display:grid;place-items:center;color:#fff}
-.gpin .gl img{width:24px;height:auto;display:block;filter:drop-shadow(0 0 .7px #383838) drop-shadow(0 0 .7px #383838)}.gpin .gl svg{width:15px;height:15px}
-.gpin .gp>b{position:absolute;right:-1px;top:-2px;width:11px;height:11px;border-radius:50%;background:var(--red);border:1.5px solid #fff}
-.gpin .lbl{left:36px;top:6px}
-.z3 .gpin .lbl,.z4 .gpin .lbl{display:block;left:36px;top:6px}
-.msel.gpin .gp{transform:scale(1.25);transform-origin:18px 46px}
-.msel.gpin .ring{left:-8px;top:-16px;width:52px;height:52px;box-sizing:border-box}
+/* pin a goccia rovesciata e gruppi */
+.gpin .gp{position:absolute;left:0;top:0;width:30px;height:40px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.gpin .gd{position:absolute;left:2px;top:1px;width:26px;height:26px;background:var(--c);border:2px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);transform-origin:50% 50%;box-sizing:border-box}
+.gpin .gd::after{content:'';position:absolute;inset:0}
+.gpin .gp::after{content:'';position:absolute;left:13px;top:30px;width:4px;height:4px;border-radius:50%;background:rgba(0,0,0,.25)}
+.gpin .gl{position:absolute;left:7px;top:6px;width:16px;height:16px;display:grid;place-items:center;color:#fff}
+.gpin .gl img{width:16px;height:16px;display:block;filter:drop-shadow(0 0 .6px #fff) drop-shadow(0 0 .6px #fff)}.gpin .gl svg{width:13px;height:13px}
+.gpin .gp>b{position:absolute;right:-2px;top:-3px;width:10px;height:10px;border-radius:50%;background:var(--red);border:1.5px solid #fff}
+.gpin .lbl{left:30px;top:4px}
+.z3 .gpin .lbl,.z4 .gpin .lbl{display:block;left:30px;top:4px}
+.msel.gpin .gp{transform:scale(1.25);transform-origin:15px 40px}
+.msel.gpin .ring{left:-8px;top:-15px;width:46px;height:46px;box-sizing:border-box}
 .mkclu{background:none;border:0}
 .clu{border-radius:50%;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.35);padding:4px;box-sizing:border-box;cursor:pointer}
 .clu b{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#fff;color:#1c1c1e;font:700 14px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
@@ -907,7 +908,7 @@ nav.side .prof{margin-top:auto;position:relative}
 @media (min-width:901px){
   .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
   nav.side{position:sticky;top:0;z-index:50;height:auto!important;min-height:0;display:flex;flex-direction:row;align-items:center;gap:4px;padding:10px max(3vw,16px)!important;border-right:0!important;border-radius:0!important;border-bottom:1px solid var(--glassBorder,var(--line));overflow:visible}
-  nav.side .brand{padding:0;margin-right:18px}.nav.side .brand small,nav.side .brand small{display:none}nav.side .brand img{width:118px}
+  nav.side .brand{padding:0;margin-right:18px}.nav.side .brand small,nav.side .brand small{display:none}nav.side .brand img{width:58px}
   nav.side>a{min-height:40px!important;padding:8px 14px!important;border-radius:12px!important;font-size:15px!important}
   nav.side>a .ni{width:20px;height:20px}
   nav.side .recbtn{order:5;width:auto;margin:0 6px 0 auto;padding:8px 18px;min-height:40px}
@@ -1024,11 +1025,11 @@ body.ro #main .navb,body.ro #main #mdRoute,body.ro #main #cPrev,body.ro #main #c
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="mtop"><a href="#home" class="mlogo" aria-label="Home"><img src="logo.png" alt="TEKnote" width="110" height="26"></a><a href="#home" class="mback" id="mBack" aria-label="Indietro"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5 8 12l7 7"/></svg><span id="mTitle">Home</span></a><span class="mwho" id="mWho"></span><button class="mbtn mav" id="mMenu" type="button" aria-label="Profilo e impostazioni"><span class="av" id="mAv">?</span></button></header>
+<header class="mtop"><a href="#home" class="mlogo" aria-label="Home"><img src="logo.png" alt="TKB" width="56" height="32"></a><a href="#home" class="mback" id="mBack" aria-label="Indietro"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5 8 12l7 7"/></svg><span id="mTitle">Home</span></a><span class="mwho" id="mWho"></span><button class="mbtn mav" id="mMenu" type="button" aria-label="Profilo e impostazioni"><span class="av" id="mAv">?</span></button></header>
 <div class="scrim" id="scrim"></div>
 <div class="app">
   <nav class="side" id="nav">
-    <div class="brand"><img src="logo.png" alt="TEKnote" width="355" height="84"><small>Assistente clienti e impianti</small></div>
+    <div class="brand"><img src="logo.png" alt="TKB" width="84" height="48"><small>Assistente clienti e impianti</small></div>
     <button class="btn yl recbtn" type="button" id="navRec">Racconta</button>
     <a href="#home" data-r="home"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3.2 3 10.4V21h6.5v-6h5v6H21V10.4z"/></svg><span class="nl">Home</span></a>
     <a href="#calendario" data-r="agenda"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3zm12 7H5v10h14zM7 11h4v3H7zm6 3h4v3h-4z"/></svg><span class="nl">Agenda</span></a>
@@ -1975,7 +1976,7 @@ function closePlace(){const M=mapUI();M.sel=null;M.tmp=null;paintPlace();focusSe
 function focusSel(pan){const MP=S._map,M=mapUI();if(!MP||!window.L)return;const L=window.L;const o=M.tmp||(M.sel&&S.by[M.sel.id]);const g=o&&(M.tmp?M.tmp.geo:geoOf(o));
   if(MP.selMk){MP.map.removeLayer(MP.selMk);MP.selMk=null}
   if(!g)return;const sk=M.tmp?'t':M.sel.k,col=sk==='c'?(MAP_COL[o.stato]||'#8e8e93'):sk==='a'?'#0a84ff':sk==='p'?'#5856d6':'#ff3b30';
-  MP.selMk=L.marker([g.lat,g.lng],{icon:L.divIcon({className:'mk gpin m'+sk+' msel',html:pinHTML(sk,col,false,'','',true),iconSize:[36,46],iconAnchor:[18,46]}),zIndexOffset:1500,interactive:false,keyboard:false}).addTo(MP.map);
+  MP.selMk=L.marker([g.lat,g.lng],{icon:L.divIcon({className:'mk gpin m'+sk+' msel',html:pinHTML(sk,col,false,'','',true),iconSize:[30,40],iconAnchor:[15,40]}),zIndexOffset:1500,interactive:false,keyboard:false}).addTo(MP.map);
   if(!pan)return;MP.auto=false;MP.prog=true;const map=MP.map,z=Math.max(map.getZoom(),16),mob=innerWidth<=900;
   const mr=MP.el.getBoundingClientRect();let l=0,r=0,t=0,bt=0;const pl=$('#mPlace'),gi=$('#mGiro'),se=document.querySelector('.msearch');
   if(pl&&!pl.hidden){const x=pl.getBoundingClientRect();if(mob)bt=Math.max(0,mr.bottom-x.top);else l=Math.max(0,x.right-mr.left)}
@@ -2024,7 +2025,7 @@ const PIN_LOGO='<img src="pin-logo.png" alt="">';
 function pinHTML(kind,col,badge,name,sub,sel){return `${sel?'<span class="ring"></span>':''}<div class="gp" style="--c:${col}"><span class="gd"></span><span class="gl">${kind==='c'?PIN_LOGO:(GLYPH[kind]||MI.search)}</span>${badge?'<b></b>':''}${name?`<span class="lbl">${h(name)}${sub?`<small>${h(sub)}</small>`:''}</span>`:''}</div>`}
 function mkIcon(kind,col,badge,num,name,sub){const L=window.L;
   if(num)return L.divIcon({className:'mk ms',html:`<span>${num}</span>`,iconSize:[28,28],iconAnchor:[14,14]});
-  return L.divIcon({className:'mk gpin m'+kind,html:pinHTML(kind,col,badge,name,sub),iconSize:[36,46],iconAnchor:[18,46]})}
+  return L.divIcon({className:'mk gpin m'+kind,html:pinHTML(kind,col,badge,name,sub),iconSize:[30,40],iconAnchor:[15,40]})}
 function cluIcon(cl){const L=window.L;const ms=cl.getAllChildMarkers();const n=ms.length;const cnt={};for(const m of ms){const c=m.options.col||'#8e8e93';cnt[c]=(cnt[c]||0)+1}
   let a=0;const seg=Object.entries(cnt).sort((x,y)=>y[1]-x[1]).map(([c,k])=>{const f=a;a+=k/n*360;return `${c} ${f}deg ${a}deg`}).join(',');
   const sz=n<10?38:n<50?46:n<200?54:62;
@@ -2069,7 +2070,7 @@ views.mappa.after=()=>{const M=mapUI();
   loadLeaflet().then(()=>{const L=window.L;const slot=$('#mapSlot');if(!slot)return;
     if(!S._map){const el=document.createElement('div');el.className='mapel';const map=L.map(el,{zoomControl:false,attributionControl:true}).setView([44.42,8.93],12);L.control.zoom({position:'bottomright'}).addTo(map);map.attributionControl.setPosition('bottomleft');map.attributionControl.setPrefix(false);
       const zc=()=>{const z=map.getZoom(),c=el.classList;c.remove('z1','z2','z3','z4');c.add(z>=17?'z4':z>=15?'z3':z>=14?'z2':'z1')};map.on('zoomend',zc);zc();
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20,maxNativeZoom:20,detectRetina:false,crossOrigin:true,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'}).addTo(map);
       S._map={el,map,layer:L.layerGroup().addTo(map),clu:L.markerClusterGroup?L.markerClusterGroup({maxClusterRadius:48,showCoverageOnHover:false,spiderfyOnMaxZoom:true,disableClusteringAtZoom:18,iconCreateFunction:cluIcon,spiderLegPolylineOptions:{weight:1.5,color:'#1c1c1e',opacity:.5}}).addTo(map):null,marks:{},auto:true,lastN:0};map.on('dragstart',()=>{S._map.auto=false});map.on('zoomstart',()=>{if(!S._map.prog)S._map.auto=false});
       map.on('click',async e=>{const pl=S._placing;
         if(!pl){const MM=mapUI();const i=$('#mQ');if(i)i.blur();if(MM.filt){MM.filt=false;document.querySelector('.mapwrap').classList.remove('filtopen');const f=$('#mFiltP');if(f)f.hidden=true;const fb=$('#mFilt');if(fb){fb.classList.remove('on');fb.setAttribute('aria-expanded','false')}}else if(MM.sel||MM.tmp)closePlace();return}
@@ -2877,7 +2878,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sb&&S.ses
 // ---------- accesso ----------
 function loginView(msg){
   document.body.classList.add('nologin');
-  $('#main').innerHTML=`<div class="login"><img src="logo.png" alt="TEKnote" width="355" height="84"><h1>Accedi a TEKnote</h1>
+  $('#main').innerHTML=`<div class="login"><img src="logo.png" alt="TKB" width="84" height="48"><h1>Accedi a TEKnote</h1>
   ${!sb?'<div class="banner">Il collegamento al database non è ancora configurato: compila <b>config.js</b> come spiegato nella guida (README).</div>':''}
   <form id="lf" class="form" style="grid-template-columns:minmax(0,1fr)"><label>Email<input id="le" type="email" autocomplete="username" required></label><label>Password<input id="lp" type="password" autocomplete="current-password" required></label>
   <button class="btn" type="submit" ${sb?'':'disabled'}>Entra</button></form><p class="note" id="lm">${h(msg||'')}</p>
