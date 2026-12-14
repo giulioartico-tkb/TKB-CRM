@@ -36,7 +36,7 @@ nav.side{border-right:1px solid var(--line);padding:20px 12px;position:sticky;to
 .fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:8px 0}.foto{aspect-ratio:1;border-radius:12px;overflow:hidden;padding:0;border:0;background:var(--fill);cursor:pointer}.foto img{width:100%;height:100%;object-fit:cover;display:block}.foto.nf::after{content:'foto non disponibile';font-size:11px;color:var(--muted)}
 .fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 14px}.fbar select{max-width:220px}
 .lbx{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:10px}.lbx img{max-width:100%;max-height:76vh;border-radius:10px;object-fit:contain}.lbx p{color:#fff;margin:0;text-align:center;font-size:14px}.lbx .bar{justify-content:center}
-.brand{padding:0 10px 14px}.brand img{display:block;width:84px;height:auto}
+.brand{padding:0 10px 14px}.brand img{display:block;width:150px;height:auto}
 .brand small{display:block;font-weight:500;font-size:13px;color:var(--grey);margin-top:6px}
 .recbtn{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 14px;justify-content:center}
 nav.side a{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-radius:6px;text-decoration:none;font-weight:500;min-height:40px}
@@ -205,7 +205,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 .mtop,.tabbar,.scrim{display:none}
 @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}
 .mtop{display:flex;position:sticky;top:0;z-index:30;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:var(--bg);border-bottom:1px solid var(--line)}
-.mtop img{height:30px;width:auto;display:block;border-radius:6px}.mtop .mwho{margin-left:auto;font-size:12.5px;color:var(--muted);max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mtop img{height:24px;width:auto;display:block}.mtop .mwho{margin-left:auto;font-size:12.5px;color:var(--muted);max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mbtn{background:none;border:0;padding:8px;margin-left:-8px;min-width:44px;min-height:44px;color:var(--ink);cursor:pointer;display:grid;place-items:center}
 nav.side{position:fixed;inset:0 auto 0 0;width:min(300px,84vw);height:100dvh;z-index:60;transform:translateX(-105%);transition:transform .22s ease;box-shadow:0 0 30px rgba(0,0,0,.3);padding:calc(18px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom));overflow-y:auto;border-right:0}
 body.menu nav.side{transform:none}nav.side a{min-height:46px}.recbtn{display:flex}
@@ -908,7 +908,7 @@ nav.side .prof{margin-top:auto;position:relative}
 @media (min-width:901px){
   .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
   nav.side{position:sticky;top:0;z-index:50;height:auto!important;min-height:0;display:flex;flex-direction:row;align-items:center;gap:4px;padding:10px max(3vw,16px)!important;border-right:0!important;border-radius:0!important;border-bottom:1px solid var(--glassBorder,var(--line));overflow:visible}
-  nav.side .brand{padding:0;margin-right:18px}.nav.side .brand small,nav.side .brand small{display:none}nav.side .brand img{width:58px}
+  nav.side .brand{padding:0;margin-right:18px}.nav.side .brand small,nav.side .brand small{display:none}nav.side .brand img{width:118px}
   nav.side>a{min-height:40px!important;padding:8px 14px!important;border-radius:12px!important;font-size:15px!important}
   nav.side>a .ni{width:20px;height:20px}
   nav.side .recbtn{order:5;width:auto;margin:0 6px 0 auto;padding:8px 18px;min-height:40px}
@@ -1025,11 +1025,11 @@ body.ro #main .navb,body.ro #main #mdRoute,body.ro #main #cPrev,body.ro #main #c
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="mtop"><a href="#home" class="mlogo" aria-label="Home"><img src="logo.png" alt="TKB" width="56" height="32"></a><a href="#home" class="mback" id="mBack" aria-label="Indietro"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5 8 12l7 7"/></svg><span id="mTitle">Home</span></a><span class="mwho" id="mWho"></span><button class="mbtn mav" id="mMenu" type="button" aria-label="Profilo e impostazioni"><span class="av" id="mAv">?</span></button></header>
+<header class="mtop"><a href="#home" class="mlogo" aria-label="Home"><img src="logo-teknebio.png" alt="Tekne Bio" width="109" height="24"></a><a href="#home" class="mback" id="mBack" aria-label="Indietro"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5 8 12l7 7"/></svg><span id="mTitle">Home</span></a><span class="mwho" id="mWho"></span><button class="mbtn mav" id="mMenu" type="button" aria-label="Profilo e impostazioni"><span class="av" id="mAv">?</span></button></header>
 <div class="scrim" id="scrim"></div>
 <div class="app">
   <nav class="side" id="nav">
-    <div class="brand"><img src="logo.png" alt="TKB" width="84" height="48"><small>Assistente clienti e impianti</small></div>
+    <div class="brand"><img src="logo-teknebio.png" alt="Tekne Bio" width="382" height="84"><small>Assistente clienti e impianti</small></div>
     <button class="btn yl recbtn" type="button" id="navRec">Racconta</button>
     <a href="#home" data-r="home"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3.2 3 10.4V21h6.5v-6h5v6H21V10.4z"/></svg><span class="nl">Home</span></a>
     <a href="#calendario" data-r="agenda"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3zm12 7H5v10h14zM7 11h4v3H7zm6 3h4v3h-4z"/></svg><span class="nl">Agenda</span></a>
