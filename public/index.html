@@ -1393,7 +1393,7 @@ function addWork(d,n){let x=d;for(let i=0;i<n;i++)x=nextWork(x);return x}
 // rende sicura la scheda anche se un modello più piccolo restituisce stringhe al posto di elenchi
 function aiSafe(s){s=s&&typeof s==='object'?{...s}:{};const L=x=>Array.isArray(x)?x.filter(v=>v!=null&&v!==''):typeof x==='string'&&x.trim()?x.split(/\n|;|•/).map(v=>v.trim()).filter(Boolean):x&&typeof x==='object'?[x]:[];
   for(const k of ['temi','dubbi'])s[k]=L(s[k]).map(v=>typeof v==='string'?v:(v.testo||v.nome||JSON.stringify(v))).filter(v=>!/^(nessun[oa]?|none|n\/a|-|—)\.?$/i.test(String(v).trim()));
-  s.interlocutori=L(s.interlocutori).map(v=>typeof v==='string'?{nome:v}:v).filter(p=>p&&p.nome&&!/tekne|^referente|^amministratore$|^tecnico$/i.test(String(p.nome).trim()));
+  s.interlocutori=L(s.interlocutori).map(v=>typeof v==='string'?{nome:v}:v).filter(p=>p&&p.nome&&!/tekne|^referente|^amministratore$|^tecnico$/i.test(String(p.nome).trim())).map(p=>/tekne/i.test(p.ruolo||'')?{...p,ruolo:''}:p);
   for(const k of ['condomini','task','appuntamenti'])if(s[k]!=null)s[k]=L(s[k]).map(v=>typeof v==='string'?(k==='task'?{titolo:v}:k==='condomini'?{nome:v}:{nota:v}):v).filter(v=>v&&typeof v==='object');
   for(const c of (s.condomini||[])){c.servizi=L(c.servizi).filter(v=>typeof v==='string');if(c.impianto&&typeof c.impianto!=='object')c.impianto={note:String(c.impianto)}}
   if(s.amministratore&&typeof s.amministratore==='string')s.amministratore={nome:s.amministratore};
