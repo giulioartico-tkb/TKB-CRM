@@ -254,6 +254,50 @@ Deno.serve(async (req) => {
     if (body.stato) return json({ ok: true, tetto, speso, mese, contabilita: !!adm, motore, disponibili, scelto });
     if (motore === "anthropic" && tetto > 0 && speso >= tetto) return json({ errore: "tetto", messaggio: `Raggiunto il tetto di spesa di ${tetto} $ per questo mese (speso circa ${speso.toFixed(2)} $). Si può alzare in Impostazioni.`, tetto, speso }, 402);
 
+    // foto di una pagina di appunti: trascrizione con Claude (lettura delle immagini)
+    if (Array.isArray(body.immagini) && body.immagini.length) {
+      if (!key) return json({ errore: "serve_claude", messaggio: "Per leggere le foto degli appunti serve la chiave di Claude (segreto ANTHROPIC_API_KEY)." }, 503);
+      if (tetto > 0 && speso >= tetto) return json({ errore: "tetto", messaggio: `Raggiunto il tetto di spesa di ${tetto} $ per questo mese. Si può alzare in Impostazioni.`, tetto, speso }, 402);
+      const imgs = body.immagini.slice(0, 4).filter((x: any) => x && /^image\/(jpeg|png|webp)$/.test(String(x.mime)) && typeof x.dati === "string" && x.dati.length < 6_000_000);
+      if (!imgs.length) return json({ errore: "immagine", messaggio: "Foto non valida: usa JPEG o PNG." }, 400);
+      const ctxF = body.contesto || {};
+      const nomi = [
+        ...(Array.isArray(ctxF.amministratori) ? ctxF.amministratori.slice(0, 1500).map((a: any) => a.nome) : []),
+        ...(Array.isArray(ctxF.condomini) ? ctxF.condomini.slice(0, 1500).map((c: any) => c.nome) : []),
+        ...(Array.isArray(ctxF.partner) ? ctxF.partner.slice(0, 300).map((p: any) => p.nome) : []),
+      ].filter(Boolean).join("; ");
+      const giornoF = new Date(oggi + "T12:00:00").toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      const istr = `OGGI è ${giornoF}. Le immagini sono foto di una o più pagine di appunti scritti a mano (o stampati) da ${me.nome} di Tekne Bio, presi durante o dopo un incontro, una telefonata o un sopralluogo.
+Ricostruisci l'incontro come racconto in prima persona di ${me.nome}, fedele agli appunti, in italiano, in prosa semplice (puoi usare elenchi per le cose da fare).
+- Riporta tutto quello che c'è: persone, condomini (via e civico), impianti, cifre, date, scadenze, decisioni, cose da fare, appuntamenti.
+- Scrivi per esteso le abbreviazioni ovvie (amm. = amministratore, cond. = condominio, CT = centrale termica, FC, SE, RQ, C+M+III restano sigle).
+- Correggi i nomi solo se sei sicuro guardando questi nomi noti: ${nomi.slice(0, 12000)}
+- Dove una parola non si legge scrivi [illeggibile]. Non inventare nulla e non aggiungere commenti tuoi.
+- Se gli appunti hanno una data, mettila all'inizio ("Il 10 dicembre ...").
+Rispondi solo con il racconto.`;
+      const modelloF = MODELLI.preciso;
+      const rf = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+        body: JSON.stringify({
+          model: modelloF, max_tokens: 3000,
+          messages: [{ role: "user", content: [...imgs.map((i: any) => ({ type: "image", source: { type: "base64", media_type: i.mime, data: i.dati } })), { type: "text", text: istr }] }],
+        }),
+      });
+      const of = await rf.json();
+      if (!rf.ok) return json({ errore: "api", messaggio: of?.error?.message || `Errore API ${rf.status}` }, 502);
+      const cf = costo(modelloF, of.usage);
+      if (adm) {
+        await adm.from("docs").upsert({
+          coll: "aiuso", id: `u${mese}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, referente: me.nome,
+          data: { giorno: oggi, modello: modelloF, motore: "anthropic", tipo: "foto", uso: of.usage, costo: cf }, updated_by: u.user.email,
+        });
+      }
+      const testoF = (of.content || []).filter((x: any) => x.type === "text").map((x: any) => x.text).join("\n").trim();
+      if (!testoF) return json({ errore: "risposta_vuota", messaggio: "Non sono riuscito a leggere gli appunti." }, 502);
+      return json({ ok: true, testo: testoF, modello: modelloF, costo: cf, speso: speso + cf, tetto });
+    }
+
     const em = body.email;
     const testo = String(em ? (em.testo || "") : (body.testo || "")).slice(0, 20000).trim();
     if (!em && testo.length < 10) return json({ errore: "testo_corto", messaggio: "Racconta qualcosa di più." }, 400);

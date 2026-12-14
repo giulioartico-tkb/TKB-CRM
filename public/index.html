@@ -34,6 +34,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 nav.side{border-right:1px solid var(--line);padding:20px 12px;position:sticky;top:0;height:100vh;overflow:auto;background:var(--bg)}
 .ctwrap{overflow-x:auto}.ctab{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}.ctab td{padding:9px 8px;border-top:1px solid var(--line);vertical-align:top}.ctab small{color:var(--muted)}.ctab tr.off td{color:var(--muted)}.chip.cok{background:var(--brandTint);color:var(--brandDk)}
 .fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:8px 0}.foto{aspect-ratio:1;border-radius:12px;overflow:hidden;padding:0;border:0;background:var(--fill);cursor:pointer}.foto img{width:100%;height:100%;object-fit:cover;display:block}.foto.nf::after{content:'foto non disponibile';font-size:11px;color:var(--muted)}
+.phbtn{display:inline-flex;align-items:center;gap:6px;cursor:pointer}.phok{color:var(--brandDk)}
 .fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 14px}.fbar select{max-width:220px}
 .lbx{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:10px}.lbx img{max-width:100%;max-height:76vh;border-radius:10px;object-fit:contain}.lbx p{color:#fff;margin:0;text-align:center;font-size:14px}.lbx .bar{justify-content:center}
 .brand{padding:0 10px 14px}.brand img{display:block;width:150px;height:auto}
@@ -184,7 +185,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 .wk{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;align-items:end}.wkc{text-align:center}.wkb{position:relative;height:120px;background:var(--panel);border-radius:6px;overflow:hidden}.wkv{position:absolute;left:22%;right:22%;bottom:0;background:var(--brand);border-radius:4px 4px 0 0}.wkcap{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);opacity:.45}.wkn{font-weight:600;font-variant-numeric:tabular-nums}
 .cal .ev.pln{background:var(--brandTint);color:var(--brandDk)}
 .prop .f select.tu,.prop .f select.tx{font-size:14px}
-.micwrap{display:flex;justify-content:center;margin:6px 0 12px}
+.micwrap{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin:6px 0 12px}
 .mic{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:none;cursor:pointer;color:var(--ink);font-weight:600;font-size:14px}
 .mic svg{width:76px;height:76px;padding:22px;border-radius:50%;background:var(--brand);color:#fff;box-shadow:0 0 0 8px var(--brandTint);transition:box-shadow .3s}
 .mic.rec svg{background:var(--red);box-shadow:0 0 0 14px color-mix(in srgb,var(--red) 22%,transparent);animation:pulse 1.4s ease-in-out infinite}
@@ -1501,7 +1502,7 @@ function aiGuard(R){
   }
   return R}
 function aiRecordDlg(inc,O={}){
-  let R=null,phase=O.mail?'elabora':'racconta',busy=false,usage=null;
+  let R=null,phase=O.mail?'elabora':'racconta',busy=false,usage=null,fotoApp=[];
   if(O.scheda){R=aiNorm(O.scheda,null,O.mailTesto||'',O.mail);phase='scheda'}
   const draftKey=AI_DRAFT+(inc?'-'+inc.id:'');
   const B=()=>$('#aiw');
@@ -1515,12 +1516,21 @@ function aiRecordDlg(inc,O={}){
     el.innerHTML=`<h2>Cosa è successo?</h2>
     ${inc?`<p class="note" style="margin-top:-6px">${h(inc.tipo)} del ${h(fd(inc.data))}${inc.amministratoreId?' con '+h(ammName(inc.amministratoreId)):''}</p>`:''}
     <p class="note">Racconta come lo diresti a un collega: incontro, telefonata, mail, sopralluogo o intervento; con chi, quale condominio o impianto, cosa vi siete detti, cosa c'è da fare e per quando, appuntamenti da fissare.</p>
-    <div class="micwrap">${micBtn('aMic','Tocca e racconta')}</div>
+    <div class="micwrap">${micBtn('aMic','Tocca e racconta')}<label class="btn ghost phbtn" title="Fotografa la pagina di appunti: l'assistente la trascrive e ricostruisce l'incontro"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/></svg>Da foto degli appunti<input type="file" accept="image/*" multiple hidden id="aPh"></label></div>
+    <div id="aPhInfo">${fotoApp.length?`<p class="note phok">📄 ${fotoApp.length===1?'1 foto di appunti trascritta':fotoApp.length+' foto di appunti trascritte'}: controlla il testo. La foto verrà allegata all'evento.</p>`:''}</div>
     <textarea id="aTxt" rows="9" placeholder="Es. Ho sentito al telefono la signora Rossi dello studio Capurro: in Firenze 17 la caldaia è in blocco da ieri, manda il manutentore DOMA domani mattina. Per Amarena 4 vogliono il sopralluogo per la riqualifica giovedì alle 10. Devo mandare l'offerta FC entro venerdì.">${h(txt)}</textarea>
     <p class="note" style="margin:6px 0 0">Il testo viene elaborato dall'AI (${(S.cfg&&S.cfg.ai&&S.cfg.ai.motore)==='anthropic'?'Claude di Anthropic':'NVIDIA Nemotron'}); prima di salvare vedi una scheda da controllare e confermare.</p>
     <div class="acts"><button class="btn ghost l" type="button" id="aWiz">Passo passo, senza AI</button><button class="btn ghost" type="button" id="aX">Annulla</button><button class="btn" type="button" id="aGo">Elabora</button></div>`;
     const ta=el.querySelector('#aTxt');ta.oninput=()=>lsSet(draftKey,ta.value);
     micToField(el,'aMic','#aTxt');
+    el.querySelector('#aPh').onchange=async e=>{const fs=[...e.target.files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|webp)$/i.test(f.name)).slice(0,4);e.target.value='';if(!fs.length)return;
+      const info=el.querySelector('#aPhInfo');info.innerHTML='<p class="note aiwait"><span class="spin dark"></span> Leggo gli appunti dalla foto (circa 10–30 secondi)…</p>';
+      try{const blobs=[];for(const f of fs)blobs.push(await fotoResize(f,2000));
+        const imgs=[];for(const b of blobs)imgs.push({mime:'image/jpeg',dati:await blobB64(b)});
+        const r=await aiCall({immagini:imgs,oggi:today(),contesto:aiCtx()});if(!r||!r.testo)throw {messaggio:'Risposta vuota'};
+        const cur=ta.value.trim();ta.value=(cur?cur+'\n\n':'')+r.testo;lsSet(draftKey,ta.value);fotoApp.push(...blobs);
+        info.innerHTML=`<p class="note phok">📄 ${fotoApp.length===1?'1 foto di appunti trascritta':fotoApp.length+' foto di appunti trascritte'}: controlla il testo e premi Elabora. La foto verrà allegata all'evento.</p>`;ta.focus()}
+      catch(err){info.innerHTML=`<div class="banner warn">${h(err.codice==='serve_claude'?'Per leggere le foto serve la chiave di Claude (Impostazioni → Registrazione con AI).':aiErrMsg(err))}</div>`}};
     el.querySelector('#aX').onclick=closeDlg;
     el.querySelector('#aWiz').onclick=()=>{closeDlg();setTimeout(()=>wizardDlg(inc),50)};
     el.querySelector('#aGo').onclick=elabora}
@@ -1623,6 +1633,7 @@ function aiRecordDlg(inc,O={}){
       const futuro=data>today()&&TIPI_APP.includes(R.tipo);
       const m={...base,data,ora:R.ora,tipo:R.tipo,area:R.area,stato:futuro?'Pianificato':'Svolto',amministratoreId:ammId||'',partner:R.partner,referente:ref,luogo:R.luogo,partecipanti:R.interlocutori,sintesi:R.sintesi,temi:R.temi,punti:old,resoconto:R.resoconto,racconto:R.testo,cambi:[...(base.cambi||[]),...cambi],...(R.mail?{email:{gmailId:R.mail.id,thread:R.mail.thread,da:R.mail.em,oggetto:R.mail.oggetto}}:{})};
       if(!await save('incontri',m))throw 0;
+      if(fotoApp.length){try{await fotoUpload(m,fotoApp.map((b,i)=>new File([b],'appunti-'+(i+1)+'.jpg',{type:'image/jpeg'})),punti[0]?punti[0].condominioId:'')}catch(e){}}
       let nT=0,nA=0;for(const t of R.tasks){if(!t.on||!t.titolo.trim())continue;const c=S.by[cid(t.cond)];
         if(await save('task',{id:nid('t'),titolo:t.titolo.trim(),descrizione:t.descrizione||'',tipologia:t.tipologia,stato:'Da fare',scadenza:t.scadenza||addWork(today(),7),urgenza:t.urgenza,complessita:t.complessita,referente:ref,condominioId:cid(t.cond),amministratoreId:c?.amministratoreId||ammId||'',incontroId:m.id,origine:R.mail?'Email':'Incontro',creata:today(),segmento:c?.segmento||'Acquisizione',aggiornamenti:[]}))nT++}
       for(const a of R.apps){if(!a.on||!a.data)continue;const c=S.by[cid(a.cond)];
@@ -2737,8 +2748,9 @@ const FOTO_B='foto',fotoURL={};
 async function fotoSigned(paths){paths=[...new Set(paths)];const need=paths.filter(p=>!fotoURL[p]||fotoURL[p].exp<Date.now());
   if(need.length&&sb&&sb.storage){try{const {data}=await sb.storage.from(FOTO_B).createSignedUrls(need,3600);for(const x of data||[])if(x&&x.signedUrl)fotoURL[x.path]={u:x.signedUrl,exp:Date.now()+3500e3}}catch(e){}}
   return Object.fromEntries(paths.map(p=>[p,fotoURL[p]&&fotoURL[p].u]))}
-async function fotoResize(file){let bmp=null;try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){try{bmp=await createImageBitmap(file)}catch(e2){}}
-  if(!bmp)return file;const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*k);cv.height=Math.round(bmp.height*k);cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
+const blobB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)});
+async function fotoResize(file,max=1600){let bmp=null;try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){try{bmp=await createImageBitmap(file)}catch(e2){}}
+  if(!bmp)return file;const k=Math.min(1,max/Math.max(bmp.width,bmp.height));const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*k);cv.height=Math.round(bmp.height*k);cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
   return await new Promise(r=>cv.toBlob(b=>r(b||file),'image/jpeg',0.82))}
 async function fotoUpload(m,files,condId){files=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|webp)$/i.test(f.name));if(!files.length)return;
   if(!sb||!sb.storage){toast('Le foto si caricano solo con il database collegato');return}
