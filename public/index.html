@@ -1125,6 +1125,7 @@ const dlg=$('#dlg');
 function openDlg(html,onReady){$('#dlgBody').innerHTML=html;dlg._t=Date.now();if(!dlg.open)dlg.showModal();onReady&&onReady($('#dlgBody'))}
 function closeDlg(){dlg.close()}
 dlg.addEventListener('click',e=>{if(e.target===dlg&&Date.now()-(dlg._t||0)>450)closeDlg()});
+const RUOLI_OPT=[['Gestore','Administrator'],['Referente','Capocommessa (Referente)'],['Responsabile','Responsabile'],['Supervisore','Supervisore']];const ruoloLab=r=>r==='Gestore'?'Administrator':r==='Referente'?'Capocommessa':r||'';
 function opts(list,sel,empty){return (empty!==undefined?`<option value="">${h(empty)}</option>`:'')+list.map(o=>{const [v,l]=Array.isArray(o)?o:[o,o];return `<option value="${h(v)}"${String(v)===String(sel??'')?' selected':''}>${h(l)}</option>`}).join('')}
 function field(f,v){
   const id='f_'+f.k, w=f.w?' class="w"':'';
@@ -1712,7 +1713,7 @@ function editImpianto(c,imp){
   const F=[{k:'tipo',l:'Tipo',t:'select',o:TIPI_IMP},{k:'combustibile',l:'Combustibile / vettore',t:'select',o:COMB,empty:'— non indicato —'},{k:'potenza',l:'Potenza (kW)',t:'number'},{k:'anno',l:'Anno installazione',t:'number'},
     {k:'manutentore',l:'Manutentore',t:'select',o:sortBy(S.d.partner.filter(p=>/Manutentore|Tecnico/.test(p.tipo)),p=>p.nome.toLowerCase()).map(p=>p.nome),empty:'— non indicato —'},{k:'contatori',l:'Contatori / PDR / POD'},
     {k:'contrattoEsistente',l:'Contratto in essere (operatore e servizio)'},{k:'scadenzaContratto',l:'Scadenza contratto',t:'date'},
-    {k:'ripartitori',l:'Ripartitori',t:'select',o:['Sì','No','Non so'],empty:'— non indicato —'},{k:'descrizione',l:'Descrizione',w:1},{k:'note',l:'Note tecniche',t:'textarea',w:1,rows:3}];
+    {k:'marca',l:'Marca generatore'},{k:'uso',l:'Uso (riscaldamento, ACS…)'},{k:'ripartitori',l:'Ripartitori (letture, marca)'},{k:'accessori',l:'Accessori (addolcitore, scambiatore…)'},{k:'descrizione',l:'Descrizione',w:1},{k:'note',l:'Note tecniche',t:'textarea',w:1,rows:3}];
   const fn=async v=>{const list=[...(c.impianti||[])];const o={...imp,...v};if(i>=0)list[i]=o;else{list.push(o);evento(c,'Aggiunto impianto: '+o.tipo,'nota')}return save('condomini',{...c,impianti:list},'Impianto salvato')};
   if(i>=0)fn.del=()=>save('condomini',{...c,impianti:c.impianti.filter((_,j)=>j!==i)});
   formDlg(i>=0?'Impianto':'Nuovo impianto',F,imp,fn);
@@ -1801,7 +1802,7 @@ function taskTable(list){if(!list.length)return '<div class="empty">Nessuna atti
 const views={};
 views.home=()=>{
   if(S.ro)return portalHTML();
-  if(!S.ruolo)return `<div class="banner"><strong>Il tuo account (${h(S.email)}) non fa ancora parte del team.</strong><br>Chiedi al gestore del CRM di aggiungerti nelle Impostazioni.</div>`;
+  if(!S.ruolo)return `<div class="banner"><strong>Il tuo account (${h(S.email)}) non fa ancora parte del team.</strong><br>Chiedi all'Administrator del CRM di aggiungerti nelle Impostazioni.</div>`;
   const td=today(),w7=addDays(td,7),T=V('task'),open=T.filter(t=>t.stato!=='Completata');
   gevEnsure(td,w7);
   const late=sortBy(open.filter(t=>t.scadenza&&t.scadenza<td),t=>t.scadenza);
@@ -2919,10 +2920,10 @@ function guessNome(){const loc=(S.email||'').split('@')[0].split(/[._-]+/);retur
 const nomeBreve=()=>{const p=profilo()||guessNome();return p.nome||S.myName||''};
 const nomeCompleto=()=>{const p=profilo();return p?[p.nome,p.cognome].filter(Boolean).join(' '):(S.myName||S.email||'')};
 function iniziali(){const p=profilo()||guessNome();const s=(p.nome||'').charAt(0)+(p.cognome||'').charAt(0)||(S.myName||S.email||'?').slice(0,2);return (s||'?').toUpperCase()}
-function applyProfilo(){const set=(s,v)=>{const e=$(s);if(e)e.textContent=v};set('#profName',nomeCompleto());set('#profAv',iniziali());set('#mAv',iniziali());set('#whoName',S.ruolo?S.ruolo+(S.vedeTutto&&S.ref?' · vedi '+S.ref:''):(S.email||''))}
+function applyProfilo(){const set=(s,v)=>{const e=$(s);if(e)e.textContent=v};set('#profName',nomeCompleto());set('#profAv',iniziali());set('#mAv',iniziali());set('#whoName',S.ruolo?ruoloLab(S.ruolo)+(S.vedeTutto&&S.ref?' · vedi '+S.ref:''):(S.email||''))}
 function profiloDlg(){const M=(S.team&&S.team.membri)||[];const me=(S.email||'').toLowerCase();const g=profilo()||guessNome();
   openDlg(`<h2>${profilo()?'Il tuo profilo':'Benvenuto! Chi sei?'}</h2><p class="note">Scegli il tuo profilo: resta salvato su questo dispositivo e l'assistente ti chiamerà per nome.</p>
-  <div class="profili">${M.map(m=>{const mine=m.email.toLowerCase()===me;return `<button type="button" class="profc ${mine?'on':''}" data-pe="${h(m.email)}" aria-pressed="${mine}"><span class="av">${h(mine?((g.nome||'').charAt(0)+(g.cognome||'').charAt(0)||m.nome.slice(0,2)).toUpperCase():m.nome.slice(0,2).toUpperCase())}</span><span class="pct"><b>${h(mine?[g.nome,g.cognome].filter(Boolean).join(' ')||m.nome:m.nome)}</b><small>${h(m.ruolo)}${mine?' · il tuo account':''}</small></span></button>`}).join('')||'<p class="note">Nessun membro del team trovato.</p>'}</div>
+  <div class="profili">${M.map(m=>{const mine=m.email.toLowerCase()===me;return `<button type="button" class="profc ${mine?'on':''}" data-pe="${h(m.email)}" aria-pressed="${mine}"><span class="av">${h(mine?((g.nome||'').charAt(0)+(g.cognome||'').charAt(0)||m.nome.slice(0,2)).toUpperCase():m.nome.slice(0,2).toUpperCase())}</span><span class="pct"><b>${h(mine?[g.nome,g.cognome].filter(Boolean).join(' ')||m.nome:m.nome)}</b><small>${h(ruoloLab(m.ruolo))}${mine?' · il tuo account':''}</small></span></button>`}).join('')||'<p class="note">Nessun membro del team trovato.</p>'}</div>
   <div id="profAltro" class="banner warn" hidden></div>
   <div class="pfn" id="profNomi"><label class="note">Nome<input id="pfN" value="${h(g.nome)}" autocomplete="given-name"></label><label class="note">Cognome<input id="pfC" value="${h(g.cognome)}" autocomplete="family-name"></label></div>
   <div class="acts"><button class="btn" type="button" id="pfOk">${profilo()?'Salva':'Inizia'}</button></div>`,root=>{
@@ -2990,9 +2991,9 @@ function wireCalSet(){if(!$('#calPrev'))return;const F=S._calF;calChRows();calPr
 views.impostazioni=()=>{
   const g=S.gestore;
   return `<h1>Team e impostazioni</h1><p class="sub">Chi usa il CRM e cosa vede</p>${importBanner(true)}
-  <h2>Team</h2><p class="note" style="margin-top:-4px">Ogni persona entra con la sua email. Il <b>Referente</b> (capocommessa) vede e modifica solo i propri clienti, condomini, incontri, task, offerte e crediti; il <b>Responsabile</b> fa lo stesso; solo il <b>Gestore</b> vede tutto e gestisce il team; il <b>Supervisore</b> vede il lavoro di tutti in sola lettura e può lasciare commenti, ma non la posta, le schede nascoste e le sezioni che escludi qui sotto. Gli account (email e password) si creano in Supabase → Authentication → Add user.</p>
-  <div class="scroll"><table class="stack"><thead><tr><th>Nome (come compare sulle schede)</th><th>Email di accesso</th><th>Ruolo</th><th></th></tr></thead><tbody>${S.team.membri.map((m,i)=>`<tr><td><strong>${h(m.nome)}</strong></td><td>${h(m.email)}</td><td>${g?`<select data-role="${i}">${opts(['Referente','Responsabile','Gestore','Supervisore'],m.ruolo)}</select>`:h(m.ruolo)}</td><td>${g&&m.email.toLowerCase()!==S.email.toLowerCase()?`<button class="btn ghost sm" data-rm="${i}">Rimuovi</button>`:''}</td></tr>`).join('')}</tbody></table></div>
-  ${g?`<form class="quick" id="addM" style="margin-top:10px"><input id="mN" placeholder="Nome (es. Bonalumi)" aria-label="Nome"><input id="mE" type="email" placeholder="email@tekne.it" aria-label="Email"><select id="mR" aria-label="Ruolo">${opts(['Referente','Responsabile','Gestore','Supervisore'],'Referente')}</select><button class="btn" type="submit">Aggiungi</button></form>
+  <h2>Team</h2><p class="note" style="margin-top:-4px">Ogni persona entra con la sua email. Il <b>Referente</b> (capocommessa) vede e modifica solo i propri clienti, condomini, incontri, task, offerte e crediti; il <b>Responsabile</b> fa lo stesso; solo l'<b>Administrator</b> vede tutto e gestisce il team; il <b>Supervisore</b> vede il lavoro di tutti in sola lettura e può lasciare commenti, ma non la posta, le schede nascoste e le sezioni che escludi qui sotto. Gli account (email e password) si creano in Supabase → Authentication → Add user.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Nome (come compare sulle schede)</th><th>Email di accesso</th><th>Ruolo</th><th></th></tr></thead><tbody>${S.team.membri.map((m,i)=>`<tr><td><strong>${h(m.nome)}</strong></td><td>${h(m.email)}</td><td>${g?`<select data-role="${i}">${opts(RUOLI_OPT,m.ruolo)}</select>`:h(ruoloLab(m.ruolo))}</td><td>${g&&m.email.toLowerCase()!==S.email.toLowerCase()?`<button class="btn ghost sm" data-rm="${i}">Rimuovi</button>`:''}</td></tr>`).join('')}</tbody></table></div>
+  ${g?`<form class="quick" id="addM" style="margin-top:10px"><input id="mN" placeholder="Nome (es. Bonalumi)" aria-label="Nome"><input id="mE" type="email" placeholder="email@tekne.it" aria-label="Email"><select id="mR" aria-label="Ruolo">${opts(RUOLI_OPT,'Referente')}</select><button class="btn" type="submit">Aggiungi</button></form>
   <p class="note">I referenti già presenti nelle schede importate dall'Excel: ${h([...new Set(S.d.condomini.map(c=>c.referente).filter(Boolean))].join(', ')||'—')}. Usa lo stesso nome per collegarli.</p>`:''}
   <h2>La mia password</h2><form class="bar" id="pw"><input type="password" id="pw1" placeholder="Nuova password (min. 8 caratteri)" autocomplete="new-password"><button class="btn ghost" type="submit">Cambia password</button></form>
   <h2>Orario di lavoro e ore per le task</h2><p class="note" style="margin-top:-4px">Ore al giorno lavorativo che ogni referente dedica alle task e orario di lavoro: "Ripianifica" colloca i blocchi solo in questi orari, attorno agli appuntamenti.</p>
@@ -3003,7 +3004,7 @@ views.impostazioni=()=>{
   <h2>Dettatura</h2><p class="note">${SR?'Il riconoscimento vocale è disponibile in questo browser.':'Questo browser non offre il riconoscimento vocale: usa Chrome, Edge o Safari, oppure il microfono della tastiera del telefono.'} La voce viene trascritta dal browser stesso (in Chrome tramite i server di Google), senza costi.</p>
   ${S.vedeTutto&&!S.ro?`<h2>Cosa vede il supervisore</h2><p class="note" style="margin-top:-4px">Il supervisore vede il lavoro del team in sola lettura e può commentare task, eventi e condomini. Non vede mai la posta e i consumi dell'assistente, né le schede che segni con <b>Nascondi al supervisore</b> (nelle schede di condominio, evento, task e offerta; nascondendo un condominio si nascondono anche i suoi eventi, task e offerte).${hasSup()?'':' Per attivarlo aggiungi una persona con ruolo <b>Supervisore</b> qui sopra.'}</p>
   <div class="card"><p class="note" style="margin-top:0">Sezioni da nascondere del tutto:</p><div class="checks" id="visSez">${[['offerte','Offerte'],['crediti','Crediti e incassi'],['partner','Fornitori']].map(([k,l])=>`<label><input type="checkbox" value="${k}" ${((S.cfg&&S.cfg.visibilita&&S.cfg.visibilita.nascondi)||[]).includes(k)?'checked':''}> ${l}</label>`).join('')}</div>
-  <p class="note">Schede nascoste adesso: ${['condomini','incontri','task','offerte'].map(c=>S.d[c].filter(o=>o.privato).length+' '+({condomini:'condomini',incontri:'eventi',task:'task',offerte:'offerte'})[c]).join(', ')}.</p>${S.gestore?'<button class="btn sm" id="visSave" type="button">Salva</button>':'<p class="note">Solo il Gestore può cambiare queste impostazioni.</p>'}</div>`:''}
+  <p class="note">Schede nascoste adesso: ${['condomini','incontri','task','offerte'].map(c=>S.d[c].filter(o=>o.privato).length+' '+({condomini:'condomini',incontri:'eventi',task:'task',offerte:'offerte'})[c]).join(', ')}.</p>${S.gestore?'<button class="btn sm" id="visSave" type="button">Salva</button>':'<p class="note">Solo l\'Administrator può cambiare queste impostazioni.</p>'}</div>`:''}
   <h2>Glossario</h2><dl class="kv">${GLOSS.map(([k,v])=>`<dt>${h(k)}</dt><dd>${h(v)}</dd>`).join('')}</dl>
   <h2>Backup</h2><p class="note">Copia tutti i dati che vedi in formato JSON, da conservare.</p><button class="btn ghost" id="bk">Copia backup</button>`;
 };
