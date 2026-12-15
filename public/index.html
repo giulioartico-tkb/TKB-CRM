@@ -1102,6 +1102,9 @@ body.nologin .fab,body.nologin .tabbar{display:none!important}
 .plink{flex:1;min-width:0;text-align:left;border:0;background:none;padding:0;font:inherit;color:var(--ink);cursor:pointer}.plink b{display:block;font-weight:600;font-size:15px}.plink small{display:block;color:var(--muted);font-size:12.5px}
 .psep{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:10px 0 2px}
 @media (max-width:600px){.mprow{flex-wrap:wrap}.mpb{width:100%;justify-content:flex-end}}
+/* vista del capo (link): come il supervisore, senza menu personali */
+body.capo #profCambia,body.capo #logout,body.capo [data-r=impostazioni],body.capo .mfix,body.capo .tmic,body.capo .capohide{display:none!important}
+body.capo .profmenu select{display:block!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -2798,7 +2801,7 @@ views.calendario=()=>{
     ${S.ro?'':`<div class="bar"><button class="btn ghost sm" type="button" id="cNewDay">＋ Appuntamento in questo giorno</button><button class="btn ghost sm" type="button" id="cTaskDay">＋ Task in questo giorno</button></div>`}
     ${late&&!S.ro?`<a class="alate" href="#task" id="cLate"><b>${late}</b> task scadute da sistemare <span>›</span></a>`:''}
   </section></div>
-  <p class="note">${gOn()?'Gli appuntamenti pianificati vanno anche nel tuo Google Calendar; gli impegni di Google compaiono qui.':'Collega Google in Impostazioni per vedere qui anche gli impegni di Google Calendar.'} Le task sono visibili solo a te; con il link condiviso altre persone vedono solo gli incontri.</p>`;
+  <p class="note capohide">${gOn()?'Gli appuntamenti pianificati vanno anche nel tuo Google Calendar; gli impegni di Google compaiono qui.':'Collega Google in Impostazioni per vedere qui anche gli impegni di Google Calendar.'} Le task sono visibili solo a te; con il link condiviso altre persone vedono solo gli incontri.</p>`;
 };
 views.calendario.after=()=>{const u=S.ui;
   const nw=d=>editIncontro({stato:'Pianificato',data:d||today(),referente:S.ref||S.myName||refs()[0]});
@@ -2833,7 +2836,7 @@ function shareDlg(){const c=shareCfg()||{};const on=c.token&&c.attivo!==false;
 const capoCfg=()=>S.cfg&&S.cfg.capo||null;
 const capoUrl=tok=>location.origin+'/capo.html#'+tok;
 function capoCardHTML(){const c=capoCfg()||{};const on=c.token&&c.attivo!==false;
-  return `<h2>Link per il capo</h2><p class="note" style="margin-top:-4px">Una pagina in sola lettura, sempre aggiornata, con gli incontri e i resoconti di tutto il team, le task da fare e la storia di ogni amministratore e condominio. Non mostra crediti, posta, impostazioni né le schede nascoste. Chi ha il link la vede senza entrare nel CRM: mandalo solo a chi deve vederla.</p>
+  return `<h2>Link per il capo</h2><p class="note" style="margin-top:-4px">Il capo vede la stessa app del team, sempre aggiornata: calendario con incontri e task, clienti, mappa e storia di ogni amministratore e condominio. Non può modificare nulla: può solo commentare, e i commenti arrivano al referente della scheda. Non vede crediti, posta, impostazioni né le schede nascoste. Chi ha il link la vede senza entrare nel CRM: mandalo solo a chi deve vederla.</p>
   <div class="card">${on?`<div class="bar" style="margin:0 0 10px"><input id="capoU" readonly value="${h(capoUrl(c.token))}" style="flex:1;min-width:0" aria-label="Link per il capo"><button class="btn sm" type="button" id="capoC">Copia</button><a class="btn ghost sm" href="${h(capoUrl(c.token))}" target="_blank" rel="noopener">Apri</a></div>`:''}
   <div class="form"><label class="w">Titolo della pagina<input id="capoT" value="${h(c.titolo||'Aggiornamenti Tekne Bio')}"></label><label>Mostra gli incontri degli ultimi giorni<input type="number" id="capoG" min="7" max="3650" value="${h(c.giorni||365)}"></label></div>
   <div class="acts" style="margin-top:10px">${on?'<button class="btn ghost l" type="button" id="capoOff">Disattiva</button><button class="btn ghost" type="button" id="capoNew">Cambia link</button>':''}<button class="btn" type="button" id="capoOk">${on?'Salva':'Crea il link'}</button></div></div>`}
@@ -3076,12 +3079,16 @@ views.partner.after=()=>{$('#ptNew').onclick=()=>editPartner();$('#ptQ').oninput
 // ---------- dati: Supabase ----------
 const CFG=window.TEKNE_CONFIG||{};
 const sb=(window.supabase&&CFG.supabaseUrl&&CFG.supabaseAnonKey&&!/INSERISCI/.test(CFG.supabaseUrl))?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey):null;
-function myRef(){return (S.ref&&S.ref!=='__nessuno__'?S.ref:'')||S.myName||refs()[0]||''}
+function myRef(){if(S.capo)return S.ref||'';return (S.ref&&S.ref!=='__nessuno__'?S.ref:'')||S.myName||refs()[0]||''}
 function applyRow(r){if(!r||!COLLS.includes(r.coll)){if(r&&r.coll==='impegni'){S.gimp=S.gimp||{};S.gimp[r.id]=r.data;return}if(r&&r.coll==='config'){S.cfg=S.cfg||{};S.cfg[r.id]=r.data;if(r.id==='meta')S.meta=r.data}return}
   const L=S.d[r.coll];const i=L.findIndex(x=>x.id===r.id);const o={...r.data,id:r.id};if(i>=0)L[i]=o;else L.push(o);S.by[r.id]=o;if(S.loaded)snapSave()}
 function dropRow(coll,id){if(!COLLS.includes(coll))return;S.d[coll]=S.d[coll].filter(x=>x.id!==id);delete S.by[id];if(S.loaded)snapSave()}
 async function save(coll,obj,msg){
   if(!sb){toast('Database non configurato');return false}
+  if(S.capo){if(coll!=='commenti'){toast('Vista del capo: puoi solo commentare');return false}
+    if(!S.capoCommenti){toast('I commenti dal link si attivano con l\'ultimo aggiornamento del database');return false}
+    const {data,error}=await sb.rpc('commento_capo',{p_token:S.capo,p_tcoll:obj.tcoll,p_tid:obj.tid,p_testo:obj.testo,p_nome:obj.autore||''});
+    if(error||!data){toast('Commento non inviato: riprova');return false}applyRow({coll:'commenti',id:data.id,data});schedule();if(msg)toast(msg);return true}
   if(S.ro&&coll!=='commenti'){toast('Sei in sola lettura: puoi lasciare un commento');return false}
   const o=JSON.parse(JSON.stringify(obj));
   if(['task','incontri','offerte','crediti'].includes(coll)&&o.privato===undefined&&[o.condominioId,...(o.punti||[]).map(p=>p.condominioId)].some(id=>id&&S.by[id]&&S.by[id].privato))o.privato=true;
@@ -3101,7 +3108,7 @@ function snapRows(){const R=[];for(const c of COLLS)for(const o of S.d[c]||[])R.
 let snapT=null;function snapSave(subito){clearTimeout(snapT);snapT=setTimeout(()=>{if(!S.email||!S.loaded||S.daCache)return;cdbSet(cacheKey(),{t:Date.now(),rows:snapRows(),membri:(S.team&&S.team.membri)||[]})},subito?0:4000)}
 async function snapLoad(){const sn=await cdbGet(cacheKey());if(!sn||!Array.isArray(sn.rows)||!Array.isArray(sn.membri)||!sn.membri.length)return false;
   S.team={membri:sn.membri};setupWho();for(const c of COLLS)S.d[c]=[];S.meta=null;for(const r of sn.rows)applyRow(r);index();S.daCache=sn.t;S.loaded=true;return true}
-async function loadAll(){
+async function loadAll(){if(S.capo)return loadCapo();
   const all=[];for(let from=0;;from+=1000){const {data,error}=await sb.from('docs').select('coll,id,data').neq('coll','backup').order('coll').order('id').range(from,from+999);if(error)throw error;all.push(...data);if(data.length<1000)break}
   for(const c of COLLS)S.d[c]=[];S.meta=null;S.gimp=null;for(const r of all)applyRow(r);index();S.daCache=null;snapSave(true)}
 async function loadTeam(){const {data,error}=await sb.from('membri').select('email,nome,ruolo').order('nome');if(!error)S.team={membri:data||[]};setupWho()}
@@ -3306,8 +3313,30 @@ async function start(session){
   catch(e){if(daCache){toast('Sei offline: vedi i dati salvati su questo dispositivo il '+new Date(S.daCache).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}));render();return}
     $('#main').innerHTML='<div class="banner">Non riesco a leggere i dati: '+h(e.message||'')+'. Controlla di aver eseguito lo schema del database (README, passo 2).</div>'}
 }
+// ---------- link del capo: la stessa app, in sola lettura, con i commenti ----------
+const CAPO_K='tkb-capo';
+const capoTok=()=>{try{return sessionStorage.getItem(CAPO_K)||''}catch(e){return ''}};
+async function loadCapo(){let rows,refsC;
+  const r=await sb.rpc('vista_capo_docs',{p_token:S.capo});
+  if(!r.error){if(!r.data)throw new Error('link non valido');rows=r.data.docs||[];refsC=r.data.referenti||[];S.capoTit=r.data.titolo;S.capoCommenti=true}
+  else{// funzione nuova non ancora attiva nel database: uso la vista di prima (senza commenti)
+    const v=await sb.rpc('vista_capo',{p_token:S.capo});if(v.error)throw v.error;if(!v.data)throw new Error('link non valido');
+    rows=[];for(const k of ['incontri','task','amministratori','condomini','offerte'])for(const x of v.data[k]||[])rows.push({coll:k,id:x.id,data:x});
+    refsC=[...new Set(rows.map(x=>x.data.referente).filter(Boolean))].sort();S.capoTit=v.data.titolo;S.capoCommenti=false}
+  S.team={membri:refsC.map(n=>({email:'',nome:n,ruolo:'Referente'}))};
+  for(const c of COLLS)S.d[c]=[];S.meta=null;for(const x of rows)applyRow(x);index();S.capoT=Date.now()}
+async function startCapo(tok){Object.assign(S,{capo:tok,session:{user:{email:''}},email:'',ruolo:'Supervisore',ro:true,vedeTutto:true,gestore:false,locked:false,ref:'',myName:''});
+  document.body.classList.remove('nologin');document.body.classList.add('ro','capo');
+  $('#main').innerHTML='<p class="muted">Carico gli aggiornamenti…</p>';
+  try{await loadCapo();S.loaded=true;document.title=(S.capoTit||'Aggiornamenti')+' · task';
+    const pn=$('#profName'),wn=$('#whoName'),av=$('#profAv');if(pn)pn.textContent=S.capoTit||'Vista del capo';if(wn)wn.textContent='Sola lettura · puoi commentare';if(av)av.textContent='★';{const ma=$('#mAv');if(ma)ma.textContent='★'}
+    const sel=$('#refSel');if(sel){sel.hidden=false;sel.innerHTML=opts(refs(),'','Tutti i referenti')}
+    if(!location.hash||location.hash==='#home')location.hash='calendario';render();
+    setInterval(()=>{if(!document.hidden&&!dlg.open)loadCapo().then(schedule).catch(()=>{})},5*60000)}
+  catch(e){$('#main').innerHTML='<div class="banner">'+(/non valido/.test(e.message||'')?'Questo link non è più valido: chiedi a chi te l\'ha mandato quello nuovo.':'Non riesco a caricare gli aggiornamenti. Riprova tra poco.')+'</div>'}}
 async function init(){
   if(!sb){loginView();return}
+  {const t=capoTok();if(t){startCapo(t);return}}
   sb.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_IN'&&!S.session)start(session);if(ev==='SIGNED_OUT'){S.session=null;rtChan&&sb.removeChannel(rtChan);rtChan=null;loginView()}});
   const {data}=await sb.auth.getSession();await start(data.session);
 }
@@ -3329,12 +3358,13 @@ function commentDlg(coll,id){const o=S.by[id];if(!o){toast('Scheda non disponibi
   const paint=root=>{const L=cmOf(coll,id);root.querySelector('#cmList').innerHTML=L.length?L.map(c=>`<div class="cmi ${(c.autoreEmail||'').toLowerCase()===(S.email||'').toLowerCase()?'me':''}"><div class="cmh"><b>${h(c.autore||'')}</b>${c.pubblico?'<small class="pubt">sul link</small>':''}<small>${h(c.quando?new Date(c.quando).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')}</small></div><p>${h(c.testo)}</p></div>`).join(''):'<p class="note">Nessun commento finora.</p>'};
   const sum=coll==='task'?`<p class="note">${h([o.stato,o.scadenza?'scadenza '+fdl(o.scadenza):'senza scadenza',condName(o.condominioId),o.referente].filter(Boolean).join(' · '))}</p>${(o.aggiornamenti||[]).length?`<ul class="tl">${o.aggiornamenti.slice(-3).map(a=>`<li><span class="d">${h(fd(a.data))}</span><div class="x">${h(a.testo)}</div></li>`).join('')}</ul>`:''}`:'';
   openDlg(`<h2>Commenti</h2><p class="cmt"><b>${h(cmLabel(coll,id))}</b></p>${sum}<div id="cmList" class="cml"></div>
-    <label class="note cmf">Scrivi un commento<textarea id="cmTxt" rows="3" placeholder="${S.ro?'Es. Come siamo messi con questa offerta?':'Rispondi…'}"></textarea></label>${coll==='incontri'&&!S.ro&&shareCfg()&&shareCfg().token&&shareCfg().attivo!==false?'<label class="fchk note"><input type="checkbox" id="cmPub" checked> Visibile anche a chi ha il link degli incontri</label>':''}
+    ${S.capo?`<label class="note cmf">Il tuo nome<input id="cmNome" value="${h(lsGet('tkb-capo-nome')||'')}" maxlength="80" autocomplete="name"></label>`:''}<label class="note cmf">Scrivi un commento<textarea id="cmTxt" rows="3" placeholder="${S.ro?'Es. Come siamo messi con questa offerta?':'Rispondi…'}"></textarea></label>${coll==='incontri'&&!S.ro&&shareCfg()&&shareCfg().token&&shareCfg().attivo!==false?'<label class="fchk note"><input type="checkbox" id="cmPub" checked> Visibile anche a chi ha il link degli incontri</label>':''}
     <div class="acts">${coll!=='commenti'&&!S.ro&&['task','incontri','condomini','amministratori'].includes(coll)?`<a class="btn ghost l" href="#${coll==='task'?'task':coll==='incontri'?'inc-'+id:coll==='condomini'?'cond-'+id:'amm-'+id}" id="cmGo">Apri la scheda</a>`:''}<button class="btn ghost" type="button" id="cmClose">Chiudi</button><button class="btn" type="button" id="cmSend">Invia</button></div>`,root=>{
     paint(root);cmMarkRead(coll,id);
     root.querySelector('#cmClose').onclick=()=>{closeDlg();render()};const go=root.querySelector('#cmGo');if(go)go.onclick=()=>closeDlg();
     root.querySelector('#cmSend').onclick=async()=>{const t=root.querySelector('#cmTxt').value.trim();if(!t){toast('Scrivi il commento');return}
-      const pub=root.querySelector('#cmPub');const c={id:nid('k'),tcoll:coll,tid:id,titolo:cmLabel(coll,id),testo:t,pubblico:!!(pub&&pub.checked),autore:nomeCompleto()||S.myName||S.email,autoreEmail:(S.email||'').toLowerCase(),quando:new Date().toISOString(),referente:o.referente||(S.by[o.condominioId]||{}).referente||S.myName||''};
+      let capoNome='';if(S.capo){capoNome=(root.querySelector('#cmNome').value||'').trim();if(!capoNome){toast('Scrivi il tuo nome');return}lsSet('tkb-capo-nome',capoNome)}
+      const pub=root.querySelector('#cmPub');const c={id:nid('k'),tcoll:coll,tid:id,titolo:cmLabel(coll,id),testo:t,pubblico:!!(pub&&pub.checked),autore:capoNome||nomeCompleto()||S.myName||S.email,autoreEmail:(S.email||'').toLowerCase(),quando:new Date().toISOString(),referente:o.referente||(S.by[o.condominioId]||{}).referente||S.myName||''};
       if(await save('commenti',c,'Commento inviato')){root.querySelector('#cmTxt').value='';cmMarkRead(coll,id);paint(root)}}})}
 function cmFeedMsgs(){const since=new Date(Date.now()-21*864e5).toISOString();
   return sortBy(S.d.commenti.filter(c=>c.quando>=since&&cmUnread(c)),c=>c.quando).slice(-6)}

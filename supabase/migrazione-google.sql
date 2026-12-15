@@ -65,3 +65,8 @@ select cron.schedule('tkb-google', '*/10 * * * *', $cron$
     body := '{"azione":"sync"}'::jsonb,
     timeout_milliseconds := 140000)
 $cron$);
+
+-- permessi del ruolo di servizio (la funzione google lavora con questo ruolo)
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.docs, public.membri, public.google_conn, public.servizio_cfg, public.google_coda to service_role;
+grant usage, select on all sequences in schema public to service_role;
