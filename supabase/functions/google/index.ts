@@ -466,7 +466,14 @@ Deno.serve(async (req) => {
       const u = await sb.auth.getUser();
       const em = u.data?.user?.email?.toLowerCase() || "";
       const r2 = em ? await adm.from("membri").select("nome").eq("email", em).maybeSingle() : null;
-      return json({ svc: tipo(SVC), anon: tipo(ANON), envSR: !!Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), envSK: !!Deno.env.get("SUPABASE_SECRET_KEYS"),
+      const SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "", SK = chiave("SUPABASE_SECRET_KEYS_X", "SUPABASE_SECRET_KEYS");
+      const prova = async (cl: any) => { try { const r = await cl.from("membri").select("email").limit(1); return r.error ? "errore: " + r.error.message : "ok " + (r.data || []).length; } catch (e) { return "eccezione: " + String((e as any)?.message || e); } };
+      const varianti = {
+        srNormale: SR ? await prova(createClient(URL_SB, SR, { auth: { persistSession: false } })) : "manca", srTipo: tipo(SR),
+        skNormale: SK ? await prova(createClient(URL_SB, SK, { auth: { persistSession: false } })) : "manca",
+        skSoloApikey: SK ? await prova(clientServizio(URL_SB, SK)) : "manca",
+      };
+      return json({ varianti, svc: tipo(SVC), anon: tipo(ANON), envSR: !!Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), envSK: !!Deno.env.get("SUPABASE_SECRET_KEYS"),
         membri: r1.error ? "errore: " + r1.error.message : (r1.data || []).length, utente: em ? "ok" : (u.error?.message || "nessuno"), trovato: r2 ? (r2.error ? "errore: " + r2.error.message : !!r2.data) : null });
     }
     const me = await utente(req);
