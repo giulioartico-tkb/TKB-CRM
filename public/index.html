@@ -1105,6 +1105,10 @@ body.nologin .fab,body.nologin .tabbar{display:none!important}
 /* vista del capo (link): come il supervisore, senza menu personali */
 body.capo #profCambia,body.capo #logout,body.capo [data-r=impostazioni],body.capo .mfix,body.capo .tmic,body.capo .capohide{display:none!important}
 body.capo .profmenu select{display:block!important}
+/* pannello dell'assistente sempre aperto con il brief */
+.chath.fixed{cursor:default}.chat .chath.fixed .chev{display:none}
+.msg.ai.card.brief{max-width:100%;width:100%;box-sizing:border-box;padding:14px 14px 10px}
+.brief .mhd h2{font-size:17px}.brief .mm{padding:10px 0}.brief .mprow{background:var(--fill)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1884,10 +1888,10 @@ function taskTable(list){if(!list.length)return '<div class="empty">Nessuna atti
 const decKey=(k,x)=>k==='t'?'t|'+nrm(x.titolo||''):'a|'+(x.data||'')+'|'+(x.ora||'')+'|'+(x.tipo||'');
 function postaMattino(){const lim=addDays(today(),-3);return sortBy(V('posta').filter(d=>(d.stato==='Proposta'||d.stato==='Nuova')&&d.gmailId&&(d.data||'')>=lim&&(!S.myName||!d.referente||d.referente===S.myName)),d=>(d.data||'')+(d.ora||''),-1)}
 function mailProp(d){if(!d||!d.scheda)return null;try{return aiNorm(d.scheda,null,d.testo||'',mailFromDoc(d))}catch(e){return null}}
-function mattinoHTML(){const L=postaMattino();if(!L.length)return '';const hr=new Date().getHours();
+function mattinoHTML(inChat){const L=postaMattino();if(!L.length)return '';const hr=new Date().getHours();
   const tot=L.reduce((n,d)=>{const R=mailProp(d);return n+(R?R.tasks.filter(t=>!(d.dec||{})[decKey('t',t)]).length:0)},0);
   const cn=id=>{const c=S.by[id];return c?c.nome:''};
-  return `<section class="mattino" aria-label="Posta da smistare"><div class="mhd"><div><h2>${hr<13&&L.some(d=>d.data===today())?'Posta di stamattina':'Posta da smistare'}</h2><small>${L.length} ${L.length===1?'email':'email'}${tot?` · ${tot} ${tot===1?'task proposta':'task proposte'}`:''}</small></div><a href="#posta">Tutta la posta</a></div>
+  return `<${inChat?'div class="msg ai card brief"':'section class="mattino"'} aria-label="Posta da smistare"><div class="mhd"><div><h2>${hr<13&&L.some(d=>d.data===today())?'Posta di stamattina':'Posta da smistare'}</h2><small>${L.length} ${L.length===1?'email':'email'}${tot?` · ${tot} ${tot===1?'task proposta':'task proposte'}`:''}</small></div><a href="#posta">Tutta la posta</a></div>
   ${L.slice(0,6).map(d=>{const R=mailProp(d),D=d.dec||{},m=mailFromDoc(d);
     const riga=(k,x,i)=>{const st=D[decKey(k,x)];const sub=k==='t'?[x.cond&&!/^n\d+$/.test(x.cond)?cn(x.cond):'',x.scadenza?'entro '+fd(x.scadenza):'',x.urgenza==='Alta'?'urgente':''].filter(Boolean).join(' · '):[fdl(x.data),x.ora,x.cond&&!/^n\d+$/.test(x.cond)?cn(x.cond):''].filter(Boolean).join(' · ');
       return `<div class="mprow ${st||''}"><span class="mpk ${k}">${k==='t'?'Task':'Agenda'}</span><span class="mpt"><b>${h(k==='t'?x.titolo:x.tipo+(x.nota?': '+x.nota:''))}</b>${sub?`<small>${h(sub)}</small>`:''}</span>${st==='si'?'<span class="chip ok">Aggiunta</span>':st==='no'?'<span class="chip">Scartata</span>':`<span class="mpb"><button class="btn sm" type="button" data-mpy="${h(d.id)}|${k}|${i}">Aggiungi</button><button class="btn ghost sm" type="button" data-mpn="${h(d.id)}|${k}|${i}" aria-label="Non aggiungere">No</button></span>`}</div>`};
@@ -1895,7 +1899,12 @@ function mattinoHTML(){const L=postaMattino();if(!L.length)return '';const hr=ne
       <div class="mmo">${h(d.oggetto||'')}</div>
       ${R?`<p class="mms">${h(R.sintesi||'')}</p>${R.tasks.map((t,i)=>riga('t',t,i)).join('')}${R.apps.map((a,i)=>riga('a',a,i)).join('')}${!R.tasks.length&&!R.apps.length?'<p class="note">Nessuna task proposta: puoi registrarla come attività o ignorarla.</p>':''}`:`<p class="note">${d.erroreAi?'Proposta non pronta ('+h(d.erroreAi)+')':'L\'assistente la sta leggendo…'}</p>`}
       <div class="mma"><button class="btn ghost sm" type="button" data-mreg="${h(d.id)}">Registra attività</button><button class="btn ghost sm" type="button" data-mign="${h(d.id)}">Ignora email</button></div></article>`}).join('')}
-  ${L.length>6?`<p class="note"><a href="#posta">Altre ${L.length-6} email</a></p>`:''}</section>`}
+  ${L.length>6?`<p class="note"><a href="#posta">Altre ${L.length-6} email</a></p>`:''}</${inChat?'div':'section'}>`}
+// cosa dire della posta quando non ci sono email da smistare
+function postaStato(){if(gSrv()){const u=S.gsrv&&S.gsrv.ultima_sync;return `Nessuna email nuova da amministratori e fornitori. La posta viene letta da sola ogni 10 minuti${u?' (ultima volta alle '+new Date(u).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+')':''}.`}
+  if(gOn()&&gValid()&&S._mail)return 'Nessuna email nuova da amministratori e fornitori da smistare.';
+  if(gOn()||gId())return `Non ho ancora letto la posta di oggi${gOn()?': Google chiede un tocco per rinnovare l\'accesso':''}. <div class="macts"><button class="btn sm" type="button" id="hMailRead">Leggi la posta</button></div>`;
+  return 'Collega Google in Impostazioni per avere qui, ogni mattina, le email e le task proposte.'}
 async function mattinoDecidi(code,si){const [id,k,iS]=code.split('|');const d=S.by[id];if(!d)return;const R=mailProp(d);if(!R)return;const x=(k==='t'?R.tasks:R.apps)[+iS];if(!x)return;
   const dec={...(d.dec||{})},key=decKey(k,x);if(dec[key])return;
   const real=v=>v&&!/^n\d+$/.test(v)&&S.by[v]?v:'';const c=S.by[real(x.cond)];const ammId=c?.amministratoreId||R.ammId||'';
@@ -1974,15 +1983,16 @@ views.home=()=>{
   parts.push(items.length?`oggi hai <b>${items.length} ${items.length===1?'impegno':'impegni'}</b>, il primo alle ${mh(items[0].s)}`:'oggi non hai appuntamenti');
   if(late.length)parts.push(`ci sono <b>${late.length} task scadute</b>`);
   if(oggiT.length)parts.push(`${oggiT.length} in scadenza oggi`);
-  if(P.length)parts.push(`${P.length===1?'una mail da rivedere':P.length+' mail da rivedere'}`);
+  const BR=postaMattino(),nProp=BR.reduce((n,d)=>{const R=mailProp(d);return n+(R?R.tasks.filter(t=>!(d.dec||{})[decKey('t',t)]).length:0)},0);
+  if(BR.length)parts.push(`${BR.length===1?'una email da smistare':BR.length+' email da smistare'}${nProp?` con ${nProp} ${nProp===1?'task proposta':'task proposte'}`:''}`);
   feed+=`<div class="msg ai">${saluto}${nome?' '+h(nome):''}: ${parts.join(', ')}.${!items.length&&nextInc.length?` Nei prossimi 7 giorni hai ${nextInc.length} ${nextInc.length===1?'appuntamento':'appuntamenti'}.`:''}</div>`;
   if(items.length)feed+=`<div class="msg ai card"><div class="list">${items.map(i=>{const m=i.k==='inc'?S.by[i.id]:null,p=m&&incPos(m);return `<div class="lrow" ${i.k==='inc'?`data-go="inc-${h(i.id)}"`:`data-href="${h(i.href||'')}"`} tabindex="0"><span class="lt">${mh(i.s)}<small>${mh(i.e)}</small></span><span class="lbar ${i.cls}"></span><span class="lb"><b>${h(i.tit)}</b><small>${h(i.k==='gcal'?'Google Calendar':(i.sub||''))}</small></span>${p?`<a class="anav" href="${h(navLinks(p.o).gm)}" target="_blank" rel="noopener" aria-label="Portami lì">${MI.nav}</a>`:''}</div>`}).join('')}</div></div>`;
-  for(const d of P.slice(0,5))feed+=`<div class="msg ai card"><p>Ho letto una mail di <b>${h(d.nome||d.da||'')}</b>: ${h(d.scheda.sintesi||d.oggetto||'')}</p><small class="muted">${h(d.oggetto||'')}</small><div class="macts"><button class="btn sm" type="button" data-prop="${h(d.id)}">Rivedi e conferma</button></div></div>`;
+  feed+=BR.length?mattinoHTML(true):`<div class="msg ai">${postaStato()}</div>`;
   for(const m of noRes.slice(0,3))feed+=`<div class="msg ai card"><p>Com'è andato ${h(m.tipo.toLowerCase())}${ammShort(m.amministratoreId)||m.partner?' con '+h(ammShort(m.amministratoreId)||m.partner):''} di ${h(fdl(m.data))}?</p><div class="macts"><button class="btn sm" type="button" data-res="${h(m.id)}">Racconta</button></div></div>`;
   const TT=[...late,...oggiT];
   if(TT.length)feed+=`<div class="msg ai card"><p>${late.length?'Queste task sono scadute':'Da chiudere oggi'}:</p><div class="tlist">${TT.slice(0,4).map(taskRow).join('')}</div>${TT.length>4?`<a class="mmore" href="#task" id="hAllLate">Vedi tutte (${TT.length})</a>`:''}</div>`;
   for(const c of cmFeedMsgs())feed+=`<div class="msg ai card"><p><b>${h(c.autore||'')}</b> ha commentato · ${h(c.titolo||'')}</p><p class="cmq">«${h(c.testo)}»</p><div class="macts"><button class="btn sm" type="button" data-cm="${h(c.tcoll)}:${h(c.tid)}">Rispondi</button><button class="btn ghost sm" type="button" data-cmr="${h(c.tcoll)}:${h(c.tid)}">Letto</button></div></div>`;
-  if(!items.length&&!P.length&&!noRes.length&&!TT.length&&!cmFeedMsgs().length)feed+=`<div class="msg ai">Tutto in ordine. Raccontami com'è andata la giornata quando vuoi.</div>`;
+  if(!items.length&&!BR.length&&!noRes.length&&!TT.length&&!cmFeedMsgs().length)feed+=`<div class="msg ai">Tutto in ordine. Raccontami com'è andata la giornata quando vuoi.</div>`;
   return `${importBanner()}<div class="hub">
   <div class="hubl">
     <div class="hello"><p class="sub">${h(new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))}${S.vedeTutto&&!S.ref?' · tutto il team':''}</p><h1>Ciao${nome?' '+h(nome):''}</h1></div>
@@ -1992,18 +2002,16 @@ views.home=()=>{
       ${tile('#clienti',I.cl,'#0f7a47','Clienti',`${C.length} condomini · ${nCli} clienti`)}
       ${tile('#mappa',I.mp,'#b45309','Mappa',stops?`Giro di oggi · ${stops} ${stops===1?'tappa':'tappe'}`:'Condomini vicini a te')}
     </div>
-    ${mattinoHTML()}
     ${promHTML()}
     ${gOn()||gSrv()?`<a class="tile wide" href="#posta"><span class="ti">${ico(I.ml)}</span><b>Posta</b><small>${P.length?P.length+' da rivedere':'Nessuna mail da rivedere'}</small><span class="chev">›</span></a>`:''}
     ${nextInc.length?`<div class="hubnext"><h2>Prossimi giorni</h2><div class="list">${nextInc.slice(0,5).map(m=>`<div class="lrow" data-go="inc-${h(m.id)}" tabindex="0"><span class="lt">${h(fd(m.data).slice(0,5))}<small>${h(m.ora||'')}</small></span><span class="lbar inc pl"></span><span class="lb"><b>${h(m.tipo)}${ammShort(m.amministratoreId)||m.partner?' · '+h(ammShort(m.amministratoreId)||m.partner):''}</b><small>${h((m.punti||[]).map(p=>condName(p.condominioId)).filter(Boolean).join(', ')||m.luogo||'')}</small></span></div>`).join('')}</div></div>`:''}
     <p class="more hubmore"><a href="#andamento">Numeri</a></p>
   </div>
-  <section class="chat ${chatChiusa()?'closed':''}" aria-label="Conversazione con l'assistente">
-    <button class="chath" id="hChatT" type="button" aria-expanded="${!chatChiusa()}" aria-controls="hFeed"><span class="chtx"><b>Assistente</b><small>${chatChiusa()?`${(feed.match(/class="msg /g)||[]).length} messaggi · tocca per aprire`:'Raccontami cosa è successo: registro eventi, task e appuntamenti'}</small></span><span class="chev" aria-hidden="true"></span></button>
+  <section class="chat" aria-label="Conversazione con l'assistente">
+    <div class="chath fixed"><span class="chtx"><b>Assistente</b><small>Il punto di oggi su posta e task. Raccontami cosa è successo: registro eventi, task e appuntamenti</small></span></div>
     <div class="feed" id="hFeed">${feed}</div>
     <div class="composer">
-      <div class="qchips" role="group" aria-label="Inizia con">${[['Telefonata','Telefonata con '],['Incontro','Incontro con '],['Sopralluogo','Sopralluogo a '],['Email','Email da '],['Intervento','Intervento a ']].map(([l,t])=>`<button type="button" data-qc="${h(t)}">${l}</button>`).join('')}</div>
-      <div class="crow2"><textarea id="hTxt" rows="1" placeholder="Cosa è successo?" aria-label="Cosa è successo">${h(lsGet(AI_DRAFT))}</textarea>${micBtn('hMic','Detta')}<button class="btn" type="button" id="hRec" aria-label="Registra">Registra</button></div>
+      <div class="crow2"><textarea id="hTxt" rows="1" placeholder="Cosa è successo?" aria-label="Cosa è successo">${h(lsGet(AI_DRAFT))}</textarea>${micBtn('hMic','Detta')}<button class="btn" type="button" id="hRec" aria-label="Invia">Invia</button></div>
     </div>
   </section>
   </div>`;
@@ -2474,7 +2482,7 @@ views.home.after=()=>{{const t=$('#hChatT');if(t)t.onclick=()=>{lsSet(CHAT_K,cha
   setTimeout(mailProposeDocs,300);
   document.querySelectorAll('[data-res]').forEach(x=>x.onclick=()=>recordDlg(S.by[x.dataset.res]));
   if(r)r.onclick=()=>{const v=ta?ta.value.trim():'';if(v.length>=15){aiRecordDlg(null,{testo:v})}else aiRecordDlg(null)};wireTaskRows();
-  const f=$('#hFeed');if(f)f.scrollTop=f.scrollHeight;document.querySelectorAll('[data-cmr]').forEach(b=>b.onclick=()=>{const [c,i]=b.dataset.cmr.split(':');cmMarkRead(c,i);render()});const tt=$('#hTaskTile');if(tt)tt.addEventListener('click',()=>{if(document.querySelector('.tile.warn'))S.ui.tQuando='Scadute'});const al=$('#hAllLate');if(al)al.onclick=()=>{S.ui.tQuando='Scadute'}};
+  const f=$('#hFeed');if(f){const sp=f.querySelector('.msep');f.scrollTop=sp?sp.offsetTop-f.offsetTop-6:f.scrollHeight}{const mr=$('#hMailRead');if(mr)mr.onclick=async()=>{mr.disabled=true;mr.textContent='Leggo la posta…';try{await mailLoad(true);toast('Posta letta: preparo le proposte');render()}catch(e){mr.disabled=false;mr.textContent='Leggi la posta';toast(gErr(e))}}}document.querySelectorAll('[data-cmr]').forEach(b=>b.onclick=()=>{const [c,i]=b.dataset.cmr.split(':');cmMarkRead(c,i);render()});const tt=$('#hTaskTile');if(tt)tt.addEventListener('click',()=>{if(document.querySelector('.tile.warn'))S.ui.tQuando='Scadute'});const al=$('#hAllLate');if(al)al.onclick=()=>{S.ui.tQuando='Scadute'}};
 
 function taskRow(t){const td=today();const late=t.scadenza&&t.scadenza<td&&t.stato!=='Completata';return `<div class="trow ${t.stato==='Completata'?'done':''}" data-task="${h(t.id)}" tabindex="0">
     <input type="checkbox" class="noopen tdone" data-id="${h(t.id)}" ${t.stato==='Completata'?'checked':''} aria-label="Segna come completata">
