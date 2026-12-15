@@ -25,9 +25,26 @@ const chiave = (nome: string, lista: string) => {
   if (v) return v;
   try { return Object.values(JSON.parse(Deno.env.get(lista) || "{}"))[0] as string || ""; } catch (_) { return ""; }
 };
-const SVC = chiave("SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEYS");
+// client "di servizio": funziona sia con la vecchia chiave service_role (JWT) sia con le nuove chiavi sb_secret_…,
+// che vanno mandate solo nell'intestazione apikey (non come Bearer)
+const isJwt = (k: string) => k.split(".").length === 3;
+function clientServizio(url: string, key: string) {
+  return createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: {
+      fetch: (input: any, init: any = {}) => {
+        const h = new Headers(init.headers || {});
+        if (!isJwt(key)) { h.set("apikey", key); if (h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization"); }
+        return fetch(input, { ...init, headers: h });
+      },
+    },
+  });
+}
+const SVC = chiave("SUPABASE_SECRET_KEYS_X", "SUPABASE_SECRET_KEYS") || chiave("SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEYS");
 const ANON = chiave("SUPABASE_ANON_KEY", "SUPABASE_PUBLISHABLE_KEYS");
-const adm = createClient(URL_SB, SVC, { auth: { persistSession: false } });
+// per chiamare l'altra funzione serve un JWT valido (la vecchia chiave anon); se manca si prova con la chiave pubblica
+const ANON_JWT = [Deno.env.get("SUPABASE_ANON_KEY") || "", ANON].find((k) => k && isJwt(k)) || ANON;
+const adm = clientServizio(URL_SB, SVC);
 
 function cors(origin: string | null) {
   const ok = origin && (ORIGINI.includes(origin) || origin.endsWith(".tkb-crm.pages.dev"));
@@ -187,7 +204,7 @@ async function syncUno(conn: any, D: any, secret: string, cronKey: string, scad:
     try {
       const r = await fetch(`${URL_SB}/functions/v1/incontro-ai`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + ANON, apikey: ANON, "x-tkb-servizio": cronKey, "x-tkb-utente": conn.email },
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + ANON_JWT, apikey: ANON, "x-tkb-servizio": cronKey, "x-tkb-utente": conn.email },
         body: JSON.stringify({ email: { da: em, nome: nomeMitt, oggetto: base.oggetto, data: giorno, testo }, oggi: oggiS, contesto: contesto(D, nome, vede) }),
       });
       const j = await r.json().catch(() => ({}));
@@ -231,6 +248,31 @@ async function syncUno(conn: any, D: any, secret: string, cronKey: string, scad:
     } catch (e) { console.warn("calendario →", m.id, (e as any)?.message || e); }
   }
 
+  // --- promemoria con l'ora: avviso in Google Calendar (e aggiornato se cambia) ---
+  const promH = (t: any) => JSON.stringify([t.titolo, t.scadenza, t.ora, t.descrizione || ""]);
+  for (const t of D.task) {
+    if (Date.now() > scad) break;
+    if (!(t.promemoria || t.origine === "Promemoria") || t.referente !== nome || t.stato === "Completata") continue;
+    const own = t.calOwner ? String(t.calOwner).toLowerCase() : "";
+    if (own && own !== conn.email) continue;
+    try {
+      if (!t.ora || !t.scadenza) {
+        if (t.calEventId) { try { await gJ(tok, CAL + "/" + encodeURIComponent(t.calEventId), { method: "DELETE" }); } catch (_) { /* già tolto */ } const n = { ...t, calEventId: "", calH: "" }; await doc("task", n, t.referente); Object.assign(t, n); }
+        continue;
+      }
+      if (t.scadenza < ieri || (t.calEventId && t.calH === promH(t))) continue;
+      const st = hm(t.ora);
+      const body = { summary: "⏰ " + t.titolo, description: [t.descrizione, "Nel gestionale: " + APP + "/#task"].filter(Boolean).join("\n\n"),
+        start: { dateTime: `${t.scadenza}T${t.ora}:00`, timeZone: TZ }, end: { dateTime: `${t.scadenza}T${mh(Math.min(st + 15, 23 * 60 + 59))}:00`, timeZone: TZ },
+        reminders: { useDefault: false, overrides: [{ method: "popup", minutes: 0 }] }, extendedProperties: { private: { tkbTask: t.id } } };
+      let ev: any = null;
+      if (t.calEventId) { try { ev = await gJ(tok, CAL + "/" + encodeURIComponent(t.calEventId), { method: "PATCH", body: JSON.stringify(body) }); } catch (e: any) { if (!(e.status === 404 || e.status === 410)) throw e; } }
+      if (!ev) ev = await gJ(tok, CAL, { method: "POST", body: JSON.stringify(body) });
+      const n = { ...t, calEventId: ev.id, calH: promH(t), calOwner: conn.email };
+      await doc("task", n, t.referente); Object.assign(t, n); es.promemoria = (es.promemoria || 0) + 1;
+    } catch (e) { console.warn("promemoria →", t.id, (e as any)?.message || e); }
+  }
+
   // --- calendario: da Google al gestionale + impegni per l'Agenda ---
   const tMin = new Date(Date.now() - 2 * 86400000).toISOString(), tMax = new Date(Date.now() + 90 * 86400000).toISOString();
   const evs: any[] = [];
@@ -249,7 +291,13 @@ async function syncUno(conn: any, D: any, secret: string, cronKey: string, scad:
   const impegni: any[] = [];
   for (const ev of evs) {
     const pv = ev.extendedProperties?.private || {};
-    if (pv.tkbTask) continue;
+    if (pv.tkbTask) {
+      // promemoria cancellato nel gestionale: si toglie anche l'avviso (solo quelli futuri)
+      if (ev.status !== "cancelled" && !D.taskById[pv.tkbTask] && ev.start?.dateTime && new Date(ev.start.dateTime).getTime() > Date.now()) {
+        try { await gJ(tok, CAL + "/" + encodeURIComponent(ev.id), { method: "DELETE" }); es.annullati++; } catch (_) { /* già tolto */ }
+      }
+      continue;
+    }
     const crmId = pv.tkbId || "";
     const m = crmId ? D.byId[crmId] : byGcal[ev.id];
     const w = quando(ev);
@@ -318,12 +366,14 @@ function contesto(D: any, nome: string, vede: boolean) {
 }
 
 async function datiComuni() {
-  const [A, P, C, M, Po] = await Promise.all([carica("amministratori"), carica("partner"), carica("condomini"), carica("incontri"), adm.from("docs").select("id").eq("coll", "posta")]);
+  const [A, P, C, M, T, Po] = await Promise.all([carica("amministratori"), carica("partner"), carica("condomini"), carica("incontri"), carica("task"), adm.from("docs").select("id").eq("coll", "posta")]);
   const BY: Record<string, any> = {};
   for (const x of [...A, ...P, ...C]) BY[x.id] = x;
   const byId: Record<string, any> = {};
   for (const m of M) byId[m.id] = m;
-  return { amministratori: A, partner: P, condomini: C, incontri: M, BY, byId, mailIdx: indiceMail(A, P), posta: new Set((Po.data || []).map((r: any) => r.id)) };
+  const taskById: Record<string, any> = {};
+  for (const t of T) taskById[t.id] = t;
+  return { amministratori: A, partner: P, condomini: C, incontri: M, task: T, taskById, BY, byId, mailIdx: indiceMail(A, P), posta: new Set((Po.data || []).map((r: any) => r.id)) };
 }
 
 async function sincronizza(filtro: string | null, scadMs: number) {

@@ -1085,6 +1085,23 @@ body.nologin .mtop{display:none}
 .login a{color:var(--menta)}
 nav.side>a .ni{color:var(--menta)!important;opacity:.9}nav.side>a.on .ni{color:var(--prugna)!important;opacity:1}
 body.nologin .fab,body.nologin .tabbar{display:none!important}
+/* posta del mattino e promemoria in Home */
+.mattino,.promo{margin:18px 0 0;padding:16px 16px 12px;border-radius:20px;background:var(--glassBg);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--glassBorder);box-shadow:var(--glassShadow)}
+.mhd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px}.mhd h2{margin:0;font-size:19px}.mhd small{color:var(--muted);font-size:13px}.mhd a{font-size:14px;font-weight:600;white-space:nowrap}
+.mm{padding:12px 0;border-top:.5px solid var(--sep)}.mm:first-of-type{border-top:0}
+.mmh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mmh .mt{margin-left:auto;color:var(--muted);font-size:13px}
+.mmo{font-weight:600;font-size:15px;margin-top:2px}.mms{margin:4px 0 8px;font-size:14.5px;color:var(--muted)}
+.mprow{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:6px 0;border-radius:14px;background:var(--fill2)}
+.mprow.si{background:var(--brandTint)}.mprow.no{opacity:.6}
+.mpk{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--brandDk);min-width:46px}.mpk.a{color:var(--blue)}
+.mpt{flex:1;min-width:0}.mpt b{display:block;font-weight:600;font-size:14.5px}.mpt small{display:block;color:var(--muted);font-size:12.5px}
+.mpb{display:flex;gap:6px;flex:none}
+.mma{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.plist{display:flex;flex-direction:column}.prow{display:flex;align-items:center;gap:10px;padding:8px 2px;border-top:.5px solid var(--sep)}.prow:first-child{border-top:0}
+.prow input{width:22px;height:22px;accent-color:var(--brand);flex:none}
+.plink{flex:1;min-width:0;text-align:left;border:0;background:none;padding:0;font:inherit;color:var(--ink);cursor:pointer}.plink b{display:block;font-weight:600;font-size:15px}.plink small{display:block;color:var(--muted);font-size:12.5px}
+.psep{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:10px 0 2px}
+@media (max-width:600px){.mprow{flex-wrap:wrap}.mpb{width:100%;justify-content:flex-end}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1860,6 +1877,67 @@ function taskCard(t){const late=t.scadenza&&t.scadenza<today()&&t.stato!=='Compl
 function taskTable(list){if(!list.length)return '<div class="empty">Nessuna attività.</div>';
   return `<div class="scroll"><table class="stack"><thead><tr><th>Attività</th><th>Stato</th><th>Scadenza</th><th>Tipologia</th><th>Condominio</th><th>Referente</th></tr></thead><tbody>${sortBy(list,t=>(t.stato==='Completata'?'1':'0')+(t.scadenza||'9'),1).map(t=>`<tr class="click" data-task="${h(t.id)}"><td>${h(t.titolo)}</td><td><span class="chip ${cls(t.stato)}">${h(t.stato)}</span></td><td class="nowrap ${t.scadenza&&t.scadenza<today()&&t.stato!=='Completata'?'red':''}">${h(fd(t.scadenza))}</td><td>${h(t.tipologia)}</td><td>${h(condName(t.condominioId))}</td><td>${h(t.referente)}</td></tr>`).join('')}</tbody></table></div>`}
 
+// ---------- posta del mattino: email arrivate, task proposte da aggiungere o no, attività da registrare ----------
+const decKey=(k,x)=>k==='t'?'t|'+nrm(x.titolo||''):'a|'+(x.data||'')+'|'+(x.ora||'')+'|'+(x.tipo||'');
+function postaMattino(){const lim=addDays(today(),-3);return sortBy(V('posta').filter(d=>(d.stato==='Proposta'||d.stato==='Nuova')&&d.gmailId&&(d.data||'')>=lim&&(!S.myName||!d.referente||d.referente===S.myName)),d=>(d.data||'')+(d.ora||''),-1)}
+function mailProp(d){if(!d||!d.scheda)return null;try{return aiNorm(d.scheda,null,d.testo||'',mailFromDoc(d))}catch(e){return null}}
+function mattinoHTML(){const L=postaMattino();if(!L.length)return '';const hr=new Date().getHours();
+  const tot=L.reduce((n,d)=>{const R=mailProp(d);return n+(R?R.tasks.filter(t=>!(d.dec||{})[decKey('t',t)]).length:0)},0);
+  const cn=id=>{const c=S.by[id];return c?c.nome:''};
+  return `<section class="mattino" aria-label="Posta da smistare"><div class="mhd"><div><h2>${hr<13&&L.some(d=>d.data===today())?'Posta di stamattina':'Posta da smistare'}</h2><small>${L.length} ${L.length===1?'email':'email'}${tot?` · ${tot} ${tot===1?'task proposta':'task proposte'}`:''}</small></div><a href="#posta">Tutta la posta</a></div>
+  ${L.slice(0,6).map(d=>{const R=mailProp(d),D=d.dec||{},m=mailFromDoc(d);
+    const riga=(k,x,i)=>{const st=D[decKey(k,x)];const sub=k==='t'?[x.cond&&!/^n\d+$/.test(x.cond)?cn(x.cond):'',x.scadenza?'entro '+fd(x.scadenza):'',x.urgenza==='Alta'?'urgente':''].filter(Boolean).join(' · '):[fdl(x.data),x.ora,x.cond&&!/^n\d+$/.test(x.cond)?cn(x.cond):''].filter(Boolean).join(' · ');
+      return `<div class="mprow ${st||''}"><span class="mpk ${k}">${k==='t'?'Task':'Agenda'}</span><span class="mpt"><b>${h(k==='t'?x.titolo:x.tipo+(x.nota?': '+x.nota:''))}</b>${sub?`<small>${h(sub)}</small>`:''}</span>${st==='si'?'<span class="chip ok">Aggiunta</span>':st==='no'?'<span class="chip">Scartata</span>':`<span class="mpb"><button class="btn sm" type="button" data-mpy="${h(d.id)}|${k}|${i}">Aggiungi</button><button class="btn ghost sm" type="button" data-mpn="${h(d.id)}|${k}|${i}" aria-label="Non aggiungere">No</button></span>`}</div>`};
+    return `<article class="mm"><div class="mmh"><b>${h(d.nome||d.da||'')}</b>${m.who?`<span class="chip">${h(mailWhoName(m.who))}</span>`:''}<span class="mt">${h(d.data===today()?(d.ora||'oggi'):fd(d.data).slice(0,5))}</span></div>
+      <div class="mmo">${h(d.oggetto||'')}</div>
+      ${R?`<p class="mms">${h(R.sintesi||'')}</p>${R.tasks.map((t,i)=>riga('t',t,i)).join('')}${R.apps.map((a,i)=>riga('a',a,i)).join('')}${!R.tasks.length&&!R.apps.length?'<p class="note">Nessuna task proposta: puoi registrarla come attività o ignorarla.</p>':''}`:`<p class="note">${d.erroreAi?'Proposta non pronta ('+h(d.erroreAi)+')':'L\'assistente la sta leggendo…'}</p>`}
+      <div class="mma"><button class="btn ghost sm" type="button" data-mreg="${h(d.id)}">Registra attività</button><button class="btn ghost sm" type="button" data-mign="${h(d.id)}">Ignora email</button></div></article>`}).join('')}
+  ${L.length>6?`<p class="note"><a href="#posta">Altre ${L.length-6} email</a></p>`:''}</section>`}
+async function mattinoDecidi(code,si){const [id,k,iS]=code.split('|');const d=S.by[id];if(!d)return;const R=mailProp(d);if(!R)return;const x=(k==='t'?R.tasks:R.apps)[+iS];if(!x)return;
+  const dec={...(d.dec||{})},key=decKey(k,x);if(dec[key])return;
+  const real=v=>v&&!/^n\d+$/.test(v)&&S.by[v]?v:'';const c=S.by[real(x.cond)];const ammId=c?.amministratoreId||R.ammId||'';
+  const rif=`Dall'email di ${d.nome||d.da} del ${fd(d.data)}: ${d.oggetto||''}`;
+  if(si){const ok=k==='t'?await save('task',{id:nid('t'),titolo:x.titolo.trim(),descrizione:[x.descrizione,rif].filter(Boolean).join('\n'),tipologia:x.tipologia,stato:'Da fare',scadenza:x.scadenza||addWork(today(),7),urgenza:x.urgenza,complessita:x.complessita,referente:myRef(),condominioId:real(x.cond),amministratoreId:ammId,origine:'Email',emailId:d.id,creata:today(),segmento:c?.segmento||'Acquisizione',aggiornamenti:[]},'Task aggiunta')
+      :await save('incontri',{id:nid('i'),data:x.data,ora:x.ora,durata:+x.durata||60,tipo:x.tipo,area:R.area,stato:'Pianificato',amministratoreId:ammId,partner:R.partner||'',referente:myRef(),luogo:x.luogo||(c?((c.indirizzo||c.nome)+(c.citta?', '+c.citta:'')):''),partecipanti:'',temi:[x.nota,rif].filter(Boolean).join('\n'),punti:c?[{condominioId:c.id,note:''}]:[],resoconto:''},'Appuntamento aggiunto in agenda');
+    if(!ok)return}
+  dec[key]=si?'si':'no';const tutte=[...R.tasks.map(t=>decKey('t',t)),...R.apps.map(a=>decKey('a',a))].every(z=>dec[z]);
+  const n={...d,dec};if(tutte)n.stato=Object.values(dec).includes('si')?'Task create':'Ignorata';await save('posta',n)}
+function mattinoRegistra(d){if(!d)return;const D=d.dec||{};const sch=d.scheda?{...d.scheda,task:(d.scheda.task||[]).filter(t=>!D[decKey('t',t)]),appuntamenti:(d.scheda.appuntamenti||[]).filter(a=>!D[decKey('a',{...a,ora:/^\d{1,2}:\d{2}$/.test(a.ora||'')?a.ora.padStart(5,'0'):''})])}:null;
+  const m=mailFromDoc(d);m.testo=d.testo||'';const testo=`Email di ${d.nome} <${d.da}>\nOggetto: ${d.oggetto}\n\n${d.testo||''}`;
+  if(sch)aiRecordDlg(null,{mail:m,scheda:sch,mailTesto:testo,stay:true});else aiRecordDlg(null,{mail:m,stay:true})}
+// le email salvate dal server senza proposta: l'app le prepara appena si apre
+let mdBusy=false;
+async function mailProposeDocs(){if(mdBusy||!S.myName)return;mdBusy=true;let n=0;
+  try{const L=V('posta').filter(d=>d.stato==='Nuova'&&!d.scheda&&d.testo&&d.referente===S.myName&&(d.tentativi||0)<2&&(d.data||'')>=addDays(today(),-7)).slice(0,6);
+    for(const d of L){try{const r=await aiCall({email:{da:d.da,nome:d.nome,oggetto:d.oggetto,data:d.data,testo:d.testo},oggi:today(),contesto:aiCtx(),modello:aiModello()});
+        if(r&&r.scheda){await save('posta',{...S.by[d.id],scheda:r.scheda,stato:r.scheda.rilevante===false?'Non rilevante':'Proposta',erroreAi:undefined});n++}}
+      catch(e){await save('posta',{...S.by[d.id],tentativi:(d.tentativi||0)+1,erroreAi:aiErrMsg(e)});if(['tetto','chiave_mancante','non_nel_team','offline'].includes(e.codice))break}}}
+  finally{mdBusy=false;if(n)toast(`Ho preparato ${n} ${n===1?'proposta':'proposte'} dalla posta`)}}
+
+// ---------- promemoria: cose da ricordare, anche senza incontro o telefonata ----------
+const RIPETI=[['','Una volta'],['giorno','Ogni giorno lavorativo'],['settimana','Ogni settimana'],['mese','Ogni mese']];
+const isProm=t=>t&&(t.promemoria||t.origine==='Promemoria');
+function promemoriaDlg(p={}){const isNew=!p.id;
+  const v0={titolo:'',scadenza:today(),ora:'',ripeti:'',condominioId:'',amministratoreId:'',descrizione:'',...p};
+  const F=[{k:'titolo',l:'Cosa devo ricordare',w:1},{k:'scadenza',l:'Giorno',t:'date'},{k:'ora',l:'Ora (facoltativa)',t:'time'},{k:'ripeti',l:'Ripeti',t:'select',o:RIPETI},
+    {k:'condominioId',l:'Condominio (facoltativo)',t:'select',o:condOpts(),empty:'— nessuno —'},{k:'amministratoreId',l:'Amministratore (facoltativo)',t:'select',o:ammOpts(),empty:'— nessuno —'},{k:'descrizione',l:'Note',t:'textarea',w:1,rows:2}];
+  const fn=async v=>{if(!v.titolo||!v.titolo.trim()){toast('Scrivi cosa ricordare');return false}if(!v.scadenza){toast('Scegli il giorno');return false}
+    const c=S.by[v.condominioId];const o={...p,...v,titolo:v.titolo.trim(),promemoria:true,origine:'Promemoria',stato:p.stato||'Da fare',tipologia:p.tipologia||tipoTask(v.titolo),urgenza:p.urgenza||'Media',complessita:'Piccola',referente:p.referente||myRef(),amministratoreId:v.amministratoreId||c?.amministratoreId||'',segmento:c?.segmento||'Acquisizione',aggiornamenti:p.aggiornamenti||[]};
+    if(isNew){o.id=nid('t');o.creata=today()}
+    if(!await save('task',o,isNew?'Promemoria aggiunto':'Promemoria salvato'))return false;
+    if(o.ora&&gOn()&&gValid()&&!gSrv()&&gPref('cal'))promCal(o).catch(()=>{});return true};
+  if(!isNew)fn.del=()=>del('task',p.id);
+  formDlg(isNew?'Nuovo promemoria':'Promemoria',F,v0,fn,`<p class="note">È una task tua, anche senza incontro o telefonata: compare in Home e in Agenda nel giorno scelto${gSrv()||gOn()?' e, se metti l\'ora, arriva come avviso in Google Calendar':''}.</p>`)}
+async function promCal(t){const st=hm(t.ora);const body={summary:'⏰ '+t.titolo,description:[t.descrizione,'Nel gestionale: '+location.origin+'/#task'].filter(Boolean).join('\n\n'),start:{dateTime:`${t.scadenza}T${t.ora}:00`,timeZone:'Europe/Rome'},end:{dateTime:`${t.scadenza}T${mh(Math.min(st+15,23*60+59))}:00`,timeZone:'Europe/Rome'},reminders:{useDefault:false,overrides:[{method:'popup',minutes:0}]},extendedProperties:{private:{tkbTask:t.id}}};
+  const ev=t.calEventId?await gJ('https://www.googleapis.com/calendar/v3/calendars/primary/events/'+encodeURIComponent(t.calEventId),{method:'PATCH',body:JSON.stringify(body)},false).catch(()=>null):null;
+  const e2=ev||await gJ('https://www.googleapis.com/calendar/v3/calendars/primary/events',{method:'POST',body:JSON.stringify(body)},false);await save('task',{...S.by[t.id],calEventId:e2.id})}
+function prossimaData(d,r){if(r==='giorno')return nextWork(d);if(r==='settimana')return addDays(d,7);if(r==='mese'){const x=new Date(d+'T12:00:00');x.setMonth(x.getMonth()+1);return iso(x)}return ''}
+function promHTML(){const td=today(),P=sortBy(myTasks().filter(t=>isProm(t)&&t.stato!=='Completata'),t=>(t.scadenza||'9')+(t.ora||''));
+  const ora=P.filter(t=>t.scadenza&&t.scadenza<=td),poi=P.filter(t=>!t.scadenza||t.scadenza>td).slice(0,3);
+  const riga=t=>{const late=t.scadenza<td;return `<div class="prow"><input type="checkbox" class="tdone" data-id="${h(t.id)}" aria-label="Fatto: ${h(t.titolo)}"><button type="button" class="lb plink" data-prom="${h(t.id)}"><b>${h(t.titolo)}</b><small class="${late?'red':''}">${h([t.scadenza===td?'oggi':fdl(t.scadenza),t.ora,RIPETI.find(r=>r[0]===(t.ripeti||''))[0]?'↻ '+RIPETI.find(r=>r[0]===t.ripeti)[1].toLowerCase():'',t.condominioId?condName(t.condominioId):''].filter(Boolean).join(' · '))}</small></button></div>`};
+  return `<section class="promo" aria-label="Promemoria"><div class="mhd"><div><h2>Promemoria</h2><small>${ora.length?ora.length+' per oggi':'Niente per oggi'}</small></div><button class="btn sm" type="button" id="hProm">+ Promemoria</button></div>
+  ${ora.length||poi.length?`<div class="plist">${ora.map(riga).join('')}${poi.length?`<div class="psep">Prossimi</div>${poi.map(riga).join('')}`:''}</div>`:'<p class="note">Aggiungi le cose da ricordare: una chiamata da fare, un documento da mandare, una scadenza.</p>'}</section>`}
+
 // ---------- viste ----------
 const views={};
 views.home=()=>{
@@ -1911,7 +1989,9 @@ views.home=()=>{
       ${tile('#clienti',I.cl,'#0f7a47','Clienti',`${C.length} condomini · ${nCli} clienti`)}
       ${tile('#mappa',I.mp,'#b45309','Mappa',stops?`Giro di oggi · ${stops} ${stops===1?'tappa':'tappe'}`:'Condomini vicini a te')}
     </div>
-    ${gOn()?`<a class="tile wide" href="#posta"><span class="ti">${ico(I.ml)}</span><b>Posta</b><small>${P.length?P.length+' da rivedere':'Nessuna mail da rivedere'}</small><span class="chev">›</span></a>`:''}
+    ${mattinoHTML()}
+    ${promHTML()}
+    ${gOn()||gSrv()?`<a class="tile wide" href="#posta"><span class="ti">${ico(I.ml)}</span><b>Posta</b><small>${P.length?P.length+' da rivedere':'Nessuna mail da rivedere'}</small><span class="chev">›</span></a>`:''}
     ${nextInc.length?`<div class="hubnext"><h2>Prossimi giorni</h2><div class="list">${nextInc.slice(0,5).map(m=>`<div class="lrow" data-go="inc-${h(m.id)}" tabindex="0"><span class="lt">${h(fd(m.data).slice(0,5))}<small>${h(m.ora||'')}</small></span><span class="lbar inc pl"></span><span class="lb"><b>${h(m.tipo)}${ammShort(m.amministratoreId)||m.partner?' · '+h(ammShort(m.amministratoreId)||m.partner):''}</b><small>${h((m.punti||[]).map(p=>condName(p.condominioId)).filter(Boolean).join(', ')||m.luogo||'')}</small></span></div>`).join('')}</div></div>`:''}
     <p class="more hubmore"><a href="#andamento">Numeri</a></p>
   </div>
@@ -1936,7 +2016,14 @@ function geoKey(o){const a=(o.indirizzo||'').trim();return a?a.toLowerCase()+'|'
 function geoOf(o){return o&&o.geo&&!o.geo.none&&o.geo.lat!=null?o.geo:null}
 const GEO_V=2;
 function needsGeo(o){const k=geoKey(o);return !!k&&(!o.geo||o.geo.q!==k||(o.geo.none&&o.geo.v!==GEO_V))}
+const GEOC_K='tkb-geo-cache';let GEOC=null;
+function geoCache(){if(!GEOC){try{GEOC=JSON.parse(lsGet(GEOC_K)||'{}')}catch(e){GEOC={}}}return GEOC}
+function geoCacheSet(k,v){const C=geoCache();C[k]={...v,t:Date.now()};const ks=Object.keys(C);if(ks.length>3000)ks.sort((a,b)=>C[a].t-C[b].t).slice(0,ks.length-3000).forEach(x=>delete C[x]);try{lsSet(GEOC_K,JSON.stringify(C))}catch(e){}}
 async function geocode(addr,citta,strict){
+  const ck=(strict?'s|':'l|')+String(addr||'').trim().toLowerCase()+'|'+(String(citta||'').trim()||CITTA_DEF).toLowerCase();
+  const hit=geoCache()[ck];if(hit&&(!hit.none||Date.now()-hit.t<7*864e5)){const {t,...g}=hit;return g}
+  const g=await geocodeRete(addr,citta,strict);if(g)geoCacheSet(ck,g);return g}
+async function geocodeRete(addr,citta,strict){
   addr=(addr||'').trim();citta=(citta||'').trim()||CITTA_DEF;if(!addr)return null;
   const m=addr.match(/^(.*?)[\s,]+(\d+)\s*[a-z]?\b/i),name=m?m[1].replace(/^(via|v\.|corso|c\.so|piazza|p\.zza|salita|vico|largo|viale)\s+/i,'').trim():addr,num=m?m[2]:'';
   const pre=(addr.match(/^(via|corso|piazza|salita|vico|largo|viale|passo|strada|scalinata|mura)\b/i)||[])[0];
@@ -1953,11 +2040,12 @@ async function geocode(addr,citta,strict){
     if(best){const a=best.address||{};return {lat:+(+best.lat).toFixed(6),lng:+(+best.lon).toFixed(6),label:[a.road,a.house_number].filter(Boolean).join(' ')+(a.suburb||a.city_district?' · '+(a.suburb||a.city_district):'')+(a.city&&a.city.toLowerCase()!==CITTA_DEF.toLowerCase()?' · '+a.city:''),prec:a.house_number?'civico':a.road?'via':'zona',src:'auto'}}}
   return {none:true,v:GEO_V}}
 const GEOQ=[];let geoBusy=false;
-function queueGeo(coll,id){if(!GEOQ.some(x=>x[1]===id))GEOQ.push([coll,id]);if(!geoBusy)runGeo()}
+function queueGeo(coll,id,prima){const i=GEOQ.findIndex(x=>x[1]===id);if(i>=0)GEOQ.splice(i,1);if(prima)GEOQ.unshift([coll,id]);else GEOQ.push([coll,id]);if(!geoBusy)runGeo()}
 async function runGeo(){geoBusy=true;S._geo=S._geo||{done:0,tot:0};S._geo.tot=Math.max(S._geo.tot,S._geo.done+GEOQ.length);
-  while(GEOQ.length){const [coll,id]=GEOQ.shift();const o=S.by[id];if(o&&needsGeo(o)){const k=geoKey(o);const g=await geocode(o.indirizzo,o.citta,coll==='condomini');const cur=S.by[id];if(g&&cur&&geoKey(cur)===k){await save(coll,{...cur,geo:{...g,q:k}})}}
-    S._geo.done++;const pe=$('#geoProg');if(pe)pe.textContent=`Ricerca posizioni: ${S._geo.done} di ${S._geo.tot}`}
-  geoBusy=false;S._geo=null;schedule()}
+  try{while(GEOQ.length){const [coll,id]=GEOQ.shift();
+    try{const o=S.by[id];if(o&&needsGeo(o)){const k=geoKey(o);const g=await geocode(o.indirizzo,o.citta,coll==='condomini');const cur=S.by[id];if(g&&cur&&geoKey(cur)===k){S._geoSaving=true;try{await save(coll,{...cur,geo:{...g,q:k}})}finally{S._geoSaving=false}if(S._map)S._map.dirty=true}}}catch(e){console.warn('posizione',id,e)}
+    S._geo.done++;const pe=$('#geoProg');if(pe)pe.textContent=`Ricerca posizioni: ${S._geo.done} di ${S._geo.tot}`}}
+  finally{geoBusy=false;S._geo=null;schedule()}}
 function geoTargets(){return [...V('condomini').map(o=>['condomini',o]),...V('partner').filter(p=>!isConc(p)).map(o=>['partner',o]),...V('amministratori').map(o=>['amministratori',o])].filter(([c,o])=>needsGeo(o)&&(S.vedeTutto||c!=='condomini'||o.referente===S.myName))}
 function glOk(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}}
 function loadGL(){if(!glOk())return Promise.resolve();const add=(tag,attrs)=>new Promise(r=>{const e=document.createElement(tag);Object.assign(e,attrs);e.onload=()=>r(true);e.onerror=()=>r(false);document.head.appendChild(e)});
@@ -2236,7 +2324,7 @@ async function mailBody(m){if(m&&m.testo)return m.testo;try{const j=await gJ(`ht
   return txt.slice(0,8000)||m.snippet}catch(e){return m.snippet}}
 const gmailLink=m=>`https://mail.google.com/mail/u/${encodeURIComponent(S.email||0)}/#all/${m.thread||m.id}`;
 const mailWhoName=w=>!w?'':w.k==='a'?ammShort(w.id):(S.by[w.id]||{}).nome||'';
-const mailFromDoc=d=>({id:d.gmailId,thread:d.thread,em:d.da,nome:d.nome,oggetto:d.oggetto,data:Date.parse((d.data||today())+'T12:00:00'),snippet:'',who:d.ammId?{k:'a',id:d.ammId}:d.partnerId?{k:'p',id:d.partnerId}:null});
+const mailFromDoc=d=>({id:d.gmailId,thread:d.thread,em:d.da,nome:d.nome,oggetto:d.oggetto,data:Date.parse((d.data||today())+'T12:00:00'),snippet:d.snippet||'',testo:d.testo||'',who:d.ammId?{k:'a',id:d.ammId}:d.partnerId?{k:'p',id:d.partnerId}:null});
 let propBusy=false;
 async function mailPropose(){if(propBusy||!gPref('prop')||!S._mail||gSrv())return;propBusy=true;let n=0;
   try{const since=Date.now()-7*864e5;const L=S._mail.list.filter(m=>m.who&&!mailStato(m)&&m.data>=since).slice(0,10);
@@ -2376,6 +2464,11 @@ views.andamento=()=>{
 const CHAT_K='tkb-chat-chiusa';const chatChiusa=()=>lsGet(CHAT_K)==='1';
 views.home.after=()=>{{const t=$('#hChatT');if(t)t.onclick=()=>{lsSet(CHAT_K,chatChiusa()?'':'1');render();if(!chatChiusa()){const f=$('#hFeed');if(f)f.scrollTop=f.scrollHeight}}}document.querySelectorAll('[data-cst2]').forEach(a=>a.onclick=()=>{S.ui.cliStato=a.dataset.cst2});const r=$('#hRec'),ta=$('#hTxt');document.querySelectorAll('[data-qc]').forEach(c=>c.onclick=()=>{if(!ta)return;const t=c.dataset.qc;ta.value=ta.value.trim()?ta.value.replace(/\s*$/,'\n')+t:t;lsSet(AI_DRAFT,ta.value);ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);ta.dispatchEvent(new Event('input'))});if(ta){ta.oninput=()=>{lsSet(AI_DRAFT,ta.value);ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,260)+'px'};micToField(document,'hMic','#hTxt',()=>lsSet(AI_DRAFT,ta.value))}
   document.querySelectorAll('[data-prop]').forEach(x=>x.onclick=()=>rivediProposta(S.by[x.dataset.prop]));
+  document.querySelectorAll('[data-mpy],[data-mpn]').forEach(b=>b.onclick=async()=>{b.disabled=true;await mattinoDecidi(b.dataset.mpy||b.dataset.mpn,!!b.dataset.mpy)});
+  document.querySelectorAll('[data-mreg]').forEach(b=>b.onclick=()=>mattinoRegistra(S.by[b.dataset.mreg]));
+  document.querySelectorAll('[data-mign]').forEach(b=>b.onclick=()=>{const d=S.by[b.dataset.mign];if(d)mailSegna(mailFromDoc(d),'Ignorata')});
+  {const hp=$('#hProm');if(hp)hp.onclick=()=>promemoriaDlg()}document.querySelectorAll('[data-prom]').forEach(b=>b.onclick=()=>promemoriaDlg(S.by[b.dataset.prom]));
+  setTimeout(mailProposeDocs,300);
   document.querySelectorAll('[data-res]').forEach(x=>x.onclick=()=>recordDlg(S.by[x.dataset.res]));
   if(r)r.onclick=()=>{const v=ta?ta.value.trim():'';if(v.length>=15){aiRecordDlg(null,{testo:v})}else aiRecordDlg(null)};wireTaskRows();
   const f=$('#hFeed');if(f)f.scrollTop=f.scrollHeight;document.querySelectorAll('[data-cmr]').forEach(b=>b.onclick=()=>{const [c,i]=b.dataset.cmr.split(':');cmMarkRead(c,i);render()});const tt=$('#hTaskTile');if(tt)tt.addEventListener('click',()=>{if(document.querySelector('.tile.warn'))S.ui.tQuando='Scadute'});const al=$('#hAllLate');if(al)al.onclick=()=>{S.ui.tQuando='Scadute'}};
@@ -2386,7 +2479,9 @@ function taskRow(t){const td=today();const late=t.scadenza&&t.scadenza<td&&t.sta
     <div class="td ${late?'red':''}">${t.scadenza?h(fdl(t.scadenza)):'<span class="muted">senza data</span>'}</div>
     <button class="btn ghost sm noopen tpost" data-id="${h(t.id)}" title="Sposta di una settimana" aria-label="Rimanda di una settimana">+7 gg</button></div>`}
 function wireTaskRows(){
-  document.querySelectorAll('.tdone').forEach(cb=>cb.onchange=async()=>{const t=S.by[cb.dataset.id];if(!t)return;const o=JSON.parse(JSON.stringify(t));o.stato=cb.checked?'Completata':'Da fare';if(cb.checked)o.completata=today();else delete o.completata;await save('task',o,cb.checked?'Task completata':'Task riaperta')});
+  document.querySelectorAll('.tdone').forEach(cb=>cb.onchange=async()=>{const t=S.by[cb.dataset.id];if(!t)return;const o=JSON.parse(JSON.stringify(t));o.stato=cb.checked?'Completata':'Da fare';if(cb.checked)o.completata=today();else delete o.completata;
+    if(await save('task',o,cb.checked?(isProm(t)?'Promemoria fatto':'Task completata'):'Task riaperta')&&cb.checked&&isProm(t)&&t.ripeti&&!t.prossimoId){const nx=prossimaData(t.scadenza&&t.scadenza>today()?t.scadenza:today(),t.ripeti);
+      if(nx){const n={...JSON.parse(JSON.stringify(t)),id:nid('t'),scadenza:nx,stato:'Da fare',creata:today(),aggiornamenti:[],calEventId:''};delete n.completata;delete n.prossimoId;if(await save('task',n)){await save('task',{...S.by[o.id],prossimoId:n.id});toast('Prossimo promemoria: '+fdl(nx))}}}});
   document.querySelectorAll('.tpost').forEach(b=>b.onclick=async()=>{const t=S.by[b.dataset.id];if(!t)return;const o=JSON.parse(JSON.stringify(t));const from=o.scadenza&&o.scadenza>today()?o.scadenza:today();o.scadenza=addDays(from,7);o.aggiornamenti=[...(o.aggiornamenti||[]),{data:today(),testo:'Rimandata al '+fd(o.scadenza),autore:S.myName||''}];await save('task',o,'Rimandata al '+fd(o.scadenza))});
 }
 views.task=()=>{
@@ -2401,13 +2496,13 @@ views.task=()=>{
   T=sortBy(T,t=>(t.stato==='Completata'?'2':t.scadenza?'0'+t.scadenza:'1')+t.titolo);
   const all=V('task').filter(t=>t.stato!=='Completata');
   const cnt=k=>all.filter(W[k]).length;
-  return `<div class="head"><div><h1>Task</h1><p class="sub">${all.length} aperte${S.ref?' · '+h(S.ref):' · tutti i referenti'}</p></div><div class="bar"><button class="btn ghost" id="tEmail">Da un'email</button><button class="btn" id="tNew">Nuova task</button></div></div>
+  return `<div class="head"><div><h1>Task</h1><p class="sub">${all.length} aperte${S.ref?' · '+h(S.ref):' · tutti i referenti'}</p></div><div class="bar"><button class="btn ghost" id="tEmail">Da un'email</button><button class="btn ghost" id="tProm">+ Promemoria</button><button class="btn" id="tNew">Nuova task</button></div></div>
   <div class="steps" style="margin-bottom:12px">${['','Scadute','Oggi','Questa settimana','Senza scadenza'].map(k=>`<button data-q="${h(k)}" class="${(u.tQuando||'')===k?'on':''}">${k||'Tutte'}${k?' '+cnt(k):''}</button>`).join('')}</div>
   <form class="quick" id="tQuick"><input id="qT" placeholder="Aggiungi al volo: es. Risentire Capurro per Amarena 3" aria-label="Nuova task"><input type="date" id="qD" value="${h(addDays(td,7))}" aria-label="Scadenza"><select id="qC" aria-label="Condominio">${opts(condOpts(),'','Condominio (facoltativo)')}</select><button class="btn" type="submit">Aggiungi</button></form>
   <div class="bar"><input class="grow" id="tQ" placeholder="Cerca task, condominio, amministratore" value="${h(u.tQ||'')}"><select id="tSt">${opts(['Aperte','Da fare','In corso','Completata','Tutte'],st)}</select><select id="tTip">${opts(TIPI_T,u.tTip||'','Tutte le tipologie')}</select></div>
   ${T.length?`<div class="tlist">${T.slice(0,400).map(taskRow).join('')}</div>`:'<div class="empty">Nessuna task con questi filtri.</div>'}`;
 };
-views.task.after=()=>{const u=S.ui;
+views.task.after=()=>{{const tp=$('#tProm');if(tp)tp.onclick=()=>promemoriaDlg()}const u=S.ui;
   $('#tNew').onclick=()=>editTask();$('#tEmail').onclick=emailDlg;
   document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{u.tQuando=b.dataset.q;render()});
   $('#tQ').oninput=e=>{u.tQ=e.target.value;rerenderKeep('#tQ')};$('#tSt').onchange=e=>{u.tStato=e.target.value;render()};$('#tTip').onchange=e=>{u.tTip=e.target.value;render()};
@@ -2983,8 +3078,8 @@ const CFG=window.TEKNE_CONFIG||{};
 const sb=(window.supabase&&CFG.supabaseUrl&&CFG.supabaseAnonKey&&!/INSERISCI/.test(CFG.supabaseUrl))?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey):null;
 function myRef(){return (S.ref&&S.ref!=='__nessuno__'?S.ref:'')||S.myName||refs()[0]||''}
 function applyRow(r){if(!r||!COLLS.includes(r.coll)){if(r&&r.coll==='impegni'){S.gimp=S.gimp||{};S.gimp[r.id]=r.data;return}if(r&&r.coll==='config'){S.cfg=S.cfg||{};S.cfg[r.id]=r.data;if(r.id==='meta')S.meta=r.data}return}
-  const L=S.d[r.coll];const i=L.findIndex(x=>x.id===r.id);const o={...r.data,id:r.id};if(i>=0)L[i]=o;else L.push(o);S.by[r.id]=o}
-function dropRow(coll,id){if(!COLLS.includes(coll))return;S.d[coll]=S.d[coll].filter(x=>x.id!==id);delete S.by[id]}
+  const L=S.d[r.coll];const i=L.findIndex(x=>x.id===r.id);const o={...r.data,id:r.id};if(i>=0)L[i]=o;else L.push(o);S.by[r.id]=o;if(S.loaded)snapSave()}
+function dropRow(coll,id){if(!COLLS.includes(coll))return;S.d[coll]=S.d[coll].filter(x=>x.id!==id);delete S.by[id];if(S.loaded)snapSave()}
 async function save(coll,obj,msg){
   if(!sb){toast('Database non configurato');return false}
   if(S.ro&&coll!=='commenti'){toast('Sei in sola lettura: puoi lasciare un commento');return false}
@@ -2994,11 +3089,21 @@ async function save(coll,obj,msg){
   const {error}=await sb.from('docs').upsert(row);
   if(error){toast(/row-level security|permission/i.test(error.message)?'Non hai i permessi per modificare questa scheda':'Salvataggio non riuscito: '+error.message);return false}
   const prevP=coll==='condomini'&&S.by[o.id]?!!S.by[o.id].privato:!!o.privato;
-  applyRow(row);schedule();if(msg)toast(msg);if(coll==='condomini'&&prevP!==!!o.privato)cascadePrivato(o);if(['condomini','partner','amministratori'].includes(coll)&&needsGeo(o)&&!(coll==='partner'&&isConc(o)))queueGeo(coll,o.id);calHook(coll,o);return true}
+  applyRow(row);schedule();if(msg)toast(msg);if(coll==='condomini'&&prevP!==!!o.privato)cascadePrivato(o);if(['condomini','partner','amministratori'].includes(coll)&&needsGeo(o)&&!(coll==='partner'&&isConc(o))&&!S._geoSaving){queueGeo(coll,o.id,true);toast('Cerco la nuova posizione sulla mappa…')}calHook(coll,o);return true}
 async function del(coll,id){const prev=S.by[id];const {error}=await sb.from('docs').delete().match({coll,id});if(error){toast('Eliminazione non riuscita');return false}dropRow(coll,id);calHook(coll,prev,true);schedule();toast('Eliminato');return true}
+// ---------- copia locale dei dati (IndexedDB): l'app si apre subito con l'ultima copia e poi si aggiorna ----------
+const CDB={};
+function cdbOpen(){if(CDB.p)return CDB.p;CDB.p=new Promise(res=>{try{const r=indexedDB.open('tkb-cache',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});return CDB.p}
+async function cdbDo(mode,fn){const db=await cdbOpen();if(!db)return null;return new Promise(res=>{try{const t=db.transaction('kv',mode);const q=fn(t.objectStore('kv'));t.oncomplete=()=>res(q&&q.result!==undefined?q.result:null);t.onerror=t.onabort=()=>res(null)}catch(e){res(null)}})}
+const cdbGet=k=>cdbDo('readonly',st=>st.get(k)),cdbSet=(k,v)=>cdbDo('readwrite',st=>st.put(v,k)),cdbClear=()=>cdbDo('readwrite',st=>st.clear());
+const cacheKey=()=>'dati:'+String(S.email||'').toLowerCase();
+function snapRows(){const R=[];for(const c of COLLS)for(const o of S.d[c]||[])R.push({coll:c,id:o.id,data:o});for(const [id,d] of Object.entries(S.cfg||{}))R.push({coll:'config',id,data:d});for(const [id,d] of Object.entries(S.gimp||{}))R.push({coll:'impegni',id,data:d});return R}
+let snapT=null;function snapSave(subito){clearTimeout(snapT);snapT=setTimeout(()=>{if(!S.email||!S.loaded||S.daCache)return;cdbSet(cacheKey(),{t:Date.now(),rows:snapRows(),membri:(S.team&&S.team.membri)||[]})},subito?0:4000)}
+async function snapLoad(){const sn=await cdbGet(cacheKey());if(!sn||!Array.isArray(sn.rows)||!Array.isArray(sn.membri)||!sn.membri.length)return false;
+  S.team={membri:sn.membri};setupWho();for(const c of COLLS)S.d[c]=[];S.meta=null;for(const r of sn.rows)applyRow(r);index();S.daCache=sn.t;S.loaded=true;return true}
 async function loadAll(){
   const all=[];for(let from=0;;from+=1000){const {data,error}=await sb.from('docs').select('coll,id,data').neq('coll','backup').order('coll').order('id').range(from,from+999);if(error)throw error;all.push(...data);if(data.length<1000)break}
-  for(const c of COLLS)S.d[c]=[];S.meta=null;for(const r of all)applyRow(r);index()}
+  for(const c of COLLS)S.d[c]=[];S.meta=null;S.gimp=null;for(const r of all)applyRow(r);index();S.daCache=null;snapSave(true)}
 async function loadTeam(){const {data,error}=await sb.from('membri').select('email,nome,ruolo').order('nome');if(!error)S.team={membri:data||[]};setupWho()}
 let rtChan=null;
 function subscribeLive(){if(rtChan)return;
@@ -3042,7 +3147,7 @@ function profiloDlg(){const M=(S.team&&S.team.membri)||[];const me=(S.email||'')
     root.querySelector('#pfN').oninput=live;root.querySelector('#pfC').oninput=live;
     root.querySelector('#pfOk').onclick=()=>{const n=root.querySelector('#pfN').value.trim(),c=root.querySelector('#pfC').value.trim();if(!n){toast('Scrivi il tuo nome');return}
       lsSet(PROF_KEY,JSON.stringify({email:me,membro:S.myName,nome:capz(n),cognome:capz(c)}));closeDlg();applyProfilo();toast('Ciao '+capz(n)+'!');render()}})}
-async function logout(){await sb.auth.signOut();location.hash='home'}
+async function logout(){try{await cdbClear();localStorage.removeItem('tkb-geo-cache');GEOC=null}catch(e){}await sb.auth.signOut();location.hash='home'}
 
 // ---------- team e ruoli ----------
 function setupWho(){
@@ -3194,10 +3299,12 @@ async function start(session){
   if(!session){loginView();return}
   document.body.classList.remove('nologin');
   $('#main').innerHTML='<p class="muted">Caricamento dei dati…</p>';
+  let daCache=false;try{daCache=await snapLoad();if(daCache)render()}catch(e){daCache=false}
   try{await loadTeam();await loadAll();S.loaded=true;setTimeout(()=>{if(S.ruolo&&!profilo()&&!dlg.open)profiloDlg()},400);gsrvStato();gsrvRitorno();if(gId())loadGIS().catch(()=>{});if(gOn()&&gValid()&&!gSrv())mailLoad(false).then(()=>schedule()).catch(()=>{});
     try{if(S.vedeTutto){const r=localStorage.getItem('tkRef');if(r&&refs().includes(r)){S.ref=r;setupWho()}}}catch(e){}
     subscribeLive();render()}
-  catch(e){$('#main').innerHTML='<div class="banner">Non riesco a leggere i dati: '+h(e.message||'')+'. Controlla di aver eseguito lo schema del database (README, passo 2).</div>'}
+  catch(e){if(daCache){toast('Sei offline: vedi i dati salvati su questo dispositivo il '+new Date(S.daCache).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}));render();return}
+    $('#main').innerHTML='<div class="banner">Non riesco a leggere i dati: '+h(e.message||'')+'. Controlla di aver eseguito lo schema del database (README, passo 2).</div>'}
 }
 async function init(){
   if(!sb){loginView();return}
@@ -3316,5 +3423,6 @@ $('#refSel').onchange=e=>{S.ref=e.target.value;try{localStorage.setItem('tkRef',
 init().catch(e=>{$('#main').innerHTML='<p class="red">Avvio non riuscito: '+h(e&&e.message||'')+'</p>'});
 }
 </script>
+<script>if('serviceWorker' in navigator&&!navigator.webdriver&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 </body>
 </html>

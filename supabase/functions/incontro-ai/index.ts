@@ -86,6 +86,22 @@ const chiave = (nome: string, lista: string) => {
   try { return Object.values(JSON.parse(Deno.env.get(lista) || "{}"))[0] as string || ""; } catch (_) { return ""; }
 };
 
+// client "di servizio": funziona sia con la vecchia chiave service_role (JWT) sia con le nuove chiavi sb_secret_…,
+// che vanno mandate solo nell'intestazione apikey (non come Bearer)
+const isJwt = (k: string) => k.split(".").length === 3;
+function clientServizio(url: string, key: string) {
+  return createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: {
+      fetch: (input: any, init: any = {}) => {
+        const h = new Headers(init.headers || {});
+        if (!isJwt(key)) { h.set("apikey", key); if (h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization"); }
+        return fetch(input, { ...init, headers: h });
+      },
+    },
+  });
+}
+
 const TIPI = ["Incontro", "Sopralluogo", "Telefonata", "Videochiamata", "Email", "Messaggio", "Assemblea", "Intervento", "Offerta", "Contratto", "Incontro partner", "Nota"];
 const TIPI_APP = ["Incontro", "Sopralluogo", "Videochiamata", "Assemblea", "Intervento", "Incontro partner", "Telefonata"];
 const FASI = ["Prospect", "Sopralluogo", "Offerta", "In assemblea", "Cliente", "Perso"];
@@ -226,8 +242,8 @@ Deno.serve(async (req) => {
 
     // chi chiama deve essere un membro del team
     const url = Deno.env.get("SUPABASE_URL")!;
-    const svc = chiave("SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEYS");
-    const adm = svc ? createClient(url, svc, { auth: { persistSession: false } }) : null;
+    const svc = chiave("SUPABASE_SECRET_KEYS_X", "SUPABASE_SECRET_KEYS") || chiave("SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEYS");
+    const adm = svc ? clientServizio(url, svc) : null;
     let me: any = null, u: any = null;
     const servizio = req.headers.get("x-tkb-servizio");
     if (servizio) {
