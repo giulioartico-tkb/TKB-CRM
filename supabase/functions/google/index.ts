@@ -458,6 +458,17 @@ Deno.serve(async (req) => {
       if (!k || req.headers.get("x-tkb-servizio") !== k) return json({ errore: "non_autorizzato" }, 403);
       return json(await sincronizza(null, Date.now() + 110000));
     }
+    if (az === "diag") {
+      // controllo temporaneo: quale passaggio non funziona (nessun segreto nella risposta)
+      const tipo = (x: string) => !x ? "vuota" : isJwt(x) ? "jwt" : x.slice(0, 9);
+      const r1 = await adm.from("membri").select("email").limit(1);
+      const sb = createClient(URL_SB, req.headers.get("apikey") || ANON, { global: { headers: { Authorization: req.headers.get("Authorization") || "" } } });
+      const u = await sb.auth.getUser();
+      const em = u.data?.user?.email?.toLowerCase() || "";
+      const r2 = em ? await adm.from("membri").select("nome").eq("email", em).maybeSingle() : null;
+      return json({ svc: tipo(SVC), anon: tipo(ANON), envSR: !!Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), envSK: !!Deno.env.get("SUPABASE_SECRET_KEYS"),
+        membri: r1.error ? "errore: " + r1.error.message : (r1.data || []).length, utente: em ? "ok" : (u.error?.message || "nessuno"), trovato: r2 ? (r2.error ? "errore: " + r2.error.message : !!r2.data) : null });
+    }
     const me = await utente(req);
     if (!me) return json({ errore: "non_autenticato" }, 401);
     if (az === "collega") {
