@@ -1112,9 +1112,11 @@ body.capo .profmenu select{display:block!important}
 /* dashboard del capo */
 .cdash .hello h1{margin-bottom:4px}
 .cfil{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:10px 0 6px}
-.cref,.cper{display:flex;gap:6px;flex-wrap:wrap}
-.cref button,.cper button{border:0;border-radius:999px;background:var(--fill);color:var(--ink);font:inherit;font-size:14px;font-weight:600;padding:7px 14px;min-height:36px;cursor:pointer}
-.cref button.on,.cper button.on{background:var(--brand);color:var(--onBrand)}
+.cper{display:flex;gap:6px;flex-wrap:wrap}
+.csel{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px}.csel select{font:inherit;font-size:15px;font-weight:600;min-height:40px;min-width:220px;padding:6px 36px 6px 14px;border-radius:12px;border:1px solid var(--glassBorder);background:var(--glassBg);color:var(--ink)}
+body.capo .csel select{display:inline-block!important}
+.cper button{border:0;border-radius:999px;background:var(--fill);color:var(--ink);font:inherit;font-size:14px;font-weight:600;padding:7px 14px;min-height:36px;cursor:pointer}
+.cper button.on{background:var(--brand);color:var(--onBrand)}
 .csec{font-size:17px;margin:22px 0 10px}
 .ckpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .ck{padding:14px 16px;border-radius:18px;background:var(--glassBg);border:1px solid var(--glassBorder);box-shadow:var(--glassShadow);display:flex;flex-direction:column;gap:2px}
@@ -3340,6 +3342,7 @@ async function start(session){
     $('#main').innerHTML='<div class="banner">Non riesco a leggere i dati: '+h(e.message||'')+'. Controlla di aver eseguito lo schema del database (README, passo 2).</div>'}
 }
 // ---------- dashboard del capo ----------
+const CAPO_NASCOSTI=['Pascasi','Rusconi','Foresti','Brasia'];
 function capoHomeHTML(){const td=today(),u=S.ui,P=+(u.capoP||30),dal=addDays(td,-P+1),prima=addDays(td,-2*P+1),R=S.ref||'';
   const perRef=(coll,r)=>S.d[coll].filter(x=>!r||x.referente===r||(x.referenti||[]).includes(r));
   const I=perRef('incontri',R).filter(m=>m.stato!=='Annullato'),C=perRef('condomini',R),O=S.d.offerte.filter(o=>!R||o.referente===R||(S.by[o.condominioId]||{}).referente===R),T=perRef('task',R);
@@ -3363,7 +3366,7 @@ function capoHomeHTML(){const td=today(),u=S.ui,P=+(u.capoP||30),dal=addDays(td,
   const CM=sortBy(S.d.commenti.filter(c=>!R||c.referente===R),c=>c.quando||'',-1).slice(0,5);
   const pl=P===7?'7 giorni':P===30?'30 giorni':'3 mesi';
   return `<div class="cdash"><div class="hello"><p class="sub">${h(new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))} · sola lettura, puoi commentare</p><h1>Ciao ${h(S.capoNome||'Jacopo')}</h1></div>
-  <div class="cfil"><div class="cref" role="group" aria-label="Referente"><button type="button" class="ro-ok ${!R?'on':''}" data-capref="" aria-pressed="${!R}">Tutto il team</button>${refs_.map(r=>`<button type="button" class="ro-ok ${R===r?'on':''}" data-capref="${h(r)}" aria-pressed="${R===r}">${h(r)}</button>`).join('')}</div>
+  <div class="cfil"><label class="csel"><span>Referente</span><select id="capoRef" class="ro-ok"><option value="">Tutto il team</option>${refs_.map(r=>`<option value="${h(r)}" ${R===r?'selected':''}>${h(r)}</option>`).join('')}</select></label>
     <div class="cper" role="group" aria-label="Periodo">${[[7,'Settimana'],[30,'Mese'],[90,'Trimestre']].map(([v,l])=>`<button type="button" class="ro-ok ${P===v?'on':''}" data-capp="${v}" aria-pressed="${P===v}">${l}</button>`).join('')}</div></div>
   <h2 class="csec">${R?h(R):'Tutto il team'} · ultimi ${pl}</h2>
   <div class="ckpi">${kpi(svolti.length,'incontri svolti',diff(svolti.length,svoltiPrima.length))}${kpi(sopr,'sopralluoghi','')}${kpi(prossimi.length,'appuntamenti in programma','nei prossimi 14 giorni')}${kpi(offP.length,'offerte inviate',offImp?eur(offImp):'')}${kpi(nuoviCli,'nuovi clienti',nuoviCont?nuoviCont+' nuovi contatti':'')}${kpi(scadute.length,'task scadute',aperte.length+' aperte in tutto',scadute.length?'warn':'')}</div>
@@ -3375,7 +3378,8 @@ function capoHomeHTML(){const td=today(),u=S.ui,P=+(u.capoP||30),dal=addDays(td,
   <section><h2 class="csec">Prossimi appuntamenti</h2>${prossimi.length?`<div class="list">${prossimi.slice(0,6).map(riga).join('')}</div>`:'<div class="empty">Nessun appuntamento nei prossimi 14 giorni.</div>'}
   ${CM.length?`<h2 class="csec">Commenti recenti</h2><div class="list">${CM.map(c=>`<div class="lrow" data-cm="${h(c.tcoll)}:${h(c.tid)}" tabindex="0"><span class="lt">${CM_SVG}</span><span class="lbar inc"></span><span class="lb"><b>${h(c.autore||'')}</b><small>${h(c.titolo||'')} · «${h(String(c.testo||'').slice(0,90))}»</small></span></div>`).join('')}</div>`:''}</section></div>
   <p class="note">Apri un incontro per leggere il resoconto e le task che ne sono nate; da Clienti apri un condominio o un amministratore per la sua storia completa. Su ogni scheda c'è «Commenta»: il commento arriva al referente.</p></div>`}
-function capoHomeWire(){document.querySelectorAll('[data-capref]').forEach(b=>b.onclick=()=>{S.ref=b.dataset.capref;const sel=$('#refSel');if(sel)sel.value=S.ref;render()});
+function capoHomeWire(){const cs=$('#capoRef');if(cs)cs.onchange=()=>{S.ref=cs.value;const sel=$('#refSel');if(sel)sel.value=S.ref;render()};
+  document.querySelectorAll('[data-capref]').forEach(b=>b.onclick=()=>{S.ref=b.dataset.capref;const sel=$('#refSel');if(sel)sel.value=S.ref;render()});
   document.querySelectorAll('[data-capp]').forEach(b=>b.onclick=()=>{S.ui.capoP=+b.dataset.capp;render()})}
 // ---------- link del capo: la stessa app, in sola lettura, con i commenti ----------
 const CAPO_K='tkb-capo';
@@ -3388,6 +3392,7 @@ async function loadCapo(){let rows,refsC;
     rows=[];for(const k of ['incontri','task','amministratori','condomini','offerte'])for(const x of v.data[k]||[])rows.push({coll:k,id:x.id,data:x});
     refsC=[...new Set(rows.map(x=>x.data.referente).filter(Boolean))].sort();S.capoTit=v.data.titolo;S.capoCommenti=false}
   refsC=[...new Set([...refsC,...rows.filter(x=>['condomini','incontri'].includes(x.coll)).map(x=>x.referente||x.data.referente).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'it'));
+  refsC=refsC.filter(n=>!CAPO_NASCOSTI.includes(n));
   S.capoNome=S.capoNome||'Jacopo';S.team={membri:refsC.map(n=>({email:'',nome:n,ruolo:'Referente'}))};
   for(const c of COLLS)S.d[c]=[];S.meta=null;for(const x of rows)applyRow(x);index();S.capoT=Date.now()}
 async function startCapo(tok){Object.assign(S,{capo:tok,session:{user:{email:''}},email:'',ruolo:'Supervisore',ro:true,vedeTutto:true,gestore:false,locked:false,ref:'',myName:''});
