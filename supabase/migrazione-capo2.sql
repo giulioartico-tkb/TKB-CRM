@@ -11,6 +11,7 @@ begin
   if c is null then return null; end if;
   return jsonb_build_object(
     'titolo', coalesce(nullif(c ->> 'titolo',''), 'Aggiornamenti Tekne Bio'),
+    'nome', coalesce(nullif(c ->> 'nome',''), 'Jacopo'),
     'generato', to_char(now() at time zone 'Europe/Rome', 'YYYY-MM-DD"T"HH24:MI'),
     'referenti', (select coalesce(jsonb_agg(m.nome order by m.nome), '[]'::jsonb) from public.membri m where m.ruolo <> 'Supervisore'),
     'docs', (select coalesce(jsonb_agg(jsonb_build_object('coll', d.coll, 'id', d.id, 'referente', d.referente, 'data', d.data)), '[]'::jsonb)
