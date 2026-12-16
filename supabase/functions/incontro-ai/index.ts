@@ -17,9 +17,9 @@ const NV_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
 const NV_MODELLO = "nvidia/nemotron-3.5-lightning-30b-a3b";
 
 // Estrae l'oggetto JSON della scheda da una risposta OpenAI-compatibile (tool call o testo).
-function schedaDaOpenAI(out: any): any {
+function schedaDaOpenAI(out: any, nome = "registra_evento"): any {
   const msg = out?.choices?.[0]?.message || {};
-  const tc = (msg.tool_calls || []).find((t: any) => t?.function?.name === "registra_evento") || (msg.tool_calls || [])[0];
+  const tc = (msg.tool_calls || []).find((t: any) => t?.function?.name === nome) || (msg.tool_calls || [])[0];
   const prova = (t: string) => {
     if (!t) return null;
     t = String(t).replace(/<think>[\s\S]*?<\/think>/g, "").trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
@@ -30,21 +30,21 @@ function schedaDaOpenAI(out: any): any {
   };
   let o = tc ? (typeof tc.function.arguments === "string" ? prova(tc.function.arguments) : tc.function.arguments) : null;
   if (!o) o = prova(msg.content || "");
-  if (o && o.registra_evento && typeof o.registra_evento === "object") o = o.registra_evento;
-  if (o && o.arguments && typeof o.arguments === "object" && !o.tipo) o = o.arguments;
+  if (o && o[nome] && typeof o[nome] === "object") o = o[nome];
+  if (o && o.arguments && typeof o.arguments === "object" && !o.tipo && !o.titoli) o = o.arguments;
   return o && typeof o === "object" ? o : null;
 }
 
-async function chiamaNvidia(key: string, sistema: string, domanda: string, ragiona: boolean) {
+async function chiamaNvidia(key: string, sistema: string, domanda: string, ragiona: boolean, strumento: any = STRUMENTO) {
   const base: any = {
     model: NV_MODELLO,
     messages: [{ role: "system", content: sistema }, { role: "user", content: domanda }],
-    tools: [{ type: "function", function: { name: STRUMENTO.name, description: STRUMENTO.description, parameters: STRUMENTO.input_schema } }],
+    tools: [{ type: "function", function: { name: strumento.name, description: strumento.description, parameters: strumento.input_schema } }],
     temperature: 0.3, top_p: 0.95, max_tokens: ragiona ? 12000 : 6000,
     chat_template_kwargs: { enable_thinking: ragiona },
   };
   // prima chiede la funzione in modo esplicito; se il servizio non lo accetta riprova in modo più permissivo
-  const scelte: any[] = [{ type: "function", function: { name: "registra_evento" } }, "required", "auto"];
+  const scelte: any[] = [{ type: "function", function: { name: strumento.name } }, "required", "auto"];
   let ultimo: any = null;
   for (const tool_choice of scelte) {
     const r = await fetch(NV_URL, {
@@ -58,7 +58,7 @@ async function chiamaNvidia(key: string, sistema: string, domanda: string, ragio
     if (r.status === 429) return { errore: "limite", messaggio: "Troppe richieste al servizio gratuito NVIDIA (circa 40 al minuto): riprova tra un minuto.", status: 429 };
     if (r.status === 401 || r.status === 403) return { errore: "chiave", messaggio: "La chiave NVIDIA non è valida o è scaduta: generane una nuova su build.nvidia.com.", status: 502 };
     if (!r.ok) { ultimo = out; if (r.status === 400 || r.status === 422) continue; return { errore: "api", messaggio: out?.error?.message || out?.detail || `Errore NVIDIA ${r.status}`, status: 502 }; }
-    const scheda = schedaDaOpenAI(out);
+    const scheda = schedaDaOpenAI(out, strumento.name);
     if (scheda) return { scheda, uso: out.usage || null };
     ultimo = { error: { message: "risposta senza scheda" } };
   }
@@ -174,15 +174,15 @@ const STRUMENTO = {
         items: {
           type: "object",
           properties: {
-            titolo: { type: "string", description: "imperativo, breve (es. 'Inviare offerta FC')" },
+            titolo: { type: "string", description: "chiaro da solo, ritrovabile in un elenco: azione + oggetto (servizio, documento) + condominio o amministratore (es. 'Inviare l'offerta FC per Isola del Vescovo 191', 'Followup dell'offerta RQ+SE per Napoli 66-66A-72')" },
             descrizione: { type: "string" },
             condominio: { type: "string", description: "id del condominio (o nome se nuovo); vuoto se generale" },
-            scadenza: { type: "string", description: "AAAA-MM-GG" },
+            scadenza: { type: "string", description: "Lascia vuoto: le scadenze per ora non si gestiscono." },
             urgenza: { type: "string", enum: ["Alta", "Media", "Bassa"] },
             complessita: { type: "string", enum: ["Piccola", "Media", "Grande"] },
             tipologia: { type: "string", enum: ["Commerciale", "Gestione"] },
           },
-          required: ["titolo", "scadenza", "urgenza", "complessita", "tipologia"],
+          required: ["titolo", "urgenza", "complessita", "tipologia"],
         },
       },
       appuntamenti: {
@@ -209,6 +209,27 @@ const STRUMENTO = {
   },
 };
 
+const STRUMENTO_TITOLI = {
+  name: "titoli_task",
+  description: "Restituisce i titoli riscritti delle task, nello stesso ordine.",
+  input_schema: {
+    type: "object",
+    properties: {
+      titoli: {
+        type: "array",
+        items: { type: "object", properties: { i: { type: "number", description: "indice della task ricevuta" }, titolo: { type: "string" } }, required: ["i", "titolo"] },
+      },
+    },
+    required: ["titoli"],
+  },
+};
+const REGOLE_TITOLI = `Riscrivi il titolo di ogni task perché sia chiaro letto da solo in un elenco e facile da ritrovare.
+- Forma: azione + oggetto (servizio con la sigla, documento, pagamento, impianto) + "per" + condominio (scritto esattamente come nel campo condominio). Se non c'è un condominio: "con" + amministratore. Esempio: titolo "Followup", condominio "Isola del Vescovo 191", contesto offerta FC → "Followup dell'offerta FC per Isola del Vescovo 191".
+- Usa solo quello che c'è nel titolo, nella descrizione e nel contesto (incontro, offerte aperte, note): non inventare servizi, importi o persone. Se il contesto non dice di cosa è il followup, scrivi "Followup per <condominio>".
+- Mantieni le sigle (FC, SE, RQ, CT, PdC, ACS, C+M+III) e i nomi di persone/aziende presenti.
+- Italiano, maiuscola iniziale, niente punto finale, massimo 90 caratteri.
+- Se il titolo è già chiaro e contiene il condominio o l'amministratore, restituiscilo uguale (al massimo con i nomi corretti).`;
+
 const GLOSSARIO = `Tekne Bio è una ESCo di Genova che lavora con condomini, amministratori di condominio e gestori immobiliari, dalla parte commerciale (acquisizione) alla gestione degli impianti.
 Sigle: FC = fornitura combustibile; SE = servizio energia; RQ = riqualificazione (centrale termica); CT = centrale termica; PdC = pompa di calore; C+M+III = conduzione + manutenzione + terzo responsabile; L = lavori (commesse con preventivo); ACS = acqua calda sanitaria; SDP = ESCo concorrente di Genova; IREN, Europam = concorrenti/fornitori.
 Fasi del condominio: Prospect → Sopralluogo → Offerta → In assemblea → Cliente (oppure Perso).`;
@@ -217,7 +238,7 @@ const REGOLE = `Regole:
 - Riconosci amministratori, condomini, impianti e partner confrontando con gli elenchi: la trascrizione vocale storpia i nomi (es. "effe ci" = FC, "Cappuro" = Capurro). Usa l'id solo se ragionevolmente sicuro; se incerto metti certo=false e una domanda in "dubbi" (es. "Hai detto 'Cappuro': intendevi Capurro?"). Se non c'è in elenco: id vuoto e nuovo=true.
 - I condomini sono identificati di solito da via + civico (es. "Firenze 17"). Se il condominio citato appartiene all'amministratore coinvolto è più probabile che sia quello.
 - Tipo: incontro di persona = Incontro; al telefono = Telefonata; email = Email; WhatsApp/SMS = Messaggio; visita tecnica = Sopralluogo; lavoro su un impianto = Intervento; invio offerta = Offerta; firma = Contratto; altro = Nota.
-- Task: una per ogni azione da fare, titolo all'imperativo. Scadenze in AAAA-MM-GG calcolate da OGGI ("domani", "venerdì", "entro fine mese", "tra due settimane"). Se non detta: 7 giorni lavorativi, 2 se urgente.
+- Task: una per ogni azione da fare. Il titolo deve essere chiaro anche letto da solo in un elenco: azione + oggetto (servizio con la sigla, documento, pagamento) + "per" + nome del condominio come scritto nell'elenco (o "con" + amministratore se non c'è un condominio). Mai titoli generici come "Followup", "Sentire", "Offerta": scrivi "Followup dell'offerta FC per Isola del Vescovo 191". Massimo 90 caratteri. Scadenza: lasciala vuota.
 - Urgenza: Alta se c'è una scadenza vicina, un'assemblea, un guasto, una richiesta esplicita di fretta; Bassa per cose "quando capita"; altrimenti Media.
 - Complessità: Piccola (circa 1 ora: telefonata, email, sollecito), Media (mezza giornata: offerta, sopralluogo, conteggi), Grande (una giornata o più: progetto, diagnosi, capitolato).
 - Se serve vedersi (sopralluogo, incontro, assemblea) con una data anche indicativa, mettilo in "appuntamenti" e non tra le task.
@@ -228,6 +249,7 @@ const REGOLE = `Regole:
 - Task: solo le azioni dette o promesse nel racconto; non aggiungere passi successivi che nessuno ha nominato.
 - Interlocutori: solo le persone esterne (amministratore, consiglieri, tecnici), mai il referente Tekne.
 - Sintesi: una frase breve all'indicativo, senza ripetere "referente Tekne" (es. "Vargiu chiede l'offerta di rinnovo del servizio energia per Elsa 16").
+- Nomi: in sintesi, temi, resoconto, note, task e appuntamenti scrivi amministratori, condomini e partner come sono scritti negli elenchi (es. se è stato detto "Banti" e corrisponde a Libanti, scrivi Libanti), mai la forma storpiata della trascrizione.
 - Non inventare nulla che non sia stato detto. Il resoconto deve essere fedele e professionale.`;
 
 Deno.serve(async (req) => {
@@ -325,6 +347,43 @@ Rispondi solo con il racconto.`;
       const testoF = (of.content || []).filter((x: any) => x.type === "text").map((x: any) => x.text).join("\n").trim();
       if (!testoF) return json({ errore: "risposta_vuota", messaggio: "Non sono riuscito a leggere gli appunti." }, 502);
       return json({ ok: true, testo: testoF, modello: modelloF, costo: cf, speso: speso + cf, tetto });
+    }
+
+    // titoli delle task resi chiari (Nemotron se c'è la chiave, altrimenti Claude Haiku)
+    if (Array.isArray(body.titoli)) {
+      const lista = body.titoli.slice(0, 40).map((t: any, i: number) => ({
+        i, titolo: String(t?.titolo || "").slice(0, 200), descrizione: String(t?.descrizione || "").slice(0, 400),
+        condominio: String(t?.condominio || "").slice(0, 120), amministratore: String(t?.amministratore || "").slice(0, 120),
+        origine: String(t?.origine || "").slice(0, 40), contesto: String(t?.contesto || "").slice(0, 700),
+      })).filter((t: any) => t.titolo);
+      if (!lista.length) return json({ ok: true, titoli: [] });
+      const domandaT = `Task da riscrivere (JSON):\n${JSON.stringify(lista)}\n\nRispondi chiamando la funzione titoli_task con un titolo per ogni task (stesso indice i).`;
+      const sistemaT = `${GLOSSARIO}\n\n${REGOLE_TITOLI}`;
+      let titoli: any[] | null = null, usoT: any = null, motoreT = "";
+      if (nvKey) {
+        const r: any = await chiamaNvidia(nvKey, sistemaT, domandaT, false, STRUMENTO_TITOLI);
+        if (r.scheda && Array.isArray(r.scheda.titoli)) { titoli = r.scheda.titoli; usoT = r.uso; motoreT = "nvidia"; }
+        else if (!key) return json({ errore: r.errore || "risposta_vuota", messaggio: r.messaggio || "Titoli non riscritti." }, r.status || 502);
+      }
+      if (!titoli && key) {
+        const rr = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+          body: JSON.stringify({ model: MODELLI.veloce, max_tokens: 2000, system: sistemaT, tools: [STRUMENTO_TITOLI], tool_choice: { type: "tool", name: STRUMENTO_TITOLI.name }, messages: [{ role: "user", content: domandaT }] }),
+        });
+        const oo = await rr.json();
+        if (!rr.ok) return json({ errore: "api", messaggio: oo?.error?.message || `Errore ${rr.status}` }, 502);
+        titoli = (oo.content || []).find((b: any) => b.type === "tool_use")?.input?.titoli || [];
+        usoT = oo.usage; motoreT = "anthropic";
+      }
+      if (adm) {
+        await adm.from("docs").upsert({
+          coll: "aiuso", id: `u${mese}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, referente: me.nome,
+          data: { giorno: oggi, modello: motoreT === "nvidia" ? NV_MODELLO : MODELLI.veloce, motore: motoreT, tipo: "titoli", uso: usoT || null, costo: motoreT === "anthropic" ? costo(MODELLI.veloce, usoT) : 0, esito: "ok" }, updated_by: u.user.email,
+        });
+      }
+      const pul = (x: any) => String(x || "").replace(/<think>[\s\S]*?<\/think>/g, "").replace(/^["'«\s]+|["'»\s.]+$/g, "").replace(/\s+/g, " ").trim().slice(0, 120);
+      return json({ ok: true, motore: motoreT, titoli: (titoli || []).filter((t: any) => t && Number.isInteger(+t.i) && pul(t.titolo)).map((t: any) => ({ i: +t.i, titolo: pul(t.titolo) })) });
     }
 
     const em = body.email;
