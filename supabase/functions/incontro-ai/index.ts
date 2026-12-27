@@ -4,6 +4,9 @@
 // e Anthropic Claude (a consumo, segreto ANTHROPIC_API_KEY). Si sceglie in config "ai".motore ("nvidia" | "anthropic");
 // senza scelta si usa NVIDIA se la sua chiave c'è. Le chiavi restano qui, mai nel browser. Solo chi è nel team può chiamarla.
 // Tetto di spesa mensile (solo Anthropic): config "ai".tetto; consumi registrati in docs coll "aiuso".
+// v4: "storia" (il dossier del cliente costruito dall'app con i dati del CRM) come contesto del racconto;
+//     "registrazione" (trascrizione di un incontro registrato: testi lunghi, più persone che parlano);
+//     "briefing" (riassunto di preparazione prima di un incontro, solo dai dati del CRM).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 const MODELLI: Record<string, string> = { veloce: "claude-haiku-5-5", preciso: "claude-sonnet-5-5" };
@@ -64,6 +67,22 @@ async function chiamaNvidia(key: string, sistema: string, domanda: string, ragio
   }
   return { errore: "risposta_vuota", messaggio: "Il modello NVIDIA non ha restituito una scheda valida: riprova, o scegli Claude in Impostazioni. " + (ultimo?.error?.message || ""), status: 502 };
 }
+// risposta in testo libero (briefing), senza funzioni
+async function testoNvidia(key: string, sistema: string, domanda: string) {
+  const r = await fetch(NV_URL, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ model: NV_MODELLO, messages: [{ role: "system", content: sistema }, { role: "user", content: domanda }], temperature: 0.3, top_p: 0.95, max_tokens: 4000, chat_template_kwargs: { enable_thinking: false } }),
+  });
+  const t = await r.text();
+  let out: any = null;
+  try { out = JSON.parse(t); } catch { out = { error: { message: t.slice(0, 300) } }; }
+  if (r.status === 429) return { errore: "limite", messaggio: "Troppe richieste al servizio gratuito NVIDIA: riprova tra un minuto.", status: 429 };
+  if (!r.ok) return { errore: "api", messaggio: out?.error?.message || out?.detail || `Errore NVIDIA ${r.status}`, status: 502 };
+  const testo = String(out?.choices?.[0]?.message?.content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+  return testo ? { testo, uso: out.usage || null } : { errore: "risposta_vuota", messaggio: "Il modello NVIDIA non ha risposto.", status: 502 };
+}
+
 const ORIGINI = ["https://tkb-crm.pages.dev", "http://localhost:8788", "https://crm.test"];
 
 function cors(origin: string | null) {
@@ -250,7 +269,20 @@ const REGOLE = `Regole:
 - Interlocutori: solo le persone esterne (amministratore, consiglieri, tecnici), mai il referente Tekne.
 - Sintesi: una frase breve all'indicativo, senza ripetere "referente Tekne" (es. "Vargiu chiede l'offerta di rinnovo del servizio energia per Elsa 16").
 - Nomi: in sintesi, temi, resoconto, note, task e appuntamenti scrivi amministratori, condomini e partner come sono scritti negli elenchi (es. se è stato detto "Banti" e corrisponde a Libanti, scrivi Libanti), mai la forma storpiata della trascrizione.
-- Non inventare nulla che non sia stato detto. Il resoconto deve essere fedele e professionale.`;
+- Non inventare nulla che non sia stato detto. Il resoconto deve essere fedele e professionale.
+- STORIA DEL CLIENTE (se presente): serve solo a capire nomi, impianti e riferimenti ("l'offerta di cui parlavamo", "il guasto della settimana scorsa"). Non riportare nel resoconto cose che non sono state dette ora.
+- Task già aperte nella STORIA: non ricrearle. Se il racconto dice che una è stata fatta o è superata, scrivilo in "dubbi" (es. "Segnare come completata: Inviare l'offerta FC per Firenze 17?").
+- REGISTRAZIONE (se il testo è la trascrizione di un incontro registrato): parlano più persone, indicate come "Persona A", "Persona B"... Capisci dal contesto chi è il referente Tekne e chi l'amministratore o i condomini; negli interlocutori metti i nomi solo se vengono detti. Ricava decisioni, richieste, numeri e impegni presi da ciascuno; ignora saluti e chiacchiere. Il resoconto può essere più lungo (fino a 25 righe) e diviso per argomenti.`;
+
+const REGOLE_BRIEFING = `Prepari il BRIEFING che il referente Tekne legge sul telefono prima di un incontro. Usa SOLO l'incontro e la STORIA forniti: non inventare nulla; se un dato manca scrivi "non risulta".
+Struttura, con questi titoli in maiuscolo e sotto elenchi puntati con "•":
+CHI INCONTRI: studio o amministratore, persone già sentite, condomini coinvolti con la fase.
+A CHE PUNTO SIAMO: 2-4 righe sulla situazione commerciale e di gestione.
+ULTIMI CONTATTI: i 3-6 fatti più utili, con la data (gg/mm/aaaa).
+IMPEGNI APERTI: task aperte (segnala le scadute) e offerte in sospeso, con chi deve fare cosa.
+IMPIANTI E CONTRATTI: solo i dati utili all'incontro (tipo, potenza, combustibile, manutentore, contratti e scadenze).
+DA TOCCARE NELL'INCONTRO: 3-6 punti o domande concrete che derivano dalla storia.
+Al massimo 35 righe, frasi brevi, italiano. Scrivi i nomi esattamente come nella storia.`;
 
 Deno.serve(async (req) => {
   const h = cors(req.headers.get("origin"));
@@ -386,8 +418,45 @@ Rispondi solo con il racconto.`;
       return json({ ok: true, motore: motoreT, titoli: (titoli || []).filter((t: any) => t && Number.isInteger(+t.i) && pul(t.titolo)).map((t: any) => ({ i: +t.i, titolo: pul(t.titolo) })) });
     }
 
+    // dossier del cliente costruito dall'app (solo dati che chi chiama può già vedere)
+    const storia = String(body.storia || "").slice(0, 24000).trim();
+
+    // briefing prima di un incontro
+    if (body.briefing) {
+      if (!storia) return json({ errore: "storia_vuota", messaggio: "Non c'è ancora storia per questo cliente." }, 400);
+      const giornoB = new Date(oggi + "T12:00:00").toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      const sistemaB = `${GLOSSARIO}\n\n${REGOLE_BRIEFING}`;
+      const domandaB = `OGGI è ${giornoB} (${oggi}). Il briefing è per ${me.nome}.\n\nINCONTRO DA PREPARARE:\n${JSON.stringify(body.briefing).slice(0, 2000)}\n\nSTORIA DEL CLIENTE (dal CRM):\n"""\n${storia}\n"""`;
+      let testoB = "", usoB: any = null, cB = 0, modB = "";
+      if (motore === "nvidia") {
+        const r: any = await testoNvidia(nvKey!, sistemaB, domandaB);
+        if (r.errore) return json({ errore: r.errore, messaggio: r.messaggio }, r.status || 502);
+        testoB = r.testo; usoB = r.uso; modB = NV_MODELLO;
+      } else {
+        modB = MODELLI.veloce;
+        const rr = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          headers: { "x-api-key": key!, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+          body: JSON.stringify({ model: modB, max_tokens: 2500, system: sistemaB, messages: [{ role: "user", content: domandaB }] }),
+        });
+        const oo = await rr.json();
+        if (!rr.ok) return json({ errore: "api", messaggio: oo?.error?.message || `Errore ${rr.status}` }, 502);
+        testoB = (oo.content || []).filter((x: any) => x.type === "text").map((x: any) => x.text).join("\n").trim();
+        usoB = oo.usage; cB = costo(modB, usoB);
+      }
+      if (adm) {
+        await adm.from("docs").upsert({
+          coll: "aiuso", id: `u${mese}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, referente: me.nome,
+          data: { giorno: oggi, modello: modB, motore, tipo: "briefing", uso: usoB, costo: cB, esito: testoB ? "ok" : "vuoto" }, updated_by: u.user.email,
+        });
+      }
+      if (!testoB) return json({ errore: "risposta_vuota", messaggio: "Briefing non generato: riprova." }, 502);
+      return json({ ok: true, testo: testoB, modello: modB, motore, costo: cB });
+    }
+
     const em = body.email;
-    const testo = String(em ? (em.testo || "") : (body.testo || "")).slice(0, 20000).trim();
+    const reg = !em && !!body.registrazione;
+    const testo = String(em ? (em.testo || "") : (body.testo || "")).slice(0, reg ? 160000 : 20000).trim();
     if (!em && testo.length < 10) return json({ errore: "testo_corto", messaggio: "Racconta qualcosa di più." }, 400);
 
     const ctx = body.contesto || {};
@@ -402,15 +471,18 @@ PARTNER (nome | tipo):\n${elenco(ctx.partner, (p) => `${p.nome} | ${p.tipo || ""
 
     const giorno = new Date(oggi + "T12:00:00").toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
     const pianificato = body.pianificato ? `\nL'utente sta registrando un appuntamento già in agenda: ${JSON.stringify(body.pianificato)}. Usa questi dati se il racconto non dice altro.` : "";
+    const storiaTxt = storia ? `\n\nSTORIA DEL CLIENTE (dal CRM, solo per contesto):\n"""\n${storia}\n"""` : "";
     const domanda = em
       ? `OGGI è ${giorno} (${oggi}). Referente Tekne destinatario: ${me.nome}.\n\nEmail ricevuta da ${em.nome || ""} <${em.da || ""}> il ${em.data || ""}.\nOggetto: ${em.oggetto || ""}\nTesto:\n"""\n${testo || "(vuoto)"}\n"""\n\nRegistrala come evento di tipo Email (rilevante=false se non riguarda clienti, condomini o impianti).`
-      : `OGGI è ${giorno} (${oggi}). Referente Tekne che racconta: ${me.nome}.${pianificato}\n\nRacconto (trascrizione vocale o messaggio, può contenere errori):\n"""\n${testo}\n"""`;
+      : reg
+        ? `OGGI è ${giorno} (${oggi}). Referente Tekne presente all'incontro: ${me.nome}.${pianificato}${storiaTxt}\n\nREGISTRAZIONE dell'incontro (trascrizione automatica, più persone, può contenere errori sui nomi):\n"""\n${testo}\n"""`
+        : `OGGI è ${giorno} (${oggi}). Referente Tekne che racconta: ${me.nome}.${pianificato}${storiaTxt}\n\nRacconto (trascrizione vocale o messaggio, può contenere errori):\n"""\n${testo}\n"""`;
     if (motore === "nvidia") {
       const ris: any = await chiamaNvidia(nvKey!, `${GLOSSARIO}\n\n${REGOLE}\n\nRispondi SOLO chiamando la funzione registra_evento, in italiano.\n\n${contesto}`, domanda, body.modello === "preciso");
       if (adm) {
         await adm.from("docs").upsert({
           coll: "aiuso", id: `u${mese}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, referente: me.nome,
-          data: { giorno: oggi, modello: NV_MODELLO, motore, tipo: em ? "email" : "racconto", uso: ris.uso || null, costo: 0, esito: ris.errore || "ok" }, updated_by: u.user.email,
+          data: { giorno: oggi, modello: NV_MODELLO, motore, tipo: em ? "email" : reg ? "registrazione" : "racconto", uso: ris.uso || null, costo: 0, esito: ris.errore || "ok" }, updated_by: u.user.email,
         });
       }
       if (ris.errore) return json({ errore: ris.errore, messaggio: ris.messaggio }, ris.status || 502);
@@ -423,7 +495,7 @@ PARTNER (nome | tipo):\n${elenco(ctx.partner, (p) => `${p.nome} | ${p.tipo || ""
       headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
       body: JSON.stringify({
         model: modello,
-        max_tokens: 4000,
+        max_tokens: reg ? 8000 : 4000,
         system: [
           { type: "text", text: `${GLOSSARIO}\n\n${REGOLE}` },
           { type: "text", text: contesto, cache_control: { type: "ephemeral" } },
@@ -439,7 +511,7 @@ PARTNER (nome | tipo):\n${elenco(ctx.partner, (p) => `${p.nome} | ${p.tipo || ""
     if (adm) {
       await adm.from("docs").upsert({
         coll: "aiuso", id: `u${mese}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, referente: me.nome,
-        data: { giorno: oggi, modello, tipo: em ? "email" : "racconto", uso: out.usage, costo: c }, updated_by: u.user.email,
+        data: { giorno: oggi, modello, tipo: em ? "email" : reg ? "registrazione" : "racconto", uso: out.usage, costo: c }, updated_by: u.user.email,
       });
     }
     const tool = (out.content || []).find((x: any) => x.type === "tool_use");

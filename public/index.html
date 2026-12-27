@@ -1577,6 +1577,62 @@ async function aiCall(body){
     const st=error.context&&error.context.status;
     throw {codice:j&&j.errore||(st===404?'non_installata':'rete'),messaggio:j&&j.messaggio||(st===404?'La funzione AI non è ancora installata in Supabase.':error.message||'Collegamento non riuscito')}}
   return data}
+// ---------- contesto del cliente per l'AI: dossier (storia) e parole chiave per la trascrizione ----------
+// Il contesto si ricava ogni volta dal database, che è sempre aggiornato: niente indice separato da tenere allineato.
+const clip=(t,n)=>{t=String(t||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n-1)+'…':t};
+function ctxIds(inc,R){const conds=new Set();let amm=inc&&inc.amministratoreId||'';
+  for(const p of (inc&&inc.punti||[]))if(p.condominioId)conds.add(p.condominioId);
+  if(R){for(const c of (R.conds||[]))if(c.id)conds.add(c.id);if(R.ammId)amm=R.ammId}
+  if(!amm)for(const id of conds){const c=S.by[id];if(c&&c.amministratoreId){amm=c.amministratoreId;break}}
+  return {amm:amm&&S.by[amm]?amm:'',conds:[...conds].filter(id=>S.by[id])}}
+const OFF_CHIUSE=['Accettata','Persa'];
+function dossier(inc,O={}){const {amm,conds}=ctxIds(inc,O.R);if(!amm&&!conds.length)return '';const max=O.max||18000,out=[];const a=amm&&S.by[amm];
+  if(a){out.push(`AMMINISTRATORE: ${ammName(a.id)}${a.referente?' · referente Tekne '+a.referente:''}${a.note?'\nNote: '+clip(a.note,300):''}`);
+    const altri=S.d.condomini.filter(c=>c.amministratoreId===a.id&&!conds.includes(c.id));
+    if(altri.length)out.push(`Altri condomini dello studio (${altri.length}): `+altri.slice(0,40).map(c=>`${c.nome} (${c.stato||'—'})`).join(', '))}
+  for(const id of conds){const c=S.by[id];const L=[`CONDOMINIO ${c.nome}${c.indirizzo&&c.indirizzo!==c.nome?' – '+c.indirizzo:''}${c.citta?', '+c.citta:''} · fase ${c.stato||'—'}${c.referente?' · referente '+c.referente:''}${c.unita?' · '+c.unita+' unità':''}`];
+    const I=impList(c);if(I.length)L.push('Impianti: '+I.map(i=>impDesc(i)+(i.manutentore?' · manutentore '+i.manutentore:'')+(i.scadenzaContratto?' · contratto in scadenza il '+fd(i.scadenzaContratto):'')).join(' | '));
+    const cm=(c.commesse||[]).filter(x=>x.stato==='Attiva');if(cm.length)L.push('Contratti attivi: '+cm.map(x=>`${x.codice} ${x.servizio||''}${x.fine?' fino al '+fd(x.fine):''}`).join(' | '));
+    const off=S.d.offerte.filter(o=>o.condominioId===id&&!OFF_CHIUSE.includes(o.stato));if(off.length)L.push('Offerte aperte: '+off.map(o=>`${(o.servizi||[]).join('+')} ${o.stato}${o.dataInvio?' (inviata il '+fd(o.dataInvio)+')':''}${o.dataAssemblea?' · assemblea '+fd(o.dataAssemblea):''}`).join(' | '));
+    out.push(L.join('\n'))}
+  const T=S.d.task.filter(t=>t.stato!=='Completata'&&(conds.includes(t.condominioId)||(amm&&t.amministratoreId===amm)));
+  if(T.length)out.push('TASK APERTE:\n'+sortBy(T,t=>t.scadenza||t.creata||'').slice(0,30).map(t=>`• ${t.titolo} · ${t.stato}${t.urgenza?' · urgenza '+t.urgenza.toLowerCase():''}${t.scadenza?' · scadenza '+fd(t.scadenza)+(t.scadenza<today()?' (SCADUTA)':''):''}${t.referente?' · '+t.referente:''}`).join('\n'));
+  const M=sortBy(S.d.incontri.filter(m=>(!inc||m.id!==inc.id)&&m.stato!=='Annullato'&&((amm&&m.amministratoreId===amm)||(m.punti||[]).some(p=>conds.includes(p.condominioId)))),m=>m.data||'',-1);
+  const fut=M.filter(m=>m.data>today()).reverse(),pas=M.filter(m=>m.data<=today());
+  if(fut.length)out.push('IN PROGRAMMA:\n'+fut.slice(0,5).map(m=>`• ${fd(m.data)} ${m.ora||''} ${m.tipo}${m.temi?': '+clip(m.temi,160):''}`).join('\n'));
+  if(pas.length)out.push('ULTIMI CONTATTI (dal più recente):\n'+pas.slice(0,12).map((m,k)=>`• ${fd(m.data)} ${m.tipo}${m.referente?' ('+m.referente+')':''}: ${clip(m.sintesi||m.temi||(m.punti||[]).map(p=>p.note).join(' '),k<3?220:140)}${k<3&&m.resoconto?'\n  Resoconto: '+clip(m.resoconto,k===0?1500:700):''}`).join('\n'));
+  const note=[];for(const id of conds)for(const e of (S.by[id].eventi||[]))note.push({d:e.data||'',t:S.by[id].nome+': '+e.testo});
+  if(a)for(const e of (a.eventi||[]))note.push({d:e.data||'',t:e.testo});
+  if(note.length)out.push('NOTE DI STORIA:\n'+sortBy(note,e=>e.d,-1).slice(0,15).map(e=>`• ${fd(e.d)} ${clip(e.t,200)}`).join('\n'));
+  const txt=out.join('\n\n');return txt.length>max?txt.slice(0,max-1)+'…':txt}
+// parole chiave per la trascrizione: nomi che il riconoscimento vocale storpia (studio, persone, condomini, impianti, fornitori)
+const PAROLE_FISSE=['Tekne Bio','centrale termica','servizio energia','fornitura combustibile','terzo responsabile','conduzione e manutenzione','pompa di calore','riqualificazione','teleriscaldamento','ripartitori','contabilizzazione','acqua calda sanitaria','assemblea condominiale','amministratore di condominio','SDP','IREN','PdR','REMI'];
+function paroleChiave(inc,R){const {amm,conds}=ctxIds(inc,R),P=[];const add=x=>{x=String(x||'').replace(/\s+/g,' ').trim();if(x.length>=2&&x.split(' ').length<=6)P.push(x)};
+  const a=amm&&S.by[amm];
+  if(a){add(a.ragioneSociale);add(a.cognome);add([a.nome,a.cognome].filter(Boolean).join(' '));add(ammShort(a.id))}
+  for(const m of S.d.incontri)if(amm&&m.amministratoreId===amm&&m.partecipanti)for(const p of String(m.partecipanti).split(/[,;]/))add(p.split(/\s[–-]\s/)[0]);
+  for(const id of conds){const c=S.by[id];add(c.nome);add(c.indirizzo);add(c.fuochista);add(c.tecnico);for(const i of impList(c)){add(i.marca);add(i.manutentore);add(i.contrattoEsistente)}}
+  if(a)for(const c of S.d.condomini)if(c.amministratoreId===a.id)add(c.nome);
+  for(const p of V('partner'))add(p.nome);
+  for(const r of refs())add(r);
+  PAROLE_FISSE.forEach(add);
+  if(!amm&&!conds.length){for(const x of V('amministratori').slice(0,300))add(ammShort(x.id));for(const c of V('condomini').slice(0,400))add(c.nome)}
+  const seen=new Set();return P.filter(x=>{const k=nrm(x);if(!k||seen.has(k))return false;seen.add(k);return true}).slice(0,1000)}
+// ---------- registrazione audio di un incontro → testo (funzione "trascrivi", AssemblyAI in UE) ----------
+const TR_JOB='tkb-trascrizione';
+async function trCall(body){if(!sb||!sb.functions)throw {messaggio:'Database non configurato'};
+  const {data,error}=await sb.functions.invoke('trascrivi',{body});
+  if(error){let j=null;try{j=error.context&&await error.context.json()}catch(e){}const st=error.context&&error.context.status;
+    throw {codice:j&&j.errore||(st===404?'non_installata':'rete'),messaggio:j&&j.messaggio||(st===404?'La funzione "trascrivi" non è ancora installata in Supabase.':error.message||'Collegamento non riuscito')}}
+  return data}
+// il file passa in streaming dalla funzione ad AssemblyAI: nel CRM non resta l'audio, solo il testo
+async function trCarica(file,onProg){const {data:{session}}=await sb.auth.getSession();if(!session)throw {messaggio:'Accesso scaduto: rientra nel CRM'};
+  return await new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('POST',CFG.supabaseUrl.replace(/\/$/,'')+'/functions/v1/trascrivi');
+    x.setRequestHeader('Authorization','Bearer '+session.access_token);x.setRequestHeader('apikey',CFG.supabaseAnonKey);x.setRequestHeader('x-tkb-azione','carica');x.setRequestHeader('Content-Type','application/octet-stream');
+    x.upload.onprogress=e=>{if(e.lengthComputable&&onProg)onProg(e.loaded/e.total)};
+    x.onload=()=>{let j=null;try{j=JSON.parse(x.responseText)}catch(e){}if(x.status===200&&j&&j.upload_url)res(j.upload_url);else rej({codice:j&&j.errore||(x.status===404?'non_installata':'rete'),messaggio:j&&j.messaggio||(x.status===404?'La funzione "trascrivi" non è ancora installata in Supabase.':x.status===546||x.status===504?'Il caricamento ha impiegato troppo: riprova con il WiFi o con una registrazione più leggera.':'Caricamento non riuscito ('+x.status+')')})};
+    x.onerror=()=>rej({codice:'rete',messaggio:'Connessione interrotta durante il caricamento: riprova.'});x.send(file)})}
+const trJob=()=>{try{return JSON.parse(lsGet(TR_JOB)||'null')}catch(e){return null}};
 const isoOk=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')&&!isNaN(new Date(s+'T12:00:00'));
 function addWork(d,n){let x=d;for(let i=0;i<n;i++)x=nextWork(x);return x}
 // rende sicura la scheda anche se un modello più piccolo restituisce stringhe al posto di elenchi
@@ -1654,7 +1710,7 @@ function aiGuard(R){
   }
   return R}
 function aiRecordDlg(inc,O={}){
-  let R=null,phase=O.mail?'elabora':'racconta',busy=false,usage=null,fotoApp=[];
+  let R=null,phase=O.mail?'elabora':'racconta',busy=false,usage=null,fotoApp=[],polling=false;
   if(O.scheda){R=aiNorm(O.scheda,null,O.mailTesto||'',O.mail);phase='scheda'}
   const draftKey=AI_DRAFT+(inc?'-'+inc.id:'');
   const B=()=>$('#aiw');
@@ -1668,7 +1724,8 @@ function aiRecordDlg(inc,O={}){
     el.innerHTML=`<h2>Cosa è successo?</h2>
     ${inc?`<p class="note" style="margin-top:-6px">${h(inc.tipo)} del ${h(fd(inc.data))}${inc.amministratoreId?' con '+h(ammName(inc.amministratoreId)):''}</p>`:''}
     <p class="note">Racconta come lo diresti a un collega: incontro, telefonata, mail, sopralluogo o intervento; con chi, quale condominio o impianto, cosa vi siete detti, cosa c'è da fare e per quando, appuntamenti da fissare.</p>
-    <div class="micwrap">${micBtn('aMic','Tocca e racconta')}<label class="btn ghost phbtn" title="Fotografa la pagina di appunti: l'assistente la trascrive e ricostruisce l'incontro"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/></svg>Da foto degli appunti<input type="file" accept="image/*" multiple hidden id="aPh"></label></div>
+    <div class="micwrap">${micBtn('aMic','Tocca e racconta')}<label class="btn ghost phbtn" title="Fotografa la pagina di appunti: l'assistente la trascrive e ricostruisce l'incontro"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/></svg>Da foto degli appunti<input type="file" accept="image/*" multiple hidden id="aPh"></label><label class="btn ghost phbtn" title="Carica la registrazione dell'incontro fatta con il telefono: l'assistente la trascrive usando i nomi del CRM"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Da registrazione audio<input type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg,.opus,.amr,.3gp,.webm,.mp4" hidden id="aAu"></label></div>
+    <div id="aAuInfo"></div>
     <div id="aPhInfo">${fotoApp.length?`<p class="note phok">📄 ${fotoApp.length===1?'1 foto di appunti trascritta':fotoApp.length+' foto di appunti trascritte'}: controlla il testo. La foto verrà allegata all'evento.</p>`:''}</div>
     <textarea id="aTxt" rows="9" placeholder="Es. Ho sentito al telefono la signora Rossi dello studio Capurro: in Firenze 17 la caldaia è in blocco da ieri, manda il manutentore DOMA domani mattina. Per Amarena 4 vogliono il sopralluogo per la riqualifica giovedì alle 10. Devo mandare l'offerta FC entro venerdì.">${h(txt)}</textarea>
     <p class="note" style="margin:6px 0 0">Il testo viene elaborato dall'AI (${(S.cfg&&S.cfg.ai&&S.cfg.ai.motore)==='anthropic'?'Claude di Anthropic':'NVIDIA Nemotron'}); prima di salvare vedi una scheda da controllare e confermare.</p>
@@ -1683,15 +1740,44 @@ function aiRecordDlg(inc,O={}){
         const cur=ta.value.trim();ta.value=(cur?cur+'\n\n':'')+r.testo;lsSet(draftKey,ta.value);fotoApp.push(...blobs);
         info.innerHTML=`<p class="note phok">📄 ${fotoApp.length===1?'1 foto di appunti trascritta':fotoApp.length+' foto di appunti trascritte'}: controlla il testo e premi Elabora. La foto verrà allegata all'evento.</p>`;ta.focus()}
       catch(err){info.innerHTML=`<div class="banner warn">${h(err.codice==='serve_claude'?'Per leggere le foto serve la chiave di Claude (Impostazioni → Registrazione con AI).':aiErrMsg(err))}</div>`}};
+    el.querySelector('#aAu').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+      const info=el.querySelector('#aAuInfo');const mb=f.size/1048576;
+      if(mb>500){info.innerHTML='<div class="banner warn">Il file supera 500 MB: registra in qualità compressa o dividi la registrazione.</div>';return}
+      try{info.innerHTML=`<p class="note aiwait"><span class="spin dark"></span> Carico «${h(f.name)}» (${mb.toFixed(1).replace('.',',')} MB)… <b id="aAuP">0%</b></p>`;
+        const up=await trCarica(f,q=>{const b=document.getElementById('aAuP');if(b)b.textContent=Math.round(q*100)+'%'});
+        const parole=paroleChiave(inc,null);
+        const r=await trCall({azione:'avvia',upload_url:up,parole});
+        lsSet(TR_JOB,JSON.stringify({id:r.id,k:draftKey,nome:f.name,t:Date.now()}));trSegui(el)}
+      catch(err){info.innerHTML=`<div class="banner warn">${h(aiErrMsg(err))}</div>`}};
+    {const j=trJob();if(j&&j.k===draftKey)trSegui(el)}
     el.querySelector('#aX').onclick=closeDlg;
     el.querySelector('#aWiz').onclick=()=>{closeDlg();setTimeout(()=>wizardDlg(inc),50)};
     el.querySelector('#aGo').onclick=elabora}
+  // segue la trascrizione in corso (anche se il dialogo era stato chiuso e riaperto)
+  async function trSegui(el){if(polling)return;polling=true;const t0=Date.now();
+    const msg=s=>{const i=el.querySelector('#aAuInfo');if(i)i.innerHTML=`<p class="note aiwait"><span class="spin dark"></span> ${s}</p>`};
+    try{for(;;){const j=trJob();if(!j||j.k!==draftKey)return;
+        if(!el.isConnected)return;
+        const r=await trCall({azione:'stato',id:j.id});
+        if(r.stato==='completed'){const min=Math.round((r.durata||0)/60);
+          const ta=el.querySelector('#aTxt');const cur=ta.value.trim();
+          const intest=`Registrazione dell'incontro «${j.nome}»${min?' ('+min+' min'+(r.persone>1?', '+r.persone+' persone':'')+')':''}:`;
+          ta.value=(cur?cur+'\n\n':'')+intest+'\n'+r.testo;lsSet(draftKey,ta.value);lsSet(draftKey+'-reg',JSON.stringify({durata:r.durata||0,nome:j.nome,costo:r.costo||0}));lsSet(TR_JOB,'');
+          trCall({azione:'elimina',id:j.id}).catch(()=>{});
+          const i=el.querySelector('#aAuInfo');if(i)i.innerHTML=`<p class="note phok">🎙 Registrazione trascritta${min?' ('+min+' minuti)':''}: controlla i nomi nel testo e premi Elabora per il resoconto e le task.</p>`;return}
+        if(r.stato==='error'){lsSet(TR_JOB,'');const i=el.querySelector('#aAuInfo');if(i)i.innerHTML=`<div class="banner warn">Trascrizione non riuscita: ${h(r.messaggio||'')}</div>`;return}
+        const sec=Math.round((Date.now()-t0)/1000);msg(`Trascrivo la registrazione «${h(j.nome)}» con i nomi del CRM… (${r.stato==='queued'?'in coda':'in corso'}, ${sec}s). Puoi chiudere: riaprendo il racconto la trascrizione riprende.`);
+        await new Promise(z=>setTimeout(z,5000))}}
+    catch(err){const i=el.querySelector('#aAuInfo');if(i)i.innerHTML=`<div class="banner warn">${h(aiErrMsg(err))}</div>`;if(err.codice==='non_trovata')lsSet(TR_JOB,'')}
+    finally{polling=false}}
   async function elabora(){if(busy)return;const el=B(),ta=el.querySelector('#aTxt'),testo=ta.value.trim();if(testo.length<15){toast('Racconta qualcosa di più');ta.focus();return}
     Voice.stop();busy=true;const go=el.querySelector('#aGo');go.disabled=true;go.innerHTML='<span class="spin"></span> Elaboro…';
     const msg=document.createElement('p');msg.className='note aiwait';msg.textContent='L\'assistente sta leggendo il racconto e compilando la scheda (di solito 5–20 secondi)…';el.querySelector('.acts').before(msg);
-    try{const r=await aiCall({testo,oggi:today(),contesto:aiCtx(),modello:aiModello(),pianificato:inc?{data:inc.data,ora:inc.ora,tipo:inc.tipo,amministratore:ammName(inc.amministratoreId),condomini:(inc.punti||[]).map(p=>condName(p.condominioId))}:null});
+    let reg=null;try{reg=JSON.parse(lsGet(draftKey+'-reg')||'null')}catch(e){}
+    if(reg&&!/^Registrazione dell'incontro/m.test(testo))reg=null;
+    try{const r=await aiCall({testo,oggi:today(),contesto:aiCtx(),modello:aiModello(),registrazione:!!reg,storia:dossier(inc),pianificato:inc?{data:inc.data,ora:inc.ora,tipo:inc.tipo,amministratore:ammName(inc.amministratoreId),condomini:(inc.punti||[]).map(p=>condName(p.condominioId))}:null});
       if(!r||!r.scheda)throw {messaggio:'Risposta vuota'};
-      R=aiNorm(r.scheda,inc,testo);usage=r.uso||null;R.modello=r.modello;R.costo=r.costo;phase='scheda';busy=false;paint();B()&&B().closest('dialog').scrollTo(0,0)}
+      R=aiNorm(r.scheda,inc,testo);usage=r.uso||null;R.modello=r.modello;R.costo=r.costo;R.reg=reg;phase='scheda';busy=false;paint();B()&&B().closest('dialog').scrollTo(0,0)}
     catch(e){busy=false;go.disabled=false;go.textContent='Elabora';msg.remove();
       const box=document.createElement('div');box.className='banner warn aierr';
       box.innerHTML=`<b>${e.codice==='tetto'?'Tetto di spesa raggiunto.':e.codice==='chiave_mancante'||e.codice==='non_installata'?'La registrazione con AI non è ancora attiva.':'Elaborazione non riuscita.'}</b> ${h(aiErrMsg(e))} Il racconto è salvato in bozza: puoi riprovare oppure usare "Passo passo, senza AI".`;
@@ -1784,7 +1870,7 @@ function aiRecordDlg(inc,O={}){
       const base=inc?JSON.parse(JSON.stringify(S.by[inc.id]||inc)):{id:nid('i'),punti:[]};
       const old=base.punti||[];for(const p of punti){const ex=old.find(x=>x.condominioId===p.condominioId);if(ex){if(p.note&&ex.note!==p.note)ex.note=ex.note?ex.note+'\n'+p.note:p.note;if(p.impiantoId)ex.impiantoId=p.impiantoId}else old.push(p)}
       const futuro=data>today()&&TIPI_APP.includes(R.tipo);
-      const m={...base,data,ora:R.ora,tipo:R.tipo,area:R.area,stato:futuro?'Pianificato':'Svolto',amministratoreId:ammId||'',partner:R.partner,referente:ref,luogo:R.luogo,partecipanti:R.interlocutori,sintesi:R.sintesi,temi:R.temi,punti:old,resoconto:R.resoconto,racconto:R.testo,cambi:[...(base.cambi||[]),...cambi],...(R.mail?{email:{gmailId:R.mail.id,thread:R.mail.thread,da:R.mail.em,oggetto:R.mail.oggetto}}:{})};
+      const m={...base,data,ora:R.ora,tipo:R.tipo,area:R.area,stato:futuro?'Pianificato':'Svolto',amministratoreId:ammId||'',partner:R.partner,referente:ref,luogo:R.luogo,partecipanti:R.interlocutori,sintesi:R.sintesi,temi:R.temi,punti:old,resoconto:R.resoconto,racconto:R.testo,...(R.reg?{registrazione:{durata:R.reg.durata,file:R.reg.nome,data:today()}}:{}),cambi:[...(base.cambi||[]),...cambi],...(R.mail?{email:{gmailId:R.mail.id,thread:R.mail.thread,da:R.mail.em,oggetto:R.mail.oggetto}}:{})};
       if(!await save('incontri',m))throw 0;
       if(fotoApp.length){try{await fotoUpload(m,fotoApp.map((b,i)=>new File([b],'appunti-'+(i+1)+'.jpg',{type:'image/jpeg'})),punti[0]?punti[0].condominioId:'')}catch(e){}}
       let nT=0,nA=0;for(const t of R.tasks){if(!t.on||!t.titolo.trim())continue;const c=S.by[cid(t.cond)];
@@ -1792,7 +1878,7 @@ function aiRecordDlg(inc,O={}){
       for(const a of R.apps){if(!a.on||!a.data)continue;const c=S.by[cid(a.cond)];
         if(await save('incontri',{id:nid('i'),data:a.data,ora:a.ora,durata:+a.durata||60,tipo:a.tipo,area:R.area,stato:'Pianificato',amministratoreId:c?.amministratoreId||ammId||'',partner:R.partner,referente:ref,luogo:a.luogo||(c?((c.indirizzo||c.nome)+(c.citta?', '+c.citta:'')):R.luogo),partecipanti:'',temi:a.nota,punti:c?[{condominioId:c.id,note:''}]:[],resoconto:'',origineId:m.id}))nA++}
       if(R.mail)await mailSegna(R.mail,'Evento registrato',{eventoId:m.id});
-      lsSet(draftKey,'');toast(`Registrato: ${R.tipo.toLowerCase()}${nT?', '+nT+' task':''}${nA?', '+nA+' appuntamenti':''}`);closeDlg();
+      lsSet(draftKey,'');lsSet(draftKey+'-reg','');toast(`Registrato: ${R.tipo.toLowerCase()}${nT?', '+nT+' task':''}${nA?', '+nA+' appuntamenti':''}`);closeDlg();
       if(!O.stay)location.hash=punti.length===1?'cond-'+punti[0].condominioId:'inc-'+m.id}
     catch(e){busy=false;btn.disabled=false;btn.textContent='Conferma';toast('Salvataggio non riuscito')}}
   openDlg(`<div id="aiw"></div>`,root=>{root.closest('dialog').classList.add('wide');paint();if(O.testo){lsSet(draftKey,O.testo);setTimeout(elabora,0)}else{const ta=root.querySelector('#aTxt');if(ta&&O.prefisso){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}}});
@@ -3179,7 +3265,7 @@ views.inc=id=>{
   const m=S.by[id];if(!m)return '<p>Incontro non trovato. <a href="#calendario">Calendario</a></p>';
   const T=S.d.task.filter(t=>t.incontroId===id);
   return `<a class="back" href="#calendario">← Agenda</a><div class="head"><div><h1>${h(m.tipo)} · ${h(ammShort(m.amministratoreId)||m.partner||'—')}</h1><p class="sub">${h(fdl(m.data))} ${h(m.ora)} ${m.luogo?'· '+h(m.luogo):''} · ${h(m.referente)} · <span class="chip ${cls(m.stato)}">${h(m.stato)}</span></p></div>
-  <div class="bar"><button class="btn ghost" id="mEdit">Modifica</button><button class="btn yl" id="mRes">${m.resoconto?'Rifai resoconto':'Racconta l\'incontro'}</button>${cmBtn('incontri',m.id,true)}${S.vedeTutto&&!S.ro?`<button class="btn ghost sm lockb ${m.privato?'on':''}" id="mPriv" type="button">${LOCK_SVG}${m.privato?'Nascosto al supervisore':'Nascondi al supervisore'}</button>`:''}</div></div>
+  <div class="bar"><button class="btn ghost" id="mEdit">Modifica</button><button class="btn yl" id="mRes">${m.resoconto?'Rifai resoconto':'Racconta l\'incontro'}</button>${!S.ro&&(m.amministratoreId||(m.punti||[]).length)?`<button class="btn ghost" id="mBrief" title="Riassunto di preparazione: storia, impegni aperti e punti da toccare">📋 Briefing</button>`:''}${cmBtn('incontri',m.id,true)}${S.vedeTutto&&!S.ro?`<button class="btn ghost sm lockb ${m.privato?'on':''}" id="mPriv" type="button">${LOCK_SVG}${m.privato?'Nascosto al supervisore':'Nascondi al supervisore'}</button>`:''}</div></div>
   <div class="grid g2"><div>
    ${m.amministratoreId?`<p>Con <a href="#amm-${h(m.amministratoreId)}">${h(ammName(m.amministratoreId))}</a>${m.partecipanti?' · '+h(m.partecipanti):''}</p>`:''}
    ${m.temi?`<h3>Temi</h3><p class="pre">${h(m.temi)}</p>`:''}
@@ -3187,6 +3273,7 @@ views.inc=id=>{
    <button class="btn ghost sm" id="pAdd">Aggiungi condominio trattato</button>
    <h2>Foto${(m.foto||[]).length?' · '+m.foto.length:''}</h2>${(m.foto||[]).length?fotoThumbs(m.foto.map((f,k)=>({m,f,k}))):`<p class="note">${m.tipo==='Sopralluogo'?'Scatta le foto del sopralluogo direttamente dal telefono: restano qui e nella scheda del condominio.':'Nessuna foto.'}</p>`}${fotoAddHTML(m)}
   </div><div>
+   ${m.briefing&&m.briefing.testo?`<details class="card p" ${m.stato==='Pianificato'?'open':''}><summary><b>Briefing</b> <span class="note">preparato il ${h(fd(m.briefing.data))}${m.briefing.autore?' da '+h(m.briefing.autore):''}</span></summary><div class="pre">${h(m.briefing.testo)}</div></details>`:''}
    <h2 style="margin-top:0">Resoconto</h2>${m.resoconto?`<div class="card p pre">${h(m.resoconto)}</div><p><button class="btn ghost sm" id="mCopy">Copia resoconto</button></p>`:'<div class="empty">Ancora nessun resoconto. Usa "Racconta l\'incontro" per registrarlo a voce in pochi passi.</div>'}
    <h2>Attività nate da questo incontro</h2>${taskTable(T)}<p><button class="btn ghost sm" id="mTask">Aggiungi attività</button></p>
   </div></div>`;
@@ -3194,7 +3281,20 @@ views.inc=id=>{
 views.inc.after=id=>{const m=S.by[id];if(!m)return;wireFoto(m);{const pv=$('#mPriv');if(pv)pv.onclick=()=>togglePrivato('incontri',m.id)}$('#mEdit').onclick=()=>editIncontro(m);$('#mRes').onclick=()=>resocontoDlg(m);$('#pAdd').onclick=()=>addPunto(m);
   document.querySelectorAll('[data-pt]').forEach(el=>el.onclick=()=>addPunto(m,m.punti[+el.dataset.pt]));
   $('#mTask').onclick=()=>editTask({incontroId:id,amministratoreId:m.amministratoreId,referente:m.referente,origine:'Incontro'});
-  const cp=$('#mCopy');if(cp)cp.onclick=()=>navigator.clipboard.writeText(m.resoconto).then(()=>toast('Resoconto copiato'),()=>toast('Copia non riuscita'))};
+  const cp=$('#mCopy');if(cp)cp.onclick=()=>navigator.clipboard.writeText(m.resoconto).then(()=>toast('Resoconto copiato'),()=>toast('Copia non riuscita'));
+  const bf=$('#mBrief');if(bf)bf.onclick=()=>briefingDlg(m)};
+// briefing prima di un incontro: storia, impegni aperti e punti da toccare, dai dati del CRM
+async function briefingDlg(m){const storia=dossier(m);
+  if(!storia){toast('Collega all\'incontro un amministratore o un condominio');return}
+  openDlg(`<div id="bfw"><h2>Briefing</h2><p class="note aiwait"><span class="spin dark"></span> Preparo il briefing con la storia del cliente (circa 10–30 secondi)…</p><div class="acts"><button class="btn ghost" type="button" id="bX">Annulla</button></div></div>`,root=>{root.closest('dialog').classList.add('wide');root.querySelector('#bX').onclick=closeDlg});
+  try{const r=await aiCall({briefing:{tipo:m.tipo,data:m.data,ora:m.ora,luogo:m.luogo,temi:m.temi,amministratore:ammName(m.amministratoreId),persone:m.partecipanti,condomini:(m.punti||[]).map(p=>condName(p.condominioId))},storia,oggi:today()});
+    const el=$('#bfw');if(!el)return;if(!r||!r.testo)throw {messaggio:'Risposta vuota'};
+    el.innerHTML=`<h2>Briefing · ${h(m.tipo)} del ${h(fd(m.data))}</h2><p class="note">Preparato dall'assistente con i dati del CRM: controllalo prima di salvarlo nella scheda.</p><textarea id="bTxt" rows="18">${h(r.testo)}</textarea>
+      <div class="acts"><button class="btn ghost l" type="button" id="bCp">Copia</button><button class="btn ghost" type="button" id="bX">Chiudi</button><button class="btn" type="button" id="bSave">Salva nella scheda</button></div>`;
+    el.querySelector('#bX').onclick=closeDlg;
+    el.querySelector('#bCp').onclick=()=>navigator.clipboard.writeText(el.querySelector('#bTxt').value).then(()=>toast('Briefing copiato'),()=>toast('Copia non riuscita'));
+    el.querySelector('#bSave').onclick=async()=>{const cur=S.by[m.id]||m;if(await save('incontri',{...cur,briefing:{testo:el.querySelector('#bTxt').value.trim(),data:today(),autore:S.myName||''}},'Briefing salvato'))closeDlg()}}
+  catch(e){const el=$('#bfw');if(el)el.innerHTML=`<h2>Briefing non preparato</h2><div class="banner warn">${h(aiErrMsg(e))}</div><div class="acts"><button class="btn ghost" type="button" id="bX">Chiudi</button></div>`;const x=$('#bX');if(x)x.onclick=closeDlg}}
 
 views.offerte=()=>{
   const u=S.ui;let O=V('offerte');if(u.offStato)O=O.filter(o=>o.stato===u.offStato);

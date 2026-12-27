@@ -90,6 +90,32 @@ In **Oggi** scrivi o detti nella casella **"Cosa è successo?"** e premi **Regis
 
 Per aggiornare la funzione: Supabase → *Edge Functions → incontro-ai → Code*, incolla il nuovo `index.ts` e premi *Deploy*.
 
+## Registrazione audio degli incontri e briefing (v4)
+
+**Registrare un incontro.** Si registra con l'app del telefono (Memo Vocali su iPhone, Registratore su Android), che continua anche a schermo spento. A fine incontro: scheda dell'incontro → **Racconta l'incontro** → **Da registrazione audio** → scegli il file. Il CRM:
+1. manda il file alla funzione `trascrivi`, che lo passa in streaming ad AssemblyAI (server in UE). **L'audio non viene salvato nel CRM**;
+2. trascrive con il riconoscimento di chi parla e con le **parole chiave prese dal CRM**: studio e persone dell'amministratore, condomini, indirizzi, marche e manutentori degli impianti, fornitori, colleghi e sigle (fino a 1.000 voci);
+3. mette il testo nel racconto; lo controlli e premi **Elabora**;
+4. l'assistente scrive resoconto, task e appuntamenti usando anche la **storia del cliente**, e mostra la scheda **Controlla e conferma**: nulla entra nel database senza la tua conferma.
+
+Appena il testo è arrivato nel CRM, audio e trascrizione vengono cancellati da AssemblyAI. La trascrizione prosegue anche se chiudi il dialogo: riaprendo il racconto dello stesso incontro riprende da sola.
+
+**Briefing.** Nella scheda di un incontro, **📋 Briefing** prepara un riassunto da leggere prima di andare: chi incontri, a che punto siamo, ultimi contatti, impegni aperti (con le task scadute), impianti e contratti, punti da toccare. Lo controlli e premi **Salva nella scheda**.
+
+**Da dove viene il contesto: niente indice separato.** I dati del CRM sono già ordinati (condomini, amministratori, impianti, incontri, task, offerte, commesse) e sempre aggiornati in Supabase. Per ogni incontro l'app ricava al momento il **dossier** del cliente: amministratore e suoi condomini, impianti e contratti, offerte e task aperte, appuntamenti in programma, ultimi 12 contatti (i 3 più recenti con il resoconto) e note di storia. È più preciso e più economico di una ricerca per somiglianza (RAG con embedding), che servirà solo se un domani si vorrà cercare per argomento in tutta la posta e in tutti i resoconti.
+
+**Attivazione (una volta sola):**
+1. Crea un account su assemblyai.com, aggiungi credito e copia la chiave API. Costo: circa 0,28 $ per ora di audio (trascrizione 0,21 + parole chiave 0,05 + chi parla 0,02).
+2. Supabase → *Edge Functions → Secrets*: aggiungi `ASSEMBLYAI_API_KEY`.
+3. Supabase → *Edge Functions → Deploy a new function*: nome `trascrivi`, incolla `supabase/functions/trascrivi/index.ts`, lascia attivo **Verify JWT**.
+4. Aggiorna `incontro-ai` incollando il nuovo `supabase/functions/incontro-ai/index.ts` (v4).
+5. I costi della trascrizione entrano nel **tetto di spesa** (Impostazioni → Registrazione con AI): con 5 tecnici e 2 ore al giorno servono circa 60 $ al mese.
+
+**Da sapere:**
+- Formati: m4a, mp3, wav, aac, ogg, opus, amr, 3gp, webm, mp4. Fino a 500 MB, ma il caricamento passa da una funzione con un tempo massimo: per registrazioni lunghe meglio caricare con il WiFi. Memo Vocali in qualità "Compressa" pesa poco.
+- Con NVIDIA come motore dell'AI la chiave gratuita di build.nvidia.com è pensata per prove: per l'uso quotidiano con conversazioni dei clienti conviene un accesso a pagamento o Claude.
+- Avvisa sempre i presenti prima di registrare.
+
 ## Registrare un incontro passo passo, senza AI
 Dalla pagina di registrazione, **Passo passo, senza AI** apre la procedura in 6 passi che funziona anche senza crediti:
 
